@@ -1,4 +1,4 @@
-"""Make the test copies of the built template. Usage: python3 copies.py "<Simulator Template.html>" <out dir>
+"""Make the test copies of the built template. Usage: python3 copies.py "<simulator_template.html>" <out dir>
 plain.html   the template as built (SHEET_URL "")
 midon.html   SHEET_URL=https://example.invalid/exec, mini-quiz on (default switches)
 midoff.html  as midon, mini-quiz off (TESTS.mid=false)

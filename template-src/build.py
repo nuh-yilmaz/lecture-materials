@@ -1,4 +1,4 @@
-"""Build 'Simulator Template.html' from Sindirim Simülatörü_v2.html (CSS + test engine) and the parts in this folder."""
+"""Build 'simulator_template.html' from Sindirim Simülatörü_v2.html (CSS + test engine) and the parts in this folder."""
 import os
 W = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(W, "base", "Sindirim_v2_base.html")
@@ -172,5 +172,5 @@ out = ("<!DOCTYPE html>\n<!-- Simülatör şablonu / Simulator template 2026-11:
        + "<style>" + css + "</style></head><body>\n" + rd("body.html")
        + '\n<script>\n(function(){\n"use strict";\n' + rd("cfg.js") + "\n" + rd("mods.js") + "\n" + rd("quiz.js") + "\n" + eng + rd("frame.js")
        + "\n</script>\n</body></html>\n")
-open(os.path.join(W, "Simulator Template.html"), "w", encoding="utf8").write(out)
+open(os.path.join(W, "simulator_template.html"), "w", encoding="utf8").write(out)
 print(len(out), "chars")

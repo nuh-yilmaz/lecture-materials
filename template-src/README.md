@@ -1,11 +1,11 @@
 # Simulator template: build sources
 
-Builds `Simulator Template.html` (the file saved in Drive: Lectures/Simulators).
+Builds `simulator_template.html` (the file saved in Drive: common/).
 The built file is not stored here. Guide: project doc `claude/simulator_template.md`.
 
 ## Build
     cd template-src
-    python3 build.py        # writes "Simulator Template.html" in this folder
+    python3 build.py        # writes simulator_template.html in this folder
 
 The page head and CSS come from `base/Sindirim_v2_base.html`. The parts are joined in this order:
 `cfg.js`, `mods.js`, `quiz.js`, `engine2.js`, `frame.js` (script) and `body.html` (page body).
