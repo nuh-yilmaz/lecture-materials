@@ -3,8 +3,8 @@
 # Needs Python 3, Node and Playwright (Chromium). Screenshots and posts.json are written to the out dir.
 set -u
 T="$(cd "$(dirname "$0")/.." && pwd)"; OUT="${1:-$T/tests/out}"; mkdir -p "$OUT"
-python3 "$T/build.py" >/dev/null && python3 "$T/tests/copies.py" "$T/Simulator Template.html" "$OUT" >/dev/null || exit 1
-sha256sum "$T/Simulator Template.html" | cut -c1-16; wc -c < "$T/Simulator Template.html"
+python3 "$T/build.py" >/dev/null && python3 "$T/tests/copies.py" "$T/simulator_template.html" "$OUT" >/dev/null || exit 1
+sha256sum "$T/simulator_template.html" | cut -c1-16; wc -c < "$T/simulator_template.html"
 PORT=8799; pkill -f "http.server $PORT" 2>/dev/null; (cd "$OUT" && exec python3 -m http.server $PORT >/dev/null 2>&1) & SRV=$!; sleep 1
 H="http://127.0.0.1:$PORT"; cd "$OUT"
 run(){ local name="$1"; shift; "$@" > "$name.txt" 2>&1; local p=$(grep -c '^PASS' "$name.txt"); local f=$(grep -c '^FAIL\|CRASH' "$name.txt");
