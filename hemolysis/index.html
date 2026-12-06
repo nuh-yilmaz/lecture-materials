@@ -228,6 +228,7 @@ textarea[readonly]{background:var(--surface-2)}
 /* Bloklar / blocks (template 2026-11) */
 .ctl.wide{grid-column:1/-1}
 .ctl .seg{width:max-content;max-width:100%;flex-wrap:wrap}
+.ctl{min-width:0} .ctl.wide .seg{width:auto}   /* long preset rows wrap at 390 px (as in the template build.py) */
 .drawbox{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px}
 .drawbox canvas{width:100%;height:260px;display:block}
 .blocks{display:grid;gap:16px}
