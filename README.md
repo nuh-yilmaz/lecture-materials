@@ -10,6 +10,7 @@ Lecture materials for health sciences students, with a focus on physiology: inte
 |---|---|---|
 | [`hemolysis/`](hemolysis/) | Hemolysis, osmotic fragility and buffering practical (Hemoliz, Osmotik Frajilite ve Tamponlama) | [Hemolysis and Buffering Simulator / Hemoliz ve Tamponlama Simülatörü](https://nuh-yilmaz.github.io/lecture-materials/hemolysis/) (4 modules, pre/post test, mini-quizzes, Turkish + English) |
 | [`introduction/`](introduction/) | Introduction to physiology (Fizyolojiye Giriş) | [Introduction to Physiology Simulator / Fizyolojiye Giriş Simülatörü](https://nuh-yilmaz.github.io/lecture-materials/introduction/) (5 modules, pre/post test, mini-quizzes, Turkish + English) |
+| [`membrane/`](membrane/) | Membrane physiology, nerve and muscle (Membran Fizyolojisi, Sinir ve Kas) | [Membrane Physiology, Nerve, and Muscle Simulator / Membran Fizyolojisi, Sinir ve Kas Simülatörü](https://nuh-yilmaz.github.io/lecture-materials/membrane/) (10 modules, 2 parts with pre/post tests, mini-quizzes, Turkish + English) |
 
 ## Structure
 
