@@ -8,6 +8,7 @@ Lecture materials for health sciences students, with a focus on physiology: inte
 
 | Folder | Topic | Materials |
 |---|---|---|
+| [`hematocrit/`](hematocrit/) | Hematocrit, coagulation and bleeding time practical (Hematokrit, Pıhtılaşma ve Kanama Zamanı) | [Hematocrit, Coagulation and Bleeding Time Simulator / Hematokrit, Pıhtılaşma ve Kanama Zamanı Simülatörü](https://nuh-yilmaz.github.io/lecture-materials/hematocrit/) (4 modules, pre/post test, mini-quizzes, Turkish + English) |
 | [`hemolysis/`](hemolysis/) | Hemolysis, osmotic fragility and buffering practical (Hemoliz, Osmotik Frajilite ve Tamponlama) | [Hemolysis and Buffering Simulator / Hemoliz ve Tamponlama Simülatörü](https://nuh-yilmaz.github.io/lecture-materials/hemolysis/) (4 modules, pre/post test, mini-quizzes, Turkish + English) |
 | [`introduction/`](introduction/) | Introduction to physiology (Fizyolojiye Giriş) | [Introduction to Physiology Simulator / Fizyolojiye Giriş Simülatörü](https://nuh-yilmaz.github.io/lecture-materials/introduction/) (5 modules, pre/post test, mini-quizzes, Turkish + English) |
 | [`leukocytes/`](leukocytes/) | Leukocyte identification and differential count practical (Lökosit Tanıma ve Lökosit Formülü) | [Leukocyte Identification Simulator / Lökosit Tanıma Simülatörü](https://nuh-yilmaz.github.io/lecture-materials/leukocytes/) (3 modules, pre/post test, mini-quizzes, blood-smear images from Acevedo et al. 2020, CC BY 4.0, Turkish + English) |
