@@ -722,8 +722,26 @@ const ROLE={
 const tyName=i=>t(TY[i]);
 const rnd=n=>Math.floor(Math.random()*n);
 /* the cell image sits in the label of the answer or type control, so it is next to the buttons on a phone;
-   controls are rebuilt only on clicks, so the image does not flicker */
-const cellImg=(src,frame,cap)=>`<span style="display:block;margin:6px 0 8px"><img src="${src}" alt="${cap||""}" style="display:block;width:260px;max-width:100%;height:auto;border-radius:10px;border:5px solid ${frame||"transparent"}">${cap?`<small style="display:block;margin-top:4px">${cap}</small>`:""}</span>`;
+   controls are rebuilt only on clicks, so the image does not flicker.
+   «Ne oluyor?» sits beside the image (below it on a narrow screen): the label shows the module's now() text when it is
+   built, and a watcher copies each later engine update of #m-now into it (e.g. the total-leukocyte slider).
+   While the pair is shown, the right column hides its own copy of the text; the chart stays there (2026-12-08, Q1-A, Q2-A). */
+let lkWatch=false;
+function lkNowWatch(){
+  if(lkWatch) return; const src=document.getElementById("m-now"); if(!src) return; lkWatch=true;
+  document.head.insertAdjacentHTML("beforeend",`<style>
+.lk-pair{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-start;margin:6px 0 8px}
+.lk-pair .lk-img{flex:0 1 260px;max-width:100%}
+.lk-pair .lk-now{flex:1 1 220px;min-width:0;font-weight:400}
+.lk-pair .lk-nowh{display:block;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+main:has(#m-controls .lk-pair) #m-now,main:has(#m-controls .lk-pair) .panel:has(#m-now)>h3{display:none}
+</style>`);
+  new MutationObserver(()=>{ const d=document.querySelector("#m-controls .lk-now .now"); if(d) d.innerHTML=src.innerHTML; }).observe(src,{childList:true,subtree:true,characterData:true});
+}
+const cellImg=(src,frame,cap)=>{ lkNowWatch();
+  const nowHTML=(M[cur]&&M[cur].now&&S&&C)?M[cur].now(S,C).map(p=>`<p>${p}</p>`).join(""):"";
+  return `<span class="lk-pair"><span class="lk-img" style="display:block"><img src="${src}" alt="${cap||""}" style="display:block;width:260px;max-width:100%;height:auto;border-radius:10px;border:5px solid ${frame||"transparent"}">${cap?`<small style="display:block;margin-top:4px">${cap}</small>`:""}</span>`+
+    `<span class="lk-now" style="display:block"><span class="lk-nowh">${t(UI.now)}</span><span class="now" style="display:block" aria-live="polite">${nowHTML}</span></span></span>`; };
 const liveLabel=(tr,en,img)=>({get tr(){return tr+img();},get en(){return en+img();}});
 const typeBtns=(id,lab,help,act)=>({type:"preset",id,label:lab,value:-1,options:TY.map((y,i)=>({label:{tr:y.tr,en:y.en},act:(s,c)=>act(s,c,i)})),help});
 
