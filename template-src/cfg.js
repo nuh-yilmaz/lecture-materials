@@ -1,9 +1,11 @@
 /* =====================================================================
    SİMÜLATÖR ŞABLONU / SIMULATOR TEMPLATE
-   Template 2026-11 · test engine 2026-11r · guide: claude/simulator_template.md
+   Template 2026-11 · test engine 2026-12a · guide: claude/simulator_template.md
    ---------------------------------------------------------------------
    HOW TO MAKE A NEW SIMULATOR
-   1. Copy this file. Name it "<Konu> Simülatörü.html" (one file per lecture).
+   1. Copy this file (one file per lecture). Drive name: "<turkish lecture
+      name>_simulatoru.html", lower case, words joined by "_", in the lecture
+      or practical folder; GitHub folder: a short English name, never renamed.
    2. CONFIG (below): COURSE, PFX, VERSION, SHEET_URL, ORDER.
    3. UI (below): change title, eyebrow, lead, path, seeP, seeNote, sample*,
       ph. Every text is a pair {tr:"…", en:"…"}. Keep all other UI texts.
@@ -18,8 +20,9 @@
       item + 4 = 100. Give every item a topic (mod = module key).
       QUIZ_MID: mini-quiz rounds, exactly 3 items each, one round per 18–20
       minutes of lecture time (rule 2.12); format at QUIZ_MID in the quiz part.
-   6. Facts: check every value in Guyton 15th and Ganong 27th (rule 2.9) and
-      give the pages in each module note. Physiology only (rule 2.10).
+   6. Facts: check every value in the three books of rule 2.8 (Guyton 15th,
+      Ganong 27th, Boron 3rd) and cite chapter and section in each module note
+      (rule 2.8.4). Physiology only (rule 2.10).
    7. Test with SHEET_URL "" first: open every tab, take the pre- and the
       post-test, switch TR/EN. Then set SHEET_URL and send one test row.
    Reset the tests in a browser: open the page with #test-sifirla.
