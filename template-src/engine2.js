@@ -1,4 +1,5 @@
-/* ---------------- TEST ENGINE 2026-11r ----------------
+/* ---------------- TEST ENGINE 2026-12a ----------------
+   2026-12a: mission author check counts 2–3 missions per deck: 2·N–3·N missions for N decks (was 2–3 per file).
    2026-11r: mini-quiz round limit 1–30 rounds over all decks (was 1–10; Unit II needs about 26 rounds).
    2026-11q: decks (rule 2.2): optional DECKS list; one pre-test and post-test per deck (#pre1, #post1 …, tabs <COURSE>-d1 …),
              one mini-quiz numbering, delayed test over all decks (total = mean of the deck parts, tab <COURSE>-late).
@@ -946,7 +947,8 @@ function checkMission(){   // M7 author check (console)
     if(X.kind==="organ"){ const a=m7Ctl(m,X.act); if(!a||a.type!=="range") err("organ: act must be the id of a range control");
       if(!Array.isArray(X.solve)||X.solve.length!==X.turns||X.solve.some(v=>!["up","down","same"].includes(v))) err(`organ: solve = ${X.turns} choices ("up", "down", "same")`);
       if(!(X.stars[0]>X.stars[1]&&X.stars[1]>X.stars[2])) err("organ: stars = [share for 3★, 2★, 1★], falling"); } });
-  if(M7_TASKS.length&&(M7_TASKS.length<2||M7_TASKS.length>3)) console.warn(`M7: the design is 2–3 missions per simulator (one per main module); this file has ${M7_TASKS.length}.`);
+  const nM=M7_TASKS.length, nD=DK.length, lo=2*nD, hi=3*nD;   // 2026-12a: 2–3 missions per deck
+  if(nM&&(nM<lo||nM>hi)) console.warn(`M7: the design is 2–3 missions per deck (one per main module); this file has ${nM} mission${nM>1?"s":""} for ${nD} deck${nD>1?"s":""} (expected ${lo}–${hi}).`);
   if(!(MISSION_TRIES>=1)) console.error("MISSION_TRIES must be 1 or more");
 }
 /* ----- sending (schema 2: [column name, value] pairs; null = create the column, write nothing) -----

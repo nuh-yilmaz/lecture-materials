@@ -473,10 +473,12 @@ body.boardon{overflow:hidden}
 "use strict";
 /* =====================================================================
    SİMÜLATÖR ŞABLONU / SIMULATOR TEMPLATE
-   Template 2026-11 · test engine 2026-11r · guide: claude/simulator_template.md
+   Template 2026-11 · test engine 2026-12a · guide: claude/simulator_template.md
    ---------------------------------------------------------------------
    HOW TO MAKE A NEW SIMULATOR
-   1. Copy this file. Name it "<Konu> Simülatörü.html" (one file per lecture).
+   1. Copy this file (one file per lecture). Drive name: "<turkish lecture
+      name>_simulatoru.html", lower case, words joined by "_", in the lecture
+      or practical folder; GitHub folder: a short English name, never renamed.
    2. CONFIG (below): COURSE, PFX, VERSION, SHEET_URL, ORDER.
    3. UI (below): change title, eyebrow, lead, path, seeP, seeNote, sample*,
       ph. Every text is a pair {tr:"…", en:"…"}. Keep all other UI texts.
@@ -491,8 +493,9 @@ body.boardon{overflow:hidden}
       item + 4 = 100. Give every item a topic (mod = module key).
       QUIZ_MID: mini-quiz rounds, exactly 3 items each, one round per 18–20
       minutes of lecture time (rule 2.12); format at QUIZ_MID in the quiz part.
-   6. Facts: check every value in Guyton 15th and Ganong 27th (rule 2.9) and
-      give the pages in each module note. Physiology only (rule 2.10).
+   6. Facts: check every value in the three books of rule 2.8 (Guyton 15th,
+      Ganong 27th, Boron 3rd) and cite chapter and section in each module note
+      (rule 2.8.4). Physiology only (rule 2.10).
    7. Test with SHEET_URL "" first: open every tab, take the pre- and the
       post-test, switch TR/EN. Then set SHEET_URL and send one test row.
    Reset the tests in a browser: open the page with #test-sifirla.
@@ -2218,7 +2221,8 @@ const QUIZ=QUIZ_D1, QUIZ_MID=MID_D1;   // not used with DECKS; kept defined for 
 DECKS=[{key:"d1",title:{tr:"Membran ve Sinir",en:"Membrane and Nerve"},QUIZ:QUIZ_D1,QUIZ_MID:MID_D1},
        {key:"d2",title:{tr:"Kas",en:"Muscle"},QUIZ:QUIZ_D2,QUIZ_MID:MID_D2}];
 
-/* ---------------- TEST ENGINE 2026-11r ----------------
+/* ---------------- TEST ENGINE 2026-12a ----------------
+   2026-12a: mission author check counts 2–3 missions per deck: 2·N–3·N missions for N decks (was 2–3 per file).
    2026-11r: mini-quiz round limit 1–30 rounds over all decks (was 1–10; Unit II needs about 26 rounds).
    2026-11q: decks (rule 2.2): optional DECKS list; one pre-test and post-test per deck (#pre1, #post1 …, tabs <COURSE>-d1 …),
              one mini-quiz numbering, delayed test over all decks (total = mean of the deck parts, tab <COURSE>-late).
@@ -3166,7 +3170,8 @@ function checkMission(){   // M7 author check (console)
     if(X.kind==="organ"){ const a=m7Ctl(m,X.act); if(!a||a.type!=="range") err("organ: act must be the id of a range control");
       if(!Array.isArray(X.solve)||X.solve.length!==X.turns||X.solve.some(v=>!["up","down","same"].includes(v))) err(`organ: solve = ${X.turns} choices ("up", "down", "same")`);
       if(!(X.stars[0]>X.stars[1]&&X.stars[1]>X.stars[2])) err("organ: stars = [share for 3★, 2★, 1★], falling"); } });
-  if(M7_TASKS.length&&(M7_TASKS.length<2||M7_TASKS.length>3)) console.warn(`M7: the design is 2–3 missions per simulator (one per main module); this file has ${M7_TASKS.length}.`);
+  const nM=M7_TASKS.length, nD=DK.length, lo=2*nD, hi=3*nD;   // 2026-12a: 2–3 missions per deck
+  if(nM&&(nM<lo||nM>hi)) console.warn(`M7: the design is 2–3 missions per deck (one per main module); this file has ${nM} mission${nM>1?"s":""} for ${nD} deck${nD>1?"s":""} (expected ${lo}–${hi}).`);
   if(!(MISSION_TRIES>=1)) console.error("MISSION_TRIES must be 1 or more");
 }
 /* ----- sending (schema 2: [column name, value] pairs; null = create the column, write nothing) -----
