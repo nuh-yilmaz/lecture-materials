@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<!-- Nervous system practical: reaction time (version rt-2026-12-11a). Standalone page: no build step, no pre/post test, no Sheet upload.
+     Tasks: 1-, 2- and 4-box reaction time (Hick's law prediction of the 4-box time from the student's own 1- and 2-box medians)
+     and the train-tunnel task (coincidence anticipation, "tahmini reaksiyon zamanı"). Settings: see CONFIG at the top of the script. -->
+<html lang="tr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sinir Sistemi Pratiği: Reaksiyon Zamanı</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{
+  --bg:#F3F6FB; --surface:#FFFFFF; --surface-2:#E8EEF8; --ink:#0E1A33; --muted:#566381; --line:#D3DCEB;
+  --navy:#0B2A6B; --signal:#B3122E; --ok:#0F7A5F; --warn:#B45309;
+  --h1:#2457C5; --h2:#C2410C; --h3:#0F7A5F; --h4:#8E2E6B; --h5:#6B4FD3;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0B1222; --surface:#121C31; --surface-2:#1A2742; --ink:#E5ECF8; --muted:#9BA9C4; --line:#28385A;
+  --navy:#9DB8FF; --signal:#FF6F86; --ok:#4CD3A7; --warn:#F5A453;
+  --h1:#7FA6FF; --h2:#FF9A63; --h3:#4CD3A7; --h4:#E28AC2; --h5:#B4A2FF; color-scheme:dark;}}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{background:var(--surface);border-bottom:1px solid var(--line)}
+header.top .wrap{padding-block:22px 18px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:flex-start;justify-content:space-between}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,4.4vw,42px);font-weight:800;color:var(--navy);letter-spacing:-.01em}
+h2{font-size:clamp(22px,3vw,28px);color:var(--navy)}
+h3{font-size:19px;color:var(--navy)}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.top p{margin:6px 0 0;color:var(--muted);max-width:62ch}
+nav.tabs{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:10px;scrollbar-width:thin}
+nav.tabs button{flex:0 0 auto;font:inherit;font-size:14px;font-weight:700;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:7px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
+nav.tabs button[aria-selected="true"]{background:var(--navy);color:var(--surface);border-color:var(--navy)}
+button:focus-visible{outline:3px solid var(--h1);outline-offset:2px}
+main .wrap{padding-block:22px 40px}
+.view[hidden]{display:none!important}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+.stack{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.steps{display:grid;gap:10px;margin:14px 0 0;padding:0;list-style:none;counter-reset:s}
+.steps li{display:grid;grid-template-columns:32px 1fr;gap:10px;align-items:start}
+.steps li::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--surface-2);color:var(--navy);font-weight:700;font-family:var(--f-mono)}
+.note{color:var(--muted);font-size:14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{font:inherit;font-size:13px;font-weight:700;border:0;background:var(--surface);color:var(--muted);padding:7px 10px;cursor:pointer;font-family:var(--f-mono);min-width:44px}
+.seg button[aria-pressed="true"]{background:var(--surface-2);color:var(--ink)}
+.seg button:disabled{opacity:.5;cursor:not-allowed}
+.btn{font:inherit;font-weight:700;font-size:15px;border:1px solid var(--navy);background:var(--navy);color:var(--surface);padding:9px 14px;border-radius:10px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--navy)}
+.btn[hidden]{display:none}
+kbd{font-family:var(--f-mono);font-size:.85em;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;background:var(--surface-2);white-space:nowrap}
+.mod-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 20px;align-items:flex-end;margin-bottom:12px}
+.mod-head p{margin:4px 0 0;color:var(--muted);max-width:66ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.prog{font-family:var(--f-mono);font-weight:700;color:var(--muted)}
+.pred{margin-top:12px;border-left:4px solid var(--h5);background:var(--surface-2);border-radius:8px;padding:10px 14px}
+/* Box tasks */
+.stage{position:relative;height:clamp(300px,54vh,440px);border:2px dashed var(--line);border-radius:var(--r);background:var(--surface);margin-top:14px;overflow:hidden;user-select:none;-webkit-user-select:none}
+.slot,.box{position:absolute;width:88px;height:88px;border-radius:10px}
+.slot{border:2px dashed var(--line)}
+.box{background:var(--signal);box-shadow:0 4px 10px rgba(0,0,0,.25);visibility:hidden}
+.box.on{visibility:visible}
+.p-center{top:50%;left:50%;transform:translate(-50%,-50%)}
+.p-left{top:50%;left:8%;transform:translateY(-50%)}
+.p-right{top:50%;right:8%;transform:translateY(-50%)}
+.p-top{top:6%;left:50%;transform:translateX(-50%)}
+.p-bottom{bottom:6%;left:50%;transform:translateX(-50%)}
+.cross{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font:700 34px var(--f-mono);color:var(--muted);line-height:1}
+.fb{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(90%,420px);text-align:center;font-weight:700;font-size:22px;line-height:1.3}
+.fb.ok{color:var(--ok)} .fb.bad{color:var(--signal)} .fb.warn{color:var(--warn)}
+.fb small{display:block;font-size:15px;font-weight:400;color:var(--muted);margin-top:4px}
+.big{font-family:var(--f-mono);font-size:34px}
+/* Tunnel task */
+.tstage{position:relative;margin-top:14px;border:2px dashed var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden}
+#tcv{display:block;width:100%;height:clamp(200px,34vh,280px)}
+.tfb{min-height:58px;margin-top:10px;text-align:center;font-weight:700;font-size:20px}
+.tfb.ok{color:var(--ok)} .tfb.bad{color:var(--signal)} .tfb.warn{color:var(--warn)}
+.tfb small{display:block;font-size:15px;font-weight:400;color:var(--muted)}
+/* Results */
+.sumgrid{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:8px}
+.sumgrid div{display:grid}
+.sumgrid b{font-family:var(--f-mono);font-size:22px;color:var(--navy)}
+.sumgrid span{font-size:13px;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:10px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:700}
+td.num,th.num{text-align:right;font-family:var(--f-mono)}
+.tablewrap{overflow-x:auto}
+.chart{width:100%;max-width:560px;height:auto;display:block;margin-top:10px}
+.chart text{font-family:var(--f-body);font-size:13px;fill:var(--muted)}
+.chart .lab{fill:var(--ink);font-weight:700;font-family:var(--f-mono)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--muted)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.empty{color:var(--muted);font-style:italic}
+footer{color:var(--muted);font-size:13px;padding-block:0 30px}
+:fullscreen{background:var(--bg);overflow-y:auto}
+@media (max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.slot,.box{width:64px;height:64px}.p-left{left:5%}.p-right{right:5%}}
+</style></head><body>
+<header class="top"><div class="wrap">
+  <div>
+    <div class="eyebrow" data-i="eyebrow"></div>
+    <h1 data-i="title"></h1>
+    <p data-i="lead"></p>
+  </div>
+  <div class="seg" role="group" id="lang" data-ia="langAria">
+    <button type="button" data-l="tr" aria-pressed="true">TR</button><button type="button" data-l="en" aria-pressed="false">EN</button>
+  </div>
+</div></header>
+
+<nav class="tabs" data-ia="tabsAria"><div class="wrap" id="tabs" role="tablist"></div></nav>
+
+<main><div class="wrap">
+
+  <section class="view" id="v-intro">
+    <div class="grid2">
+      <div class="card">
+        <h2 data-i="howTitle"></h2>
+        <ol class="steps">
+          <li><span data-i="st1"></span></li>
+          <li><span data-i="st2"></span></li>
+          <li><span data-i="st3"></span></li>
+          <li><span data-i="st4"></span></li>
+          <li><span data-i="st5"></span></li>
+        </ol>
+        <p data-i="howTips"></p>
+        <p class="note" data-i="device"></p>
+        <button class="btn" type="button" id="goFirst" data-i="goFirst"></button>
+      </div>
+      <div class="card">
+        <h2 data-i="whatTitle"></h2>
+        <p data-i="what1"></p>
+        <p data-i="what2"></p>
+        <p data-i="what3"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-box" hidden>
+    <div class="mod-head">
+      <div><h2 id="boxTitle"></h2><p id="boxInstr"></p></div>
+      <div class="bar">
+        <span class="prog" id="boxProg" aria-live="polite"></span>
+        <button class="btn" type="button" id="boxStart" data-i="start"></button>
+        <button class="btn ghost" type="button" id="boxStop" data-i="stop" hidden></button>
+      </div>
+    </div>
+    <div class="pred" id="boxPred" hidden></div>
+    <div class="stage" id="stage">
+      <div class="cross" id="cross" hidden>+</div>
+      <div class="fb" id="boxFb" aria-live="polite"></div>
+    </div>
+    <div class="card" id="boxSum" style="margin-top:16px" hidden></div>
+  </section>
+
+  <section class="view" id="v-tunnel" hidden>
+    <div class="mod-head">
+      <div><h2 data-i="tunTitle"></h2><p data-i="tunInstr"></p></div>
+      <div class="bar">
+        <span class="prog" id="tunProg" aria-live="polite"></span>
+        <button class="btn" type="button" id="tunStart" data-i="start"></button>
+        <button class="btn ghost" type="button" id="tunStop" data-i="stop" hidden></button>
+      </div>
+    </div>
+    <div class="tstage"><canvas id="tcv"></canvas></div>
+    <div class="tfb" id="tunFb" aria-live="polite"></div>
+    <div class="card" id="tunSum" style="margin-top:6px" hidden></div>
+  </section>
+
+  <section class="view" id="v-results" hidden>
+    <div class="stack" id="resBody"></div>
+  </section>
+
+</div></main>
+<footer><div class="wrap" data-i="footer"></div></footer>
+
+<script>
+"use strict";
+/* ===== CONFIG ===== */
+const VERSION="rt-2026-12-11a";
+const PFX="rt";                     // browser storage prefix
+const BOX_TRIALS=20;                // counted trials per box task (correct + wrong key + no response)
+const FORE_MIN=1000, FORE_MAX=3000; // ms, random wait before the box appears
+const RESP_LIMIT=2000;              // ms, no key after this = no response
+const ANTICIP=100;                  // ms, a press faster than this after the box is a guess, not a reaction
+const FB_OK=900, FB_ERR=1600;       // ms, feedback time after a trial
+const TUN_TRIALS=15;                // counted trials in the train-tunnel task (5 per speed)
+const TUN_SPEEDS=[{id:"slow",hidden:1800},{id:"mid",hidden:1300},{id:"fast",hidden:900}]; // ms the train spends inside the tunnel
+const TUN_LATE=1500;                // ms after the real exit; no press by then = no response
+const TUN_GOOD=20;                  // ms, |error| up to this = "on time"
+/* geometry of the tunnel scene, as fractions of the canvas width */
+const G={start:0.06, inF:0.48, outF:0.80, trainF:0.14};
+
+const store={get(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}},del(k){try{localStorage.removeItem(k);}catch(e){}}};
+let LANG=(()=>{let l=null;try{l=new URLSearchParams(location.search).get("lang");}catch(e){} if(l!=="en"&&l!=="tr") l=store.get(PFX+"-lang"); return l==="en"?"en":"tr";})();
+const RKEY=PFX+"-results-v1";
+let R=store.get(RKEY)||{};
+const $=s=>document.querySelector(s);
+
+/* ===== TEXT (TR / EN) ===== */
+const T={
+  title:{tr:"Sinir Sistemi Pratiği: Reaksiyon Zamanı",en:"Nervous System Practical: Reaction Time"},
+  eyebrow:{tr:"Fizyoloji pratiği · Sinir sistemi",en:"Physiology practical · Nervous system"},
+  lead:{tr:"Bir uyarana ne kadar hızlı yanıt verdiğini ölç. Seçenek sayısı artınca süre nasıl uzar? Hareketi önceden kestirebildiğinde ne olur?",en:"Measure how fast you respond to a signal. How does the time grow with more choices? What happens when you can predict a movement?"},
+  langAria:{tr:"Dil",en:"Language"}, tabsAria:{tr:"Görevler",en:"Tasks"},
+  tab_intro:{tr:"Giriş",en:"Introduction"}, tab_box1:{tr:"1 kutu",en:"1 box"}, tab_box2:{tr:"2 kutu",en:"2 boxes"}, tab_box4:{tr:"4 kutu",en:"4 boxes"},
+  tab_tunnel:{tr:"Tren-tünel",en:"Train tunnel"}, tab_results:{tr:"Sonuçlar",en:"Results"},
+  howTitle:{tr:"Nasıl yapılır?",en:"How it works"},
+  st1:{tr:"<b>1 kutu:</b> Ortada kırmızı kutu görünür görünmez <kbd>Boşluk</kbd> tuşuna bas (basit reaksiyon zamanı).",en:"<b>1 box:</b> press <kbd>Space</kbd> as soon as the red box appears in the centre (simple reaction time)."},
+  st2:{tr:"<b>2 kutu:</b> Kutu solda çıkarsa <kbd>←</kbd>, sağda çıkarsa <kbd>→</kbd> tuşuna bas (seçimli reaksiyon zamanı).",en:"<b>2 boxes:</b> press <kbd>←</kbd> if the box is on the left, <kbd>→</kbd> if it is on the right (choice reaction time)."},
+  st3:{tr:"<b>4 kutu:</b> Kutunun yerine göre dört ok tuşundan birine bas. Başlamadan önce sayfa, ilk iki görevdeki sürelerinden 4 kutu süreni tahmin eder (Hick yasası).",en:"<b>4 boxes:</b> press the arrow key that matches the box. Before you start, the page predicts your 4-box time from your first two tasks (Hick's law)."},
+  st4:{tr:"<b>Tren-tünel:</b> Tren tünele girer. Tünelden çıkacağı anı kestir ve tam o anda <kbd>Boşluk</kbd> tuşuna bas (tahmini reaksiyon zamanı).",en:"<b>Train tunnel:</b> the train enters a tunnel. Predict the moment it comes out and press <kbd>Space</kbd> exactly then (anticipation timing; Turkish course term: <i>tahmini reaksiyon zamanı</i>)."},
+  st5:{tr:"<b>Sonuçlar:</b> Hick tahminini 4 kutu süreninle, tren-tünel hatanı da basit reaksiyon zamanınla karşılaştır.",en:"<b>Results:</b> compare the Hick prediction with your 4-box time, and your train-tunnel error with your simple reaction time."},
+  howTips:{tr:"Görevleri bu sırayla yap. Her kutu görevi "+BOX_TRIALS+" deneme, tren-tünel görevi "+TUN_TRIALS+" denemedir (her biri yaklaşık 1–2 dakika). Görev tam ekran açılır. Kutudan önce basarsan deneme tekrarlanır. Durdurmak için <kbd>Esc</kbd> tuşuna ya da Durdur düğmesine bas; başka pencereye geçersen de görev durur.",en:"Do the tasks in this order. Each box task has "+BOX_TRIALS+" trials and the train tunnel has "+TUN_TRIALS+" (about 1–2 minutes each). Tasks open in full screen. If you press before the box appears, the trial is repeated. To stop, press <kbd>Esc</kbd> or the Stop button; switching to another window also stops the task."},
+  device:{tr:"Klavye gerekir; telefon ve tablette çalışmaz. Tarayıcı, klavye ve ekran ölçüme birkaç on milisaniye ekleyebilir; karşılaştırmaları aynı bilgisayarda yap. Sonuçlar yalnızca bu tarayıcıda saklanır, hiçbir yere gönderilmez.",en:"A keyboard is needed; it does not work on phones or tablets. The browser, keyboard and screen can add a few tens of milliseconds; compare results on the same computer. Results are kept only in this browser and are not sent anywhere."},
+  goFirst:{tr:"1 kutu görevine başla",en:"Go to the 1-box task"},
+  whatTitle:{tr:"Ne ölçüyoruz?",en:"What are we measuring?"},
+  what1:{tr:"<b>Reaksiyon zamanı (RT)</b>, uyaranın başlangıcı ile yanıtın (burada tuşa basmanın) gerçekleşmesi arasında geçen süredir. Retinada algılama, duyu yolu boyunca iletim, beyinde karar, motor yol boyunca iletim ve kasın kasılması bu süreye girer.",en:"<b>Reaction time (RT)</b> is the time from the start of a stimulus to the response (here, the key press). Detection in the retina, conduction along the sensory path, the decision in the brain, conduction along the motor path and muscle contraction all add to it."},
+  what2:{tr:"<b>Hick yasası:</b> Eşit olasılıklı seçenek sayısı her iki katına çıktığında reaksiyon zamanı yaklaşık aynı miktarda uzar: RT = a + b·log₂(n). 1 kutu = 0 bit, 2 kutu = 1 bit, 4 kutu = 2 bit.",en:"<b>Hick's law:</b> each time the number of equally likely choices doubles, reaction time grows by about the same amount: RT = a + b·log₂(n). 1 box = 0 bits, 2 boxes = 1 bit, 4 boxes = 2 bits."},
+  what3:{tr:"<b>Tahmini reaksiyon zamanı (tren-tünel, zamanlama kestirimi):</b> Burada uyarana tepki vermezsin; hareket eden trenin tünelden çıkacağı anı önceden kestirirsin. Beyin hızı ve mesafeyi kullanarak yanıtı zamanında başlatabilir, bu yüzden hata reaksiyon zamanından çok daha küçük olabilir.",en:"<b>Anticipation timing (train tunnel; Turkish course term: <i>tahmini reaksiyon zamanı</i>):</b> here you do not react to a signal; you predict when the moving train will come out. The brain uses speed and distance to start the response on time, so the error can be much smaller than a reaction time."},
+  start:{tr:"Başla",en:"Start"}, stop:{tr:"Durdur (Esc)",en:"Stop (Esc)"}, again:{tr:"Yeniden yap",en:"Do it again"}, next:{tr:"Sonraki görev",en:"Next task"}, toResults:{tr:"Sonuçlara git",en:"Go to results"},
+  box1T:{tr:"Basit reaksiyon zamanı (1 kutu)",en:"Simple reaction time (1 box)"},
+  box2T:{tr:"Seçimli reaksiyon zamanı (2 kutu)",en:"Choice reaction time (2 boxes)"},
+  box4T:{tr:"Seçimli reaksiyon zamanı (4 kutu)",en:"Choice reaction time (4 boxes)"},
+  box1I:{tr:"Ortadaki artı işaretine bak. Kırmızı kutu görünür görünmez <kbd>Boşluk</kbd> tuşuna bas. Kutu 1–3 saniye içinde gelir.",en:"Look at the cross in the centre. Press <kbd>Space</kbd> as soon as the red box appears. It comes within 1–3 seconds."},
+  box2I:{tr:"Ortadaki artı işaretine bak. Kutu solda çıkarsa <kbd>←</kbd>, sağda çıkarsa <kbd>→</kbd> tuşuna bas. İki taraf eşit sıklıkta gelir.",en:"Look at the cross in the centre. Press <kbd>←</kbd> if the box is on the left, <kbd>→</kbd> if it is on the right. Both sides come equally often."},
+  box4I:{tr:"Ortadaki artı işaretine bak. Kutunun yerine göre <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> tuşlarından birine bas. Dört yer eşit sıklıkta gelir.",en:"Look at the cross in the centre. Press <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> or <kbd>→</kbd> to match where the box appears. All four places come equally often."},
+  trial:{tr:"Deneme",en:"Trial"},
+  pressStart:{tr:"Hazır olunca Başla düğmesine bas.",en:"Press Start when you are ready."},
+  fbEarly:{tr:"Çok erken!<small>Kutuyu bekle. Bu deneme tekrarlanacak.</small>",en:"Too early!<small>Wait for the box. This trial will be repeated.</small>"},
+  fbGuess:{tr:"Çok hızlı (100 ms altı)<small>Bu bir tahmin, tepki değil. Deneme tekrarlanacak.</small>",en:"Too fast (under 100 ms)<small>That was a guess, not a reaction. The trial will be repeated.</small>"},
+  fbWrong:{tr:"Yanlış tuş",en:"Wrong key"},
+  fbMiss:{tr:"Yanıt yok<small>2 saniye içinde basılmadı.</small>",en:"No response<small>No key within 2 seconds.</small>"},
+  stopped:{tr:"Görev durduruldu; bu turun sonuçları kaydedilmedi.",en:"Task stopped; results of this run were not saved."},
+  hiddenStop:{tr:"Sayfadan ya da pencereden ayrıldığın için görev durduruldu; sonuçlar kaydedilmedi.",en:"The task stopped because you left the page or window; results were not saved."},
+  done:{tr:"Bitti!",en:"Done!"},
+  lastRes:{tr:"Son sonucun",en:"Your last result"},
+  median:{tr:"Medyan",en:"Median"}, mean:{tr:"Ortalama",en:"Mean"}, correct:{tr:"Doğru",en:"Correct"}, accuracy:{tr:"Doğruluk",en:"Accuracy"},
+  wrong:{tr:"Yanlış tuş",en:"Wrong key"}, miss:{tr:"Yanıtsız",en:"No response"}, early:{tr:"Erken basış (tekrarlandı)",en:"Early presses (repeated)"},
+  medianNote:{tr:"Medyan, sıralanmış sürelerin ortasındaki değerdir; tek bir yavaş deneme onu pek değiştirmez. Karşılaştırmalarda medyan kullanılır.",en:"The median is the middle value of the sorted times; one slow trial hardly changes it. Comparisons use the median."},
+  predNeed:{tr:"<b>Hick tahmini:</b> 4 kutu süreni tahmin etmek için önce 1 kutu ve 2 kutu görevlerini yap.",en:"<b>Hick prediction:</b> do the 1-box and 2-box tasks first to get a prediction of your 4-box time."},
+  task:{tr:"Görev",en:"Task"},
+  measured:{tr:"Ölçülen",en:"Measured"}, predicted:{tr:"Tahmin",en:"Predicted"}, diff:{tr:"Fark",en:"Difference"},
+  notDone:{tr:"henüz yapılmadı",en:"not done yet"},
+  // tunnel
+  tunTitle:{tr:"Tahmini reaksiyon zamanı: tren-tünel",en:"Anticipation timing: train tunnel"},
+  tunInstr:{tr:"Tren sabit hızla gelir ve tünele girer. Trenin ön ucunun tünelden çıkacağı anda <kbd>Boşluk</kbd> tuşuna bas. Üç farklı hız karışık sırayla gelir.",en:"The train comes at a steady speed and enters the tunnel. Press <kbd>Space</kbd> at the moment the front of the train comes out. Three speeds come in mixed order."},
+  exitLbl:{tr:"ÇIKIŞ",en:"EXIT"},
+  tReady:{tr:"Hazır ol…",en:"Get ready…"},
+  tEarlyIn:{tr:"Tren tünele girmeden bastın<small>Deneme tekrarlanacak.</small>",en:"You pressed before the train entered the tunnel<small>The trial will be repeated.</small>"},
+  tMiss:{tr:"Basmadın<small>Tren çıktıktan 1,5 saniye sonra deneme sayıldı.</small>",en:"No press<small>The trial was counted 1.5 seconds after the train came out.</small>"},
+  tOnTime:{tr:"Tam zamanında!",en:"On time!"},
+  tEarlyBy:{tr:"{v} ms erken",en:"{v} ms early"}, tLateBy:{tr:"{v} ms geç",en:"{v} ms late"},
+  tShown:{tr:"Soluk tren: bastığın anda trenin gerçek yeri.",en:"Faded train: where the train really was when you pressed."},
+  slow:{tr:"Yavaş",en:"Slow"}, mid:{tr:"Orta",en:"Medium"}, fast:{tr:"Hızlı",en:"Fast"},
+  speed:{tr:"Hız",en:"Speed"},
+  mae:{tr:"Ortalama hata (yön gözetmeksizin)",en:"Mean error (ignoring direction)"},
+  ce:{tr:"İşaretli ortalama hata (− erken, + geç)",en:"Mean signed error (− early, + late)"},
+  ve:{tr:"Değişkenlik (standart sapma)",en:"Variability (standard deviation)"},
+  valid:{tr:"Geçerli deneme",en:"Valid trials"},
+  tunVsRt:{tr:"Basit reaksiyon zamanın <b>{rt} ms</b>, tren-tünelde ortalama hatan ise <b>{mae} ms</b>. Trene yalnızca tepki verseydin en az bir reaksiyon zamanı kadar geç kalırdın. Hareketi öngördüğün için beyin karar ve iletim gecikmesini önceden hesaba katıp basmayı zamanında başlatabildi.",en:"Your simple reaction time is <b>{rt} ms</b>, and your mean error in the train tunnel is <b>{mae} ms</b>. If you had only reacted to the train, you would have been at least one reaction time late. Because you predicted the movement, the brain could allow for the decision and conduction delay and start the press in time."},
+  tunVsRtBig:{tr:"Basit reaksiyon zamanın <b>{rt} ms</b>, tren-tünelde ortalama hatan ise <b>{mae} ms</b>. Hatan reaksiyon zamanından küçük değil: trenin çıkışını öngörmek yerine çoğunlukla görünce basmış ya da çok erken basmış olabilirsin. Trenin hızını izleyip yeniden dene.",en:"Your simple reaction time is <b>{rt} ms</b>, and your mean error in the train tunnel is <b>{mae} ms</b>. Your error is not smaller than your reaction time: you may mostly have pressed when you saw the train, or much too early, instead of predicting the exit. Watch the train's speed and try again."},
+  tunNeedRt:{tr:"1 kutu görevini de yaparsan bu sonucu basit reaksiyon zamanınla karşılaştırabilirsin.",en:"Do the 1-box task as well to compare this with your simple reaction time."},
+  // results
+  resTitle:{tr:"Reaksiyon zamanı sonuçları",en:"Reaction time results"},
+  hickTitle:{tr:"Hick yasası: tahmin ve ölçüm",en:"Hick's law: prediction and measurement"},
+  hickHow:{tr:"Tahmin: a = 1 kutu medyanın (seçim yok, 0 bit). b = 2 kutu medyanı − 1 kutu medyanı (seçenekler iki katına çıkınca eklenen yaklaşık süre, 1 bit). 4 kutu 2 bittir, bu yüzden tahmin = a + 2·b.",en:"Prediction: a = your 1-box median (no choice, 0 bits). b = 2-box median − 1-box median (about the time added when the choices double, 1 bit). 4 boxes is 2 bits, so prediction = a + 2·b."},
+  hickPred:{tr:"Tahmin edilen 4 kutu süren: <b>{p} ms</b> (a = {a} ms, b = {b} ms/bit).",en:"Your predicted 4-box time: <b>{p} ms</b> (a = {a} ms, b = {b} ms/bit)."},
+  hickCmp:{tr:"Tahmin {p} ms, ölçülen {m} ms, fark (ölçülen − tahmin) {d} ms.",en:"Predicted {p} ms, measured {m} ms, difference (measured − predicted) {d} ms."},
+  hickAsk:{tr:"Tartış: Tahmin tuttu mu? Fark büyükse nedeni ne olabilir? İpucu: 1 kutu görevinde seçim yoktur, yalnızca algılama vardır; tuş (Boşluk) ve kutunun yeri (merkez) de farklıdır, bu da b'yi büyütebilir. Ok tuşunun yönü kutunun yeriyle aynıdır; uyaran ile yanıtın uyumlu olması seçimi kolaylaştırır.",en:"Discuss: did the prediction hold? If the gap is large, why? Hint: the 1-box task has no choice, only detection; it also uses a different key (Space) and a central box, which can make b larger. The arrow key points the same way as the box; when stimulus and response match, choosing is easier."},
+  bits:{tr:"bit",en:"bits"}, bit1:{tr:"bit",en:"bit"}, boxes1:{tr:"1 kutu",en:"1 box"}, boxes2:{tr:"2 kutu",en:"2 boxes"}, boxes4:{tr:"4 kutu",en:"4 boxes"},
+  axisY:{tr:"Medyan reaksiyon zamanı (ms)",en:"Median reaction time (ms)"},
+  legMeas:{tr:"Ölçülen",en:"Measured"}, legPred:{tr:"Hick tahmini",en:"Hick prediction"},
+  tunResTitle:{tr:"Tahmini reaksiyon zamanı (tren-tünel)",en:"Anticipation timing (train tunnel)"},
+  clearAll:{tr:"Tüm sonuçları sil",en:"Delete all results"},
+  clearAsk:{tr:"Bu tarayıcıdaki tüm sonuçlar silinsin mi?",en:"Delete all results in this browser?"},
+  noRes:{tr:"Henüz sonuç yok. Görevleri sırayla yap.",en:"No results yet. Do the tasks in order."},
+  footer:{tr:"Sürüm "+VERSION+" · Basitleştirilmiş bir eğitim aracıdır; klinik ölçüm değildir.",en:"Version "+VERSION+" · A simplified teaching tool, not a clinical measurement."}
+};
+const t=k=>(T[k]?T[k][LANG]:k);
+const fill=(s,o)=>s.replace(/\{(\w+)\}/g,(m,k)=>(k in o?o[k]:m));
+
+/* ===== HELPERS ===== */
+const median=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2;};
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const sd=a=>{if(a.length<2)return null;const m=mean(a);return Math.sqrt(a.reduce((x,y)=>x+(y-m)*(y-m),0)/(a.length-1));};
+const r0=v=>(v==null?"–":String(Math.round(v)));
+const sgn=v=>{if(v==null)return "–";const n=Math.round(v);return n>0?"+"+n:n<0?"−"+(-n):"0";};
+const pct=v=>(v==null?"–":LANG==="tr"?"%"+Math.round(v):Math.round(v)+"%");
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const randInt=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+/* key time: the event's own high-resolution time stamp when it is on the performance.now() clock, else now */
+const keyTime=e=>{const n=performance.now();return (e.timeStamp>0&&e.timeStamp<=n+1&&n-e.timeStamp<1000)?e.timeStamp:n;};
+const saveTask=(k,v)=>{R=store.get(RKEY)||{};R[k]=v;store.set(RKEY,R);};   // merge: another open tab may have saved other tasks
+window.addEventListener("storage",e=>{if(e.key===RKEY){R=store.get(RKEY)||{}; if(!run&&TAB==="results") renderResults();}});
+function goFull(){try{const d=document.documentElement,r0=run;if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen().then(()=>{if(run&&run===r0)run.fs=true;}).catch(()=>{});else if(document.fullscreenElement&&run)run.fs=true;}catch(e){}}
+function exitFull(){try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});}catch(e){}}
+/* Esc in full screen is taken by the browser: leaving full screen during a task stops it */
+document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&run&&run.fs) stopRun(t("stopped"));});
+
+/* ===== TABS ===== */
+const TABS=["intro","box1","box2","box4","tunnel","results"];
+let TAB="intro";
+function buildTabs(){
+  $("#tabs").innerHTML=TABS.map(id=>`<button type="button" role="tab" data-tab="${id}" aria-selected="${id===TAB}">${t("tab_"+id)}</button>`).join("");
+  document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+}
+function showTab(id){
+  if(run) stopRun("");
+  R=store.get(RKEY)||R;
+  TAB=id;
+  document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===id));
+  const view=id.startsWith("box")?"box":id;
+  document.querySelectorAll(".view").forEach(v=>v.hidden=(v.id!=="v-"+view));
+  if(view==="box") renderBox(id);
+  if(view==="tunnel") renderTunnel();
+  if(view==="results") renderResults();
+  window.scrollTo(0,0);
+}
+
+/* ===== STATIC TEXT / LANGUAGE ===== */
+function staticText(){
+  document.documentElement.lang=LANG; document.title=t("title");
+  document.querySelectorAll("[data-i]").forEach(el=>el.innerHTML=t(el.dataset.i));
+  document.querySelectorAll("[data-ia]").forEach(el=>el.setAttribute("aria-label",t(el.dataset.ia)));
+  document.querySelectorAll("#lang button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===LANG));
+  buildTabs();
+}
+function setLang(l){
+  LANG=l; store.set(PFX+"-lang",l);
+  try{const u=new URL(location.href);u.searchParams.set("lang",l);history.replaceState(null,"",u);}catch(e){}
+  staticText();
+  if(TAB.startsWith("box")) renderBoxText(TAB);
+  if(TAB==="tunnel"){ if(!run) renderTunnel(); else drawScene(lastFront,lastReveal); }
+  if(TAB==="results") renderResults();
+}
+document.querySelectorAll("#lang button").forEach(b=>b.onclick=()=>{b.blur();setLang(b.dataset.l);});
+
+/* ===== BOX TASKS ===== */
+const BOX={
+  box1:{places:["center"],key:{center:"Space"}},
+  box2:{places:["left","right"],key:{left:"ArrowLeft",right:"ArrowRight"}},
+  box4:{places:["top","bottom","left","right"],key:{top:"ArrowUp",bottom:"ArrowDown",left:"ArrowLeft",right:"ArrowRight"}}
+};
+let run=null;   // the running task, or null
+let TOK=0;      // one counter for all runs, so a timer of an old run can never match a new one
+let lastFront=G.start, lastReveal=null;
+
+function hickPrediction(){
+  const m1=R.box1&&median(R.box1.rts), m2=R.box2&&median(R.box2.rts);
+  if(m1==null||m2==null) return null;
+  const b=m2-m1; return {a:m1,b,p:m1+2*b};
+}
+function renderBoxText(task){
+  $("#boxTitle").innerHTML=t(task+"T");
+  $("#boxInstr").innerHTML=t(task+"I");
+  const pr=$("#boxPred");
+  if(task==="box4"){
+    const h=hickPrediction();
+    pr.hidden=false;
+    pr.innerHTML=h?fill(t("hickPred"),{p:r0(h.p),a:r0(h.a),b:r0(h.b)})+" "+t("hickHow"):t("predNeed");
+  } else pr.hidden=true;
+  if(run&&run.kind==="box") $("#boxProg").textContent=t("trial")+" "+Math.min(run.i+1,BOX_TRIALS)+"/"+BOX_TRIALS;
+  else $("#boxProg").textContent="";
+  if(!run){ $("#boxFb").className="fb"; $("#boxFb").innerHTML=t("pressStart"); renderBoxSummary(task); }
+  else $("#boxSum").hidden=true;
+}
+function renderBox(task){
+  const st=$("#stage");
+  st.querySelectorAll(".slot,.box").forEach(n=>n.remove());
+  BOX[task].places.forEach(p=>{
+    const s=document.createElement("div"); s.className="slot p-"+p; st.prepend(s);
+    const b=document.createElement("div"); b.className="box p-"+p; b.dataset.p=p; st.appendChild(b);
+  });
+  $("#cross").hidden=true;
+  $("#boxStart").hidden=false; $("#boxStop").hidden=true;
+  renderBoxText(task);
+}
+function boxStats(r){
+  const n=r.rts.length, counted=n+r.wrong+r.miss;
+  return {n,counted,med:median(r.rts),mean:mean(r.rts),acc:counted?100*n/counted:null};
+}
+function sumGrid(items){return `<div class="sumgrid">${items.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join("")}</div>`;}
+function renderBoxSummary(task,justDone){
+  const box=$("#boxSum"), r=R[task];
+  if(!r){box.hidden=true;return;}
+  const s=boxStats(r);
+  let h=`<h3>${justDone?t("done"):t("lastRes")}</h3>`+sumGrid([
+    [r0(s.med)+" ms",t("median")],[r0(s.mean)+" ms",t("mean")],
+    [s.n+"/"+s.counted,t("correct")],[pct(s.acc),t("accuracy")],
+    [r.wrong,t("wrong")],[r.miss,t("miss")],[r.early,t("early")]]);
+  if(task==="box4"){const hp=hickPrediction(); if(hp&&s.med!=null) h+=`<p class="pred">${fill(t("hickCmp"),{p:r0(hp.p),m:r0(s.med),d:sgn(s.med-hp.p)})}</p>`;}
+  h+=`<p class="note">${t("medianNote")}</p><div class="bar"><button class="btn ghost" type="button" id="bAgain">${t("again")}</button>`;
+  const nxt=TABS[TABS.indexOf(task)+1];
+  h+=`<button class="btn" type="button" id="bNext">${t("next")}</button></div>`;
+  box.innerHTML=h; box.hidden=false;
+  $("#bAgain").onclick=()=>startBox(task);
+  $("#bNext").onclick=()=>showTab(nxt);
+}
+function startBox(task){
+  if(run) stopRun("");
+  if(document.activeElement) document.activeElement.blur();
+  const pl=BOX[task].places, seq=[];
+  for(let i=0;i<BOX_TRIALS;i++) seq.push(pl[i%pl.length]);
+  run={kind:"box",task,seq:shuffle(seq),i:0,rts:[],wrong:0,miss:0,early:0,state:"idle",timer:0,raf:0,onset:0,token:++TOK};
+  lockUI(true); goFull();
+  $("#boxStart").hidden=true; $("#boxStop").hidden=false; $("#boxSum").hidden=true;
+  $("#stage").scrollIntoView({block:"center",behavior:"instant"});
+  boxNext();
+}
+function lockUI(on){document.querySelectorAll("#lang button").forEach(b=>b.disabled=on);}
+function hideBoxes(){document.querySelectorAll("#stage .box").forEach(b=>b.classList.remove("on"));}
+function boxFb(html,cls){const f=$("#boxFb");f.className="fb "+(cls||"");f.innerHTML=html;}
+function boxNext(){
+  if(!run) return;
+  if(run.i>=BOX_TRIALS){ boxFinish(); return; }
+  run.token=++TOK;
+  hideBoxes(); boxFb("");
+  $("#cross").hidden=false;
+  $("#boxProg").textContent=t("trial")+" "+(run.i+1)+"/"+BOX_TRIALS;
+  run.state="fore";
+  const tok=run.token;
+  run.timer=setTimeout(()=>boxShow(tok),randInt(FORE_MIN,FORE_MAX));
+}
+function boxShow(tok){
+  if(!run||run.token!==tok||run.state!=="fore") return;
+  run.raf=requestAnimationFrame(()=>{
+    if(!run||run.token!==tok||run.state!=="fore") return;
+    const place=run.seq[run.i];
+    run.place=place;
+    document.querySelector(`#stage .box[data-p="${place}"]`).classList.add("on");
+    run.state="stim";
+    run.onset=performance.now();            // the box is in this frame
+    run.raf=requestAnimationFrame(ts=>{      // next frame start ≈ the moment the box frame reached the screen
+      if(run&&run.token===tok&&run.state==="stim"&&ts>run.onset) run.onset=ts;
+    });
+    run.timer=setTimeout(()=>boxMiss(tok),RESP_LIMIT);
+  });
+}
+function boxMiss(tok){
+  if(!run||run.token!==tok||run.state!=="stim") return;
+  run.miss++; run.i++;
+  boxAfter(t("fbMiss"),"bad",FB_ERR);
+}
+function boxAfter(html,cls,wait){
+  hideBoxes(); $("#cross").hidden=true; boxFb(html,cls);
+  run.state="fb";
+  const tok=run.token=++TOK;
+  run.timer=setTimeout(()=>{if(run&&run.token===tok) boxNext();},wait);
+}
+function boxKey(e){
+  const conf=BOX[run.task], keys=conf.places.map(p=>conf.key[p]);
+  if(!keys.includes(e.code)) return;            // other keys are ignored
+  if(run.state==="fore"){
+    clearTimeout(run.timer); cancelAnimationFrame(run.raf);
+    run.early++;
+    boxAfter(t("fbEarly"),"warn",FB_ERR);        // same trial again
+    return;
+  }
+  if(run.state!=="stim") return;
+  const rt=keyTime(e)-run.onset;
+  clearTimeout(run.timer); cancelAnimationFrame(run.raf);
+  if(rt<ANTICIP){                               // a guess: repeat, but not in the place already seen
+    run.early++;
+    const sq=run.seq, i=run.i, pl=conf.places;
+    if(i<sq.length-1){ const k=i+1+Math.floor(Math.random()*(sq.length-1-i)); [sq[i],sq[k]]=[sq[k],sq[i]]; }
+    else if(pl.length>1){ const o=pl.filter(p=>p!==sq[i]); sq[i]=o[Math.floor(Math.random()*o.length)]; }
+    boxAfter(t("fbGuess"),"warn",FB_ERR); return;
+  }
+  if(e.code===conf.key[run.place]){
+    run.rts.push(Math.round(rt*10)/10); run.i++;
+    boxAfter(`<span class="big">${Math.round(rt)} ms</span>`,"ok",FB_OK);
+  } else {
+    run.wrong++; run.i++;
+    boxAfter(t("fbWrong"),"bad",FB_ERR);
+  }
+}
+function boxFinish(){
+  const r={rts:run.rts,wrong:run.wrong,miss:run.miss,early:run.early,date:new Date().toISOString().slice(0,10)};
+  saveTask(run.task,r);
+  const task=run.task; run=null; lockUI(false); exitFull();
+  hideBoxes(); $("#cross").hidden=true; boxFb("");
+  $("#boxProg").textContent=""; $("#boxStart").hidden=false; $("#boxStop").hidden=true;
+  renderBoxText(task); renderBoxSummary(task,true);
+  boxFb(t("done"),"ok");
+  $("#boxSum").scrollIntoView({block:"nearest",behavior:"smooth"});
+}
+
+/* ===== TRAIN TUNNEL ===== */
+let COL=null;
+function readColors(){const cs=getComputedStyle(document.documentElement),g=n=>cs.getPropertyValue(n).trim();COL={bg:g("--surface"),ground:g("--surface-2"),ink:g("--ink"),muted:g("--muted"),line:g("--line"),train:g("--h1"),cab:g("--navy"),hill:g("--h3"),signal:g("--signal"),win:g("--surface")};}
+function canvasCtx(){
+  const cv=$("#tcv"),W=cv.clientWidth,H=cv.clientHeight,d=window.devicePixelRatio||1;
+  if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d);}
+  const c=cv.getContext("2d"); c.setTransform(d,0,0,d,0,0); return {c,W,H};
+}
+function trainLen(W){return Math.max(84,W*G.trainF);}
+function drawTrain(c,x,y,L,alpha,outline){
+  c.save(); c.globalAlpha=alpha;
+  const h=34, cabW=Math.min(30,L*0.28);
+  c.fillStyle=COL.train; c.fillRect(x-L,y-h-8,L-cabW,h);           // carriage
+  c.fillStyle=COL.cab; c.beginPath(); c.moveTo(x-cabW,y-h-14); c.lineTo(x-6,y-h-14); c.lineTo(x,y-20); c.lineTo(x,y-8); c.lineTo(x-cabW,y-8); c.closePath(); c.fill(); // locomotive, front at x
+  c.fillStyle=COL.win; for(let wx=x-L+8;wx<x-cabW-14;wx+=20) c.fillRect(wx,y-h,12,10);
+  c.fillRect(x-cabW+6,y-h-8,10,9);
+  c.fillStyle=COL.ink; [x-L+12,x-L+(L-cabW)/2,x-cabW-10,x-12].forEach(wx=>{c.beginPath();c.arc(wx,y-6,6,0,Math.PI*2);c.fill();});
+  if(outline){c.globalAlpha=1;c.strokeStyle=COL.signal;c.lineWidth=2;c.setLineDash([5,4]);c.strokeRect(x-L-3,y-h-17,L+6,h+16);c.setLineDash([]);}
+  c.restore();
+}
+function drawScene(front,reveal){
+  if(!COL) readColors();
+  lastFront=front; lastReveal=reveal;
+  const {c,W,H}=canvasCtx(), y=Math.round(H*0.74), xa=W*G.inF, xb=W*G.outF, L=trainLen(W);
+  c.clearRect(0,0,W,H);
+  c.fillStyle=COL.ground; c.fillRect(0,y,W,H-y);
+  c.strokeStyle=COL.muted; c.lineWidth=3; c.beginPath(); c.moveTo(0,y); c.lineTo(W,y); c.stroke();
+  c.lineWidth=1; for(let sx=6;sx<W;sx+=18){c.beginPath();c.moveTo(sx,y+2);c.lineTo(sx+8,y+8);c.stroke();}
+  if(!reveal) drawTrain(c,front*W,y,L,1,false);   // after a press only the faded train (real place) is shown
+  // tunnel (hides the train), drawn over it
+  const top=Math.max(26,H*0.14);
+  c.save(); c.globalAlpha=reveal?0.28:1;
+  c.fillStyle=COL.hill; c.beginPath(); c.moveTo(xa,y); c.lineTo(xa,top+30);
+  c.quadraticCurveTo((xa+xb)/2,top-30,xb,top+30); c.lineTo(xb,y); c.closePath(); c.fill();
+  c.fillStyle=COL.ink; const ph=58;
+  c.fillRect(xa,y-ph,10,ph); c.fillRect(xb-10,y-ph,10,ph);   // posts inside the tunnel, so the train shows exactly at xa / xb
+  c.restore();
+  if(reveal) drawTrain(c,reveal.front*W,y,L,0.45,true);
+  // exit mark
+  c.save(); c.strokeStyle=COL.signal; c.lineWidth=2; c.setLineDash([6,5]);
+  c.beginPath(); c.moveTo(xb+0.5,top-6); c.lineTo(xb+0.5,y+14); c.stroke(); c.setLineDash([]);
+  c.fillStyle=COL.signal; c.font="700 13px "+getComputedStyle(document.body).fontFamily; c.textAlign="center";
+  c.fillText(t("exitLbl"),xb,Math.max(14,top-12)); c.restore();
+}
+function tunFb(html,cls){const f=$("#tunFb");f.className="tfb "+(cls||"");f.innerHTML=html;}
+function renderTunnel(){
+  readColors();
+  $("#tunStart").hidden=false; $("#tunStop").hidden=true; $("#tunProg").textContent="";
+  tunFb(t("pressStart"));
+  drawScene(G.start,null);
+  renderTunSummary(false);
+}
+function startTunnel(){
+  if(run) stopRun("");
+  if(document.activeElement) document.activeElement.blur();
+  readColors();
+  const seq=[]; for(let i=0;i<TUN_TRIALS;i++) seq.push(i%TUN_SPEEDS.length);
+  run={kind:"tunnel",seq:shuffle(seq),i:0,errs:[],miss:0,early:0,state:"idle",timer:0,raf:0,token:++TOK};
+  lockUI(true); goFull();
+  $("#tunStart").hidden=true; $("#tunStop").hidden=false; $("#tunSum").hidden=true;
+  $("#tcv").scrollIntoView({block:"center",behavior:"instant"});
+  tunNext();
+}
+function tunNext(){
+  if(!run) return;
+  if(run.i>=TUN_TRIALS){ tunFinish(); return; }
+  const tok=run.token=++TOK;
+  $("#tunProg").textContent=t("trial")+" "+(run.i+1)+"/"+TUN_TRIALS;
+  run.state="ready"; drawScene(G.start,null); tunFb(t("tReady"));
+  run.timer=setTimeout(()=>{
+    if(!run||run.token!==tok) return;
+    const sp=TUN_SPEEDS[run.seq[run.i]], vf=(G.outF-G.inF)/sp.hidden;   // fraction of width per ms
+    run.raf=requestAnimationFrame(ts0=>{
+      if(!run||run.token!==tok) return;
+      run.t0=ts0; run.vf=vf; run.tIn=ts0+(G.inF-G.start)/vf; run.tOut=ts0+(G.outF-G.start)/vf;
+      run.state="move"; tunFb("");
+      let prev=0, frame=1000/60;
+      const loop=ts=>{
+        if(!run||run.token!==tok||run.state!=="move") return;
+        if(prev&&ts>prev){ const d=ts-prev; if(d>4&&d<50) frame=0.8*frame+0.2*d; }   // frame time of this screen
+        prev=ts;
+        if(ts>run.tOut+TUN_LATE){ run.miss++; run.i++; tunAfter(t("tMiss"),"bad",null); return; }
+        drawScene(G.start+(ts+frame-run.t0)*vf,null);   // the frame drawn now is on screen about one frame later
+        run.raf=requestAnimationFrame(loop);
+      };
+      loop(ts0);
+    });
+  },randInt(700,1300));
+}
+function tunAfter(html,cls,reveal){
+  cancelAnimationFrame(run.raf); clearTimeout(run.timer);
+  run.state="fb"; if(reveal) drawScene(lastFront,reveal);
+  tunFb(html,cls);
+  const tok=run.token=++TOK;
+  run.timer=setTimeout(()=>{if(run&&run.token===tok) tunNext();},reveal?FB_ERR+400:FB_ERR);
+}
+function tunKey(e){
+  if(e.code!=="Space") return;
+  if(run.state==="ready"||(run.state==="move"&&keyTime(e)<run.tIn)){
+    run.early++; tunAfter(t("tEarlyIn"),"warn",null); return;      // same trial again
+  }
+  if(run.state!=="move") return;
+  const tk=keyTime(e), err=tk-run.tOut, front=G.start+(tk-run.t0)*run.vf;
+  run.errs.push({e:Math.round(err*10)/10,s:TUN_SPEEDS[run.seq[run.i]].id}); run.i++;
+  const v=Math.round(Math.abs(err));
+  let msg,cls;
+  if(Math.abs(err)<=TUN_GOOD){msg=t("tOnTime")+` <span class="big">${sgn(err)} ms</span>`;cls="ok";}
+  else if(err<0){msg=fill(t("tEarlyBy"),{v});cls="warn";}
+  else {msg=fill(t("tLateBy"),{v});cls="bad";}
+  tunAfter(msg+`<small>${t("tShown")}</small>`,cls,{front});
+}
+function tunStats(r){
+  const es=r.errs.map(x=>x.e), ab=es.map(Math.abs);
+  return {n:es.length,mae:mean(ab),ce:mean(es),ve:sd(es)};
+}
+function tunFinish(){
+  saveTask("tunnel",{errs:run.errs,miss:run.miss,early:run.early,date:new Date().toISOString().slice(0,10)});
+  run=null; lockUI(false); exitFull();
+  $("#tunStart").hidden=false; $("#tunStop").hidden=true; $("#tunProg").textContent="";
+  tunFb(t("done"),"ok");
+  renderTunSummary(true);
+  $("#tunSum").scrollIntoView({block:"nearest",behavior:"smooth"});
+}
+function tunTableHTML(r){
+  const rows=TUN_SPEEDS.map(sp=>{const es=r.errs.filter(x=>x.s===sp.id).map(x=>x.e);return `<tr><td>${t(sp.id)}</td><td class="num">${es.length}</td><td class="num">${r0(mean(es.map(Math.abs)))}</td><td class="num">${sgn(mean(es))}</td></tr>`;}).join("");
+  return `<div class="tablewrap"><table><thead><tr><th>${t("speed")}</th><th class="num">n</th><th class="num">${t("mae")} (ms)</th><th class="num">${t("ce")} (ms)</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function tunCompareHTML(r){
+  const s=tunStats(r), m1=R.box1&&median(R.box1.rts);
+  return `<p>${m1!=null&&s.mae!=null?fill(t(s.mae<m1?"tunVsRt":"tunVsRtBig"),{rt:r0(m1),mae:r0(s.mae)}):t("tunNeedRt")}</p>`;
+}
+function renderTunSummary(justDone){
+  const box=$("#tunSum"), r=R.tunnel;
+  if(!r){box.hidden=true;return;}
+  const s=tunStats(r);
+  box.innerHTML=`<h3>${justDone?t("done"):t("lastRes")}</h3>`+sumGrid([
+    [r0(s.mae)+" ms",t("mae")],[sgn(s.ce)+" ms",t("ce")],[r0(s.ve)+" ms",t("ve")],
+    [s.n+"/"+(s.n+r.miss),t("valid")],[r.early,t("early")]])+tunTableHTML(r)+tunCompareHTML(r)+
+    `<div class="bar"><button class="btn ghost" type="button" id="tAgain">${t("again")}</button><button class="btn" type="button" id="tRes">${t("toResults")}</button></div>`;
+  box.hidden=false;
+  $("#tAgain").onclick=()=>startTunnel();
+  $("#tRes").onclick=()=>showTab("results");
+}
+
+/* ===== RESULTS ===== */
+function hickChart(m1,m2,m4,hp){
+  const pts=[m1,m2,m4,hp&&hp.p].filter(v=>v!=null);
+  if(!pts.length) return "";
+  const W=560,H=300,l=62,r=24,tp=20,b=52;
+  let lo=Math.floor((Math.min(...pts)-40)/50)*50, hi=Math.ceil((Math.max(...pts)+40)/50)*50; if(lo<0)lo=0;
+  const X=bit=>l+(W-l-r)*(0.12+0.76*bit/2), Y=v=>tp+(H-tp-b)*(1-(v-lo)/(hi-lo));
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${t("hickTitle")}">`;
+  for(let v=lo;v<=hi;v+=50){s+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--line)"/>`;s+=`<text x="${l-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;}
+  [[0,t("boxes1")],[1,t("boxes2")],[2,t("boxes4")]].forEach(([bit,lab])=>{s+=`<text x="${X(bit)}" y="${H-b+20}" text-anchor="middle">${lab}</text><text x="${X(bit)}" y="${H-b+37}" text-anchor="middle">${bit} ${t(bit===1?"bit1":"bits")}</text>`;});
+  s+=`<text x="16" y="${tp+(H-tp-b)/2}" transform="rotate(-90 16 ${tp+(H-tp-b)/2})" text-anchor="middle">${t("axisY")}</text>`;
+  if(hp){s+=`<line x1="${X(0)}" y1="${Y(hp.a)}" x2="${X(2)}" y2="${Y(hp.p)}" style="stroke:var(--h5)" stroke-width="2.5" stroke-dasharray="7 5"/>`;
+    s+=`<circle cx="${X(2)}" cy="${Y(hp.p)}" r="8" style="fill:var(--surface);stroke:var(--h5)" stroke-width="3"/>`;
+    s+=`<text class="lab" x="${X(2)+14}" y="${Y(hp.p)+4}">${r0(hp.p)}</text>`;}
+  [[0,m1],[1,m2],[2,m4]].forEach(([bit,v])=>{if(v==null)return;s+=`<circle cx="${X(bit)}" cy="${Y(v)}" r="7" style="fill:var(--navy)"/>`;s+=`<text class="lab" x="${X(bit)-12}" y="${Y(v)+4}" text-anchor="end">${r0(v)}</text>`;});
+  return s+`</svg><div class="legend"><span><i class="dot" style="background:var(--navy)"></i>${t("legMeas")}</span><span><i class="dot" style="border:3px solid var(--h5);background:var(--surface)"></i>${t("legPred")}</span></div>`;
+}
+function renderResults(){
+  const body=$("#resBody");
+  const any=R.box1||R.box2||R.box4||R.tunnel;
+  if(!any){body.innerHTML=`<div class="card"><h2>${t("resTitle")}</h2><p class="empty">${t("noRes")}</p></div>`;return;}
+  const rows=["box1","box2","box4"].map(k=>{
+    const r=R[k]; if(!r) return `<tr><td>${t(k+"T")}</td><td colspan="6" class="empty">${t("notDone")}</td></tr>`;
+    const s=boxStats(r);
+    return `<tr><td>${t(k+"T")}</td><td class="num">${r0(s.med)}</td><td class="num">${r0(s.mean)}</td><td class="num">${s.n}/${s.counted}</td><td class="num">${r.wrong}</td><td class="num">${r.miss}</td><td class="num">${r.early}</td></tr>`;
+  }).join("");
+  let h=`<div class="card"><h2>${t("resTitle")}</h2><div class="tablewrap"><table><thead><tr><th>${t("task")}</th><th class="num">${t("median")} (ms)</th><th class="num">${t("mean")} (ms)</th><th class="num">${t("correct")}</th><th class="num">${t("wrong")}</th><th class="num">${t("miss")}</th><th class="num">${t("early")}</th></tr></thead><tbody>${rows}</tbody></table></div><p class="note">${t("medianNote")}</p></div>`;
+  const m1=R.box1&&median(R.box1.rts), m2=R.box2&&median(R.box2.rts), m4=R.box4&&median(R.box4.rts), hp=hickPrediction();
+  h+=`<div class="card"><h2>${t("hickTitle")}</h2><p>${t("what2")}</p><p>${t("hickHow")}</p>`;
+  if(hp){h+=`<p>${fill(t("hickPred"),{p:r0(hp.p),a:r0(hp.a),b:r0(hp.b)})}</p>`; if(m4!=null) h+=`<p class="pred">${fill(t("hickCmp"),{p:r0(hp.p),m:r0(m4),d:sgn(m4-hp.p)})}</p>`;}
+  else h+=`<p class="empty">${t("predNeed")}</p>`;
+  h+=hickChart(m1,m2,m4,hp);
+  if(hp&&m4!=null) h+=`<p>${t("hickAsk")}</p>`;
+  h+=`</div>`;
+  h+=`<div class="card"><h2>${t("tunResTitle")}</h2>`;
+  if(R.tunnel){const s=tunStats(R.tunnel);h+=sumGrid([[r0(s.mae)+" ms",t("mae")],[sgn(s.ce)+" ms",t("ce")],[r0(s.ve)+" ms",t("ve")],[s.n+"/"+(s.n+R.tunnel.miss),t("valid")]])+tunTableHTML(R.tunnel)+tunCompareHTML(R.tunnel);}
+  else h+=`<p class="empty">${t("notDone")}</p>`;
+  h+=`</div><div><button class="btn ghost" type="button" id="clearAll">${t("clearAll")}</button></div>`;
+  body.innerHTML=h;
+  $("#clearAll").onclick=()=>{if(confirm(t("clearAsk"))){R={};store.del(RKEY);renderResults();}};
+}
+
+/* ===== RUN CONTROL / KEYS ===== */
+function stopRun(msg){
+  if(!run) return;
+  clearTimeout(run.timer); cancelAnimationFrame(run.raf);
+  const kind=run.kind, task=run.task; run=null; lockUI(false); exitFull();
+  if(kind==="box"){ hideBoxes(); $("#cross").hidden=true; $("#boxStart").hidden=false; $("#boxStop").hidden=true; $("#boxProg").textContent=""; boxFb(msg,"warn"); if(task) renderBoxSummary(task); }
+  else { $("#tunStart").hidden=false; $("#tunStop").hidden=true; $("#tunProg").textContent=""; drawScene(G.start,null); tunFb(msg,"warn"); renderTunSummary(false); }
+}
+document.addEventListener("keydown",e=>{
+  if(!run) return;
+  if(e.code==="Escape"){ stopRun(t("stopped")); return; }
+  if(e.ctrlKey||e.altKey||e.metaKey) return;
+  e.preventDefault();                                     // during a task: no scroll, no Tab/Enter/Space on buttons
+  if(e.repeat) return;                                    // a held key is not a new press
+  if(run.kind==="box") boxKey(e); else tunKey(e);
+});
+document.addEventListener("visibilitychange",()=>{ if(document.hidden&&run) stopRun(t("hiddenStop")); });
+window.addEventListener("blur",()=>{ if(run) stopRun(t("hiddenStop")); });   // keys go elsewhere while the window has no focus
+window.addEventListener("resize",()=>{ if(TAB==="tunnel"&&(!run||run.state!=="move")) drawScene(lastFront,lastReveal); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>{COL=null; if(TAB==="tunnel") drawScene(lastFront,lastReveal); if(TAB==="results") renderResults();});
+$("#boxStart").onclick=()=>startBox(TAB);
+$("#boxStop").onclick=()=>stopRun(t("stopped"));
+$("#tunStart").onclick=()=>startTunnel();
+$("#tunStop").onclick=()=>stopRun(t("stopped"));
+$("#goFirst").onclick=()=>showTab("box1");
+
+staticText();
+showTab("intro");
+</script>
+</body></html>
