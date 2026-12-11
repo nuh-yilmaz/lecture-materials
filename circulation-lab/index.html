@@ -728,7 +728,7 @@ function dolVibNote(on){   // one line under the vibration switch, only where th
   const el=document.getElementById("c-vib"), box=el&&el.closest(".ctl"); if(!box) return;
   let n=box.querySelector(".vibnote"); const show=on&&DOL_NOVIB;
   if(show&&!n){ n=document.createElement("small"); n.className="vibnote"; n.setAttribute("role","status"); n.style.fontWeight="700"; box.appendChild(n); }
-  if(n){ n.hidden=!show; n.textContent=L("Bu tarayıcı titreştiremiyor; Android'de Chrome veya Samsung Internet ile açın.","This browser cannot vibrate; on Android, open the page in Chrome or Samsung Internet."); }
+  if(n){ n.hidden=!show; n.textContent=L("Bu tarayıcıda titreşim kullanılamaz; Android'de Chrome veya Samsung Internet ile açın.","Vibration is not available in this browser; on Android, open the page in Chrome or Samsung Internet."); }
 }
 const SND_CTL={type:"toggle",id:"snd",label:{tr:"Ses",en:"Sound"},get value(){ return DOL.snd; },
   help:{tr:"Model sesi (gerçek kayıt değil). Kulaklık önerilir.",en:"Model sound (not a real recording). Headphones are advised."}};
@@ -906,7 +906,7 @@ M.nabiz={
     {type:"preset",id:"art",label:{tr:"Arterler",en:"Arteries"},value:0,options:[{label:{tr:"Esnek",en:"Compliant"},set:{}},{label:{tr:"Sert",en:"Stiff"},set:{}}],
      help:{tr:"Sert arterde esneyebilirlik (kompliyans) yarıya iner (model).",en:"In a stiff artery the compliance is halved (model)."}},
     {type:"button",id:"say",label:{tr:"30 sn say",en:"Count for 30 s"},act:s=>{ s.cnt={t:0,n:0,on:true}; },help:{tr:"Sayfa seçili yerdeki atımları 30 sn sayar ve 2 ile çarpar.",en:"The page counts the beats at the chosen site for 30 s and multiplies by 2."}},
-    {type:"toggle",id:"vib",label:{tr:"Titreşim",en:"Vibration"},value:false,help:{tr:"Her atımda kısa titreşim: Android'de Chrome ve Samsung Internet ile çalışır; Firefox, iPhone ve bilgisayarlarda titreşim olmaz. Gerçek nabız elle hissedilir, duyulmaz.",en:"A short vibration on each beat: works on Android in Chrome and Samsung Internet; Firefox, iPhones and computers do not vibrate. A real pulse is felt, not heard."}}
+    {type:"toggle",id:"vib",label:{tr:"Titreşim",en:"Vibration"},value:false,help:{tr:"Her atımda kısa titreşim: Android'de Chrome ve Samsung Internet ile çalışır; Firefox, iPhone ve bilgisayarlarda titreşim kullanılamaz. Gerçek nabız elle hissedilir, duyulmaz.",en:"A short vibration on each beat: works on Android in Chrome and Samsung Internet; vibration is not available in Firefox, on iPhones or on computers. A real pulse is felt, not heard."}}
   ],
   predict:{q:{tr:"Arterler sertleşirse (esneyebilirlik azalırsa) ve atım hacmi aynı kalırsa nabız basıncı ne olur?",en:"If the arteries stiffen (compliance falls) and the stroke volume stays the same, what happens to the pulse pressure?"},
     set:{art:1,sv:70,hr:75}, a:"up",
