@@ -592,7 +592,7 @@ body.boardon{overflow:hidden}
 /* ---------------- AYARLAR / CONFIG ---------------- */
 const COURSE="circulation-lab";   // Sheet tab name (English, lower case): tabs circulation-lab, circulation-lab-quiz
 const PFX="dol";           // browser storage prefix, 2–5 letters, unique per simulator
-const VERSION="dol-2026-12-10a";    // version sent with each result; change it when the test changes
+const VERSION="dol-2026-12-11a";    // version sent with each result; change it when the test changes
 const SHEET_URL="https://script.google.com/macros/s/AKfycbzfIUIU-sczvJPGUjR4El7rH4OUNUcMupt07RNCQ1Vok-51ib1nOfsyjZ3tXLDe3RQp/exec";        // Apps Script web app URL (…/exec); "" = results are not sent
 const ORDER=["ses","nabiz","basinc","kayit","analiz"];   // module keys, in tab order
 /* assessment switches (true = on) */
@@ -736,16 +736,16 @@ function dolNoise(ac){
 const TONES={   // [frequency Hz, length s, loudness 0–1, end frequency share, noise share] (model)
   s1:[110,0.145,0.9,0.75,0.15], s2:[170,0.115,0.65,0.8,0.15], s3:[70,0.1,0.35,0.8,0.05], s4:[60,0.09,0.3,0.8,0.05],
   k1:[230,0.05,0.7,0.65,0.1], k2:[170,0.13,0.4,0.7,0.6], k3:[190,0.09,1,0.7,0.15], k4:[120,0.12,0.3,0.8,0.05]};
-function dolTone(kind){
-  const ac=dolAudio(), p=TONES[kind]; if(!ac||!p) return; const [f,d,a,fe,nz]=p, t0=ac.currentTime+0.01;
+function dolTone(kind,gm=1){
+  const ac=dolAudio(), p=TONES[kind]; if(!ac||!p) return; const [f,d,a0,fe,nz]=p, a=a0*gm, t0=ac.currentTime+0.01;
   const g=ac.createGain(); g.gain.setValueAtTime(0.0001,t0); g.gain.linearRampToValueAtTime(0.5*a,t0+0.008); g.gain.exponentialRampToValueAtTime(0.0001,t0+d); g.connect(ac.destination);
   const o=ac.createOscillator(); o.type="sine"; o.frequency.setValueAtTime(f,t0); o.frequency.exponentialRampToValueAtTime(f*fe,t0+d);
   const og=ac.createGain(); og.gain.value=1-nz; o.connect(og); og.connect(g); o.start(t0); o.stop(t0+d+0.02);
   if(nz>0){ const n=ac.createBufferSource(); n.buffer=dolNoise(ac); const bp=ac.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=f*2; bp.Q.value=1.2;
     const ng=ac.createGain(); ng.gain.value=nz; n.connect(bp); bp.connect(ng); ng.connect(g); n.start(t0); n.stop(t0+d+0.02); }
 }
-function dolQ(c,kind){ if(c.snd) DOL.q.push(kind); }
-function dolFlush(){ const q=DOL.q.splice(0); if(q.length&&q.length<=4) q.forEach(dolTone); }   // many events at once = a fast warm-up run: no sound
+function dolQ(c,kind,gm=1){ if(c.snd) DOL.q.push([kind,gm]); }
+function dolFlush(){ const q=DOL.q.splice(0); if(q.length&&q.length<=4) q.forEach(([k,gm])=>dolTone(k,gm)); }   // many events at once = a fast warm-up run: no sound
 
 /* ----- tap on the drawing (Q3-A): the drawing stores its hit circles; a tap sets the control as the student would ----- */
 function dolTapInit(cv){
@@ -770,6 +770,8 @@ const AREA_POS=[{tr:"sternumun sağı, 2. interkostal aralık",en:"right of the 
   {tr:"sternumun solu, 2. interkostal aralık",en:"left of the sternum, 2nd intercostal space"},
   {tr:"sternumun sol kenarı, 4.–5. interkostal aralık",en:"left sternal edge, 4th–5th intercostal space"},
   {tr:"kalbin tepesi (apeks) üzeri",en:"over the apex of the heart"}];
+const AREA_GAIN={s1:[0.55,0.55,1,1],s2:[1,1,0.6,0.6]};   // loudness factor by area (aortic, pulmonic, tricuspid, mitral): S1 heard best at the mitral and tricuspid areas, S2 at the aortic and pulmonic areas (Guyton ch. 23, Fig. 23.2); size of the factor = model
+const aGain=(k,c)=>{ const v=AREA_GAIN[k]; return v?(v[c.odak]??1):1; };
 const HS_EV=[["s1",0,0.145,1],["a2","a2",0.06,0.7],["p2","p2",0.055,0.55],["s3","s3",0.1,0.35],["s4","s4",0.09,0.3]];   // sound bursts on the timeline: [name, time, length, height] (S2 = A2 + P2, 0.11–0.12 s in all)
 M.ses={
   tab:{tr:"1. Kalp sesleri",en:"1. Heart sounds"},
@@ -797,12 +799,12 @@ M.ses={
     DOL.snd=!!c.snd;
     const cy=dolCycle(c.hr,c.nefes===1), a=s.ph; let b=a+dt; if(b>=cy.T){ b-=cy.T; s.n++; }
     s.ph=b; s.cy=cy;
-    if(dolCross(a,b,0)) dolQ(c,"s1");
-    if(dolCross(a,b,cy.a2)) dolQ(c,"s2");
-    if(dolCross(a,b,cy.p2)&&c.nefes===1) dolQ(c,"s2");
+    if(dolCross(a,b,0)) dolQ(c,"s1",aGain("s1",c));
+    if(dolCross(a,b,cy.a2)) dolQ(c,"s2",aGain("s2",c));
+    if(dolCross(a,b,cy.p2)&&c.nefes===1) dolQ(c,"s2",aGain("s2",c));
     if(c.s3&&dolCross(a,b,cy.s3)) dolQ(c,"s3");
     if(c.s4&&dolCross(a,b,cy.s4)) dolQ(c,"s4");
-    let e=0; HS_EV.forEach(([k,tk,d,h])=>{ if((k==="s3"&&!c.s3)||(k==="s4"&&!c.s4)) return; const t0=typeof tk==="number"?tk:cy[tk]; let u=b-t0; if(u<0) u+=cy.T; if(u<d) e+=h*Math.sin(Math.PI*u/d); });
+    let e=0; HS_EV.forEach(([k,tk,d,h])=>{ if((k==="s3"&&!c.s3)||(k==="s4"&&!c.s4)) return; const t0=typeof tk==="number"?tk:cy[tk]; let u=b-t0; if(u<0) u+=cy.T; if(u<d) e+=h*aGain(k==="s1"?"s1":(k==="a2"||k==="p2")?"s2":k,c)*Math.sin(Math.PI*u/d); });
     s.snd=e;
     let u=b-cy.rad; if(u<-cy.T/2) u+=cy.T; if(u>cy.T/2) u-=cy.T;
     s.rad=Math.exp(-Math.pow(u/(u<0?0.07:0.14),2));   // radial pulse, peak at the book time (model shape)
@@ -820,7 +822,7 @@ M.ses={
   ],
   now(s,c){
     const cy=dolCycle(c.hr,c.nefes===1), o=[];
-    const ar=AREA[c.odak]||AREA[0]; o.push(tg(ar.tr+" odağı",ar.en+" area")+t(AREA_POS[c.odak]||AREA_POS[0])+". "+L("Odaklar kapakların tam üzerinde değildir. Aort ve pulmoner odak, damarları boyunca daha yukarıdadır; triküspit odak sağ ventrikülün, mitral odak sol ventrikül tepesinin üzerindedir.","The areas are not directly over the valves. The aortic and pulmonic areas lie higher, along their vessels; the tricuspid area lies over the right ventricle, and the mitral area over the apex of the left ventricle."));
+    const ar=AREA[c.odak]||AREA[0]; o.push(tg(ar.tr+" odağı",ar.en+" area")+t(AREA_POS[c.odak]||AREA_POS[0])+". "+L("Odaklar kapakların tam üzerinde değildir. Aort ve pulmoner odak, damarları boyunca daha yukarıdadır; triküspit odak sağ ventrikülün, mitral odak sol ventrikül tepesinin üzerindedir.","The areas are not directly over the valves. The aortic and pulmonic areas lie higher, along their vessels; the tricuspid area lies over the right ventricle, and the mitral area over the apex of the left ventricle.")+" "+(c.odak>=2?L("Her kapağın sesi dört odağın hepsinden duyulur; odaklar arasında seslerin şiddeti karşılaştırılarak kapaklar ayırt edilir. Bu odakta AV kapakların sesi (S1) en iyi duyulur: S1, S2'den daha güçlüdür.","Every valve's sound reaches all four areas; comparing how loud each sound is from area to area tells the valves apart. At this area the AV valves (S1) are heard best: S1 is louder than S2."):L("Her kapağın sesi dört odağın hepsinden duyulur; odaklar arasında seslerin şiddeti karşılaştırılarak kapaklar ayırt edilir. Bu odakta semilunar kapakların sesi (S2) en iyi duyulur: S2, S1'den daha güçlüdür.","Every valve's sound reaches all four areas; comparing how loud each sound is from area to area tells the valves apart. At this area the semilunar valves (S2) are heard best: S2 is louder than S1.")));
     o.push(tg("S1","S1")+L("Ventriküller kasılmaya başlayınca AV kapaklar (mitral ve triküspit) kapanır. Gerilen kapaklar, kan ve ventrikül duvarları titreşir: S1 («lub»), yaklaşık 0,14–0,15 sn.","When the ventricles start to contract, the AV valves (mitral and tricuspid) close. The taut valves, the blood and the ventricular walls vibrate: S1 (\"lub\"), about 0.14–0.15 s."));
     o.push(tg("S2","S2")+L("Sistolün sonunda semilunar kapaklar (aort ve pulmoner) aniden kapanır: S2 («dub»), yaklaşık 0,11–0,12 sn. S2'nin tınısı S1'den daha tizdir.","At the end of systole the semilunar valves (aortic and pulmonary) close suddenly: S2 (\"dub\"), about 0.11–0.12 s. S2 has a higher pitch than S1."));
     if(c.nefes===1) o.push(tg("İnspirasyon","Inspiration")+L("İnspirasyonda sağ ventrikül daha çok kanla dolar ve pulmoner kapak daha geç kapanır: A2–P2 aralığı genişler. Buna fizyolojik ayrılma denir.","In inspiration the right ventricle fills with more blood, and the pulmonary valve closes later: the A2–P2 interval widens. This is called physiologic splitting."));
@@ -862,9 +864,9 @@ M.ses={
   daily:{tr:"Derin nefes alırken S2'nin ikiye ayrılması gençlerde sık görülür ve normaldir; nefes verince iki bileşen yeniden birbirine yaklaşır.",en:"Splitting of S2 during a deep breath in is common and normal in young people; when they breathe out, the two parts come close together again."},
   tasks:{tr:["Mitral odağı seçin. Radial nabız işareti S1'den kaç saniye sonra geliyor? Nabız neden S1 ile aynı anda hissedilmiyor?","Kalp hızını 75'ten 150/dk'ya çıkarın. Sistol mü, diyastol mü daha çok kısaldı?","Pulmoner odakta ekspirasyon ile inspirasyonu karşılaştırın. A2–P2 aralığı neden değişiyor?"],
          en:["Choose the mitral area. How many seconds after S1 does the radial-pulse mark come? Why is the pulse not felt at the same moment as S1?","Raise the heart rate from 75 to 150/min. Did systole or diastole shorten more?","At the pulmonic area, compare expiration with inspiration. Why does the A2–P2 interval change?"]},
-  note:()=>L(`<p>S1 AV kapakların, S2 semilunar kapakların kapanmasıyla ilişkilidir; ses yaprakçıkların birbirine çarpmasından değil, gerilen kapakların, kanın ve duvarların titreşiminden doğar. Kalp seslerinin frekansı için kitaplar farklı şeyler ölçer (Guyton duyulan 40–520 Hz, kaydedilen tepe yaklaşık 20 Hz; Ganong S1 25–45 Hz, S2 50 Hz; Boron 110–180 Hz); simülatördeki ses bir model sesidir. Radiyal nabız, kanın en hızlı atıldığı andan yaklaşık 0,1 sn sonra gelir (Ganong; Boron).</p><p>Model sayıları: A2–P2 aralığı ekspirasyonda 0,02 sn, inspirasyonda 0,05 sn; sesin tınısı ve yüksekliği (S1, S2'den biraz daha yüksek; her odakta aynı); sistolün kalp hızıyla kısalması (75/dk'da 0,27 sn, Ganong Şekil 30-4).</p>`+
+  note:()=>L(`<p>S1 AV kapakların, S2 semilunar kapakların kapanmasıyla ilişkilidir; ses yaprakçıkların birbirine çarpmasından değil, gerilen kapakların, kanın ve duvarların titreşiminden doğar. Kalp seslerinin frekansı için kitaplar farklı şeyler ölçer (Guyton duyulan 40–520 Hz, kaydedilen tepe yaklaşık 20 Hz; Ganong S1 25–45 Hz, S2 50 Hz; Boron 110–180 Hz); simülatördeki ses bir model sesidir. Radiyal nabız, kanın en hızlı atıldığı andan yaklaşık 0,1 sn sonra gelir (Ganong; Boron).</p><p>Model sayıları: A2–P2 aralığı ekspirasyonda 0,02 sn, inspirasyonda 0,05 sn; sesin tınısı; şiddet farkının büyüklüğü (genel olarak S1 daha güçlüdür, Boron; mitral ve triküspit odakta S1, aort ve pulmoner odakta S2 daha güçlü duyulur, Guyton); sistolün kalp hızıyla kısalması (75/dk'da 0,27 sn, Ganong Şekil 30-4).</p>`+
       SRC("Kaynak: Guyton ve Hall, Böl. 23, § The First Heart Sound Is Associated With Closure of the Mitral and Tricuspid Valves, § The Second Heart Sound…, § Duration and Pitch of First and Second Heart Sounds, § The Third Heart Sound Occurs at the Beginning of the Middle Third of Diastole, § Atrial Contraction—Fourth Heart Sound, § Chest Surface Areas for Auscultation of Normal Heart Sounds, Şekil 23.1, 23.2; Ganong, Böl. 30, § Heart Sounds, § Arterial Pulse, Şekil 30-4; Boron ve Boulpaep, Böl. 22, § Phonocardiogram and Heart Sounds, Tablo 22-2, § The Cardiac Cycle, § The cardiac cycle also causes pressure waves in the aorta and peripheral vessels.",""),
-     `<p>S1 is linked to closure of the AV valves and S2 to closure of the semilunar valves; the sound comes not from the leaflets striking each other but from vibration of the taut valves, the blood and the walls. The books measure different things for heart-sound frequency (Guyton audible 40–520 Hz, recorded peak about 20 Hz; Ganong S1 25–45 Hz, S2 50 Hz; Boron 110–180 Hz); the sound in the simulator is a model sound. The radial pulse arrives about 0.1 s after peak ejection (Ganong; Boron).</p><p>Model numbers: the A2–P2 interval, 0.02 s in expiration and 0.05 s in inspiration; the timbre and loudness of the sounds (S1 a little louder than S2; the same at every area); the shortening of systole with heart rate (0.27 s at 75/min, Ganong Fig. 30-4).</p>`+
+     `<p>S1 is linked to closure of the AV valves and S2 to closure of the semilunar valves; the sound comes not from the leaflets striking each other but from vibration of the taut valves, the blood and the walls. The books measure different things for heart-sound frequency (Guyton audible 40–520 Hz, recorded peak about 20 Hz; Ganong S1 25–45 Hz, S2 50 Hz; Boron 110–180 Hz); the sound in the simulator is a model sound. The radial pulse arrives about 0.1 s after peak ejection (Ganong; Boron).</p><p>Model numbers: the A2–P2 interval, 0.02 s in expiration and 0.05 s in inspiration; the timbre of the sounds; the size of the loudness difference (S1 is stronger overall, Boron; S1 is louder at the mitral and tricuspid areas and S2 at the aortic and pulmonic areas, Guyton); the shortening of systole with heart rate (0.27 s at 75/min, Ganong Fig. 30-4).</p>`+
       SRC("","Sources: Guyton and Hall, ch. 23, § The First Heart Sound Is Associated With Closure of the Mitral and Tricuspid Valves, § The Second Heart Sound…, § Duration and Pitch of First and Second Heart Sounds, § The Third Heart Sound Occurs at the Beginning of the Middle Third of Diastole, § Atrial Contraction—Fourth Heart Sound, § Chest Surface Areas for Auscultation of Normal Heart Sounds, Figs. 23.1, 23.2; Ganong, ch. 30, § Heart Sounds, § Arterial Pulse, Fig. 30-4; Boron and Boulpaep, ch. 22, § Phonocardiogram and Heart Sounds, Table 22-2, § The Cardiac Cycle, § The cardiac cycle also causes pressure waves in the aorta and peripheral vessels."))
 };
 
@@ -896,7 +898,8 @@ M.nabiz={
     {type:"range",id:"sv",label:{tr:"Atım hacmi",en:"Stroke volume"},min:40,max:120,step:5,value:70,show:v=>v+" mL",ends:[{tr:"40 mL",en:"40 mL"},{tr:"120 mL",en:"120 mL"}],help:{tr:"Sol ventrikülün her atımda attığı kan.",en:"The blood the left ventricle ejects with each beat."}},
     {type:"preset",id:"art",label:{tr:"Arterler",en:"Arteries"},value:0,options:[{label:{tr:"Esnek",en:"Compliant"},set:{}},{label:{tr:"Sert",en:"Stiff"},set:{}}],
      help:{tr:"Sert arterde esneyebilirlik (kompliyans) yarıya iner (model).",en:"In a stiff artery the compliance is halved (model)."}},
-    {type:"button",id:"say",label:{tr:"30 sn say",en:"Count for 30 s"},act:s=>{ s.cnt={t:0,n:0,on:true}; },help:{tr:"Sayfa seçili yerdeki atımları 30 sn sayar ve 2 ile çarpar.",en:"The page counts the beats at the chosen site for 30 s and multiplies by 2."}}
+    {type:"button",id:"say",label:{tr:"30 sn say",en:"Count for 30 s"},act:s=>{ s.cnt={t:0,n:0,on:true}; },help:{tr:"Sayfa seçili yerdeki atımları 30 sn sayar ve 2 ile çarpar.",en:"The page counts the beats at the chosen site for 30 s and multiplies by 2."}},
+    {type:"toggle",id:"vib",label:{tr:"Titreşim",en:"Vibration"},value:false,help:{tr:"Destekleyen telefonlarda her atımda kısa titreşim (bazı telefonlar ve bilgisayarlar desteklemez). Gerçek nabız elle hissedilir, duyulmaz.",en:"A short vibration on each beat on phones that support it (some phones and computers do not). A real pulse is felt, not heard."}}
   ],
   predict:{q:{tr:"Arterler sertleşirse (esneyebilirlik azalırsa) ve atım hacmi aynı kalırsa nabız basıncı ne olur?",en:"If the arteries stiffen (compliance falls) and the stroke volume stays the same, what happens to the pulse pressure?"},
     set:{art:1,sv:70,hr:75}, a:"up",
@@ -910,7 +913,7 @@ M.nabiz={
     s.ar=60-0.04*p.PP+0.1*p.PP*dolWave(b-0.15,cy);                           // arteriole (model curve)
     s.cap=25;                                                                // systemic capillary: no pulse
     const tk=(cy.mid+p.st.d)%cy.T;
-    if(dolCross(a,b,tk)){ s.flash=1; if(s.cnt&&s.cnt.on) s.cnt.n++; }
+    if(dolCross(a,b,tk)){ s.flash=1; if(s.cnt&&s.cnt.on) s.cnt.n++; if(c.vib) DOL.vq=(DOL.vq||0)+1; }
     s.flash=Math.max(0,s.flash-dt*4);
     if(s.cnt&&s.cnt.on){ s.cnt.t+=dt; if(s.cnt.t>=30){ s.cnt.t=30; s.cnt.on=false; } }
   },
@@ -946,6 +949,7 @@ M.nabiz={
       s.cnt?B.counter(s.cnt.n,{tr:"Sayılan atım",en:"Beats counted"},s.cnt.on?{tr:`${Math.floor(s.cnt.t)}/30 sn`,en:`${Math.floor(s.cnt.t)}/30 s`}:{tr:`× 2 = ${2*s.cnt.n} atım/dk`,en:`× 2 = ${2*s.cnt.n} beats/min`}):""); },
   draw:{h:330,fn(g,W,H,s,c){
     dolTapInit(g.canvas); dolFlush(); DOL.hits=[];
+    if(DOL.vq){ if(DOL.vq<=2&&navigator.vibrate) try{ navigator.vibrate(40); }catch(e){} DOL.vq=0; }   // vibration on a beat (Q4-A); many beats at once = warm-up run: none
     /* own body drawing (front view; the person's right is on the left) */
     const cx=W/2, sc=Math.min(W/300,H/330), y=v=>14+v*sc, x=v=>cx+v*sc;
     g.strokeStyle=css("--line"); g.lineWidth=3; g.lineCap="round";
@@ -968,7 +972,7 @@ M.nabiz={
   daily:{tr:"Yaşla birlikte arterler sertleşir: sistolik basınç yükselir ve nabız basıncı artar.",en:"With age the arteries stiffen: systolic pressure rises and the pulse pressure grows."},
   tasks:{tr:["Radiyal nabzı seçin ve «30 sn say» düğmesine basın. Kalp hızını bulun, sonra kendi nabzınızı aynı yolla sayın.","Karotis ile dorsalis pedis nabzının gecikmesini karşılaştırın. Neden farklı?","Atım hacmini 70'ten 100 mL'ye çıkarın. Nabız basıncı ve nabzın gücü nasıl değişti?"],
          en:["Choose the radial pulse and press \"Count for 30 s\". Find the heart rate, then count your own pulse the same way.","Compare the delay of the carotid and the dorsalis pedis pulse. Why do they differ?","Raise the stroke volume from 70 to 100 mL. How did the pulse pressure and the strength of the pulse change?"]},
-  note:()=>L(`<p>Nabız: aorttan perifere yayılan basınç dalgası (2024 S12). Elle muayenede nabzın sayısı, ritmi ve dolgunluğu değerlendirilir; radiyal nabız üç parmakla, parmak uçlarıyla, çok bastırmadan ellenir ve 30 sn sayılıp 2 ile çarpılır (bölümün yöntemi, Eski S9). Bu simülatör nabız derecesi (0–4+) vermez: kitaplarda bakılmadı.</p><p>Model sayıları: kompliyans (esnek 1,75 mL/mmHg, sert yarısı), ortalama basıncın 96 mmHg'de tutulması, büyük arterlerde her yerde nabız basıncının %10 artması, radiyal dışındaki gecikmeler (karotis 0,05, brakiyal 0,08, tibialis posterior 0,18, dorsalis pedis 0,20 sn) ve küçük arter, arteriyol ve kapiller eğrileri.</p>`+
+  note:()=>L(`<p>Nabız: aorttan perifere yayılan basınç dalgası (2024 S12). Elle muayenede nabzın sayısı, ritmi ve dolgunluğu değerlendirilir; radiyal nabız üç parmakla, parmak uçlarıyla, çok bastırmadan elle hissedilir ve 30 sn sayılıp 2 ile çarpılır (bölümün yöntemi, Eski S9). Bu simülatör nabız derecesi (0–4+) vermez: kitaplarda bakılmadı.</p><p>Model sayıları: kompliyans (esnek 1,75 mL/mmHg, sert yarısı), ortalama basıncın 96 mmHg'de tutulması, büyük arterlerde her yerde nabız basıncının %10 artması, radiyal dışındaki gecikmeler (karotis 0,05, brakiyal 0,08, tibialis posterior 0,18, dorsalis pedis 0,20 sn) ve küçük arter, arteriyol ve kapiller eğrileri.</p>`+
       SRC("Kaynak: Guyton ve Hall, Böl. 15, § Arterial Pressure Pulsations, § Transmission of Pressure Pulses to the Peripheral Arteries, § Pressure Pulses Are Damped in the Smaller Arteries, Arterioles, and Capillaries, Şekil 15.3–15.6; Ganong, Böl. 30, § Arterial Pulse; Ganong, Böl. 31, § Changes in Arterial Blood Pressure; Boron ve Boulpaep, Böl. 22, § The cardiac cycle also causes pressure waves in the aorta and peripheral vessels, § Terminal Arteries and Arterioles, § Capillaries.",""),
      `<p>Pulse: the pressure wave that travels from the aorta to the periphery (2024 S12). On palpation, the rate, rhythm and fullness of the pulse are assessed; the radial pulse is felt with three fingertips, without pressing hard, counted for 30 s and multiplied by 2 (department method, Eski S9). This simulator gives no pulse grade (0–4+): it was not looked up in the books.</p><p>Model numbers: the compliance (compliant 1.75 mL/mmHg, stiff half of it), the mean pressure held at 96 mmHg, the 10% rise of the pulse pressure per site in large arteries, the delays other than radial (carotid 0.05, brachial 0.08, posterior tibial 0.18, dorsalis pedis 0.20 s) and the small-artery, arteriole and capillary curves.</p>`+
       SRC("","Sources: Guyton and Hall, ch. 15, § Arterial Pressure Pulsations, § Transmission of Pressure Pulses to the Peripheral Arteries, § Pressure Pulses Are Damped in the Smaller Arteries, Arterioles, and Capillaries, Figs. 15.3–15.6; Ganong, ch. 30, § Arterial Pulse; Ganong, ch. 31, § Changes in Arterial Blood Pressure; Boron and Boulpaep, ch. 22, § The cardiac cycle also causes pressure waves in the aorta and peripheral vessels, § Terminal Arteries and Arterioles, § Capillaries."))
@@ -1373,7 +1377,7 @@ const QUIZ=[
    why:{tr:"Her ifade 2 puandır.",en:"Each statement earns 2 points."}},
   {type:"order",pts:16,mod:"basinc",
    q:{tr:"Oskültasyonla kan basıncı ölçümünün basamaklarını doğru sıraya koyun.",en:"Put the steps of measuring blood pressure by auscultation in the correct order."},
-   o:{tr:["İlk vurucu ses duyulur ve sistolik değer okunur","Manşon bu değerin 30 mmHg üstüne şişirilir","Sesler kaybolur ve diyastolik değer okunur","Manşon şişirilirken radiyal nabız ellenir; nabzın kaybolduğu değer not edilir","Manşon saniyede 2–3 mmHg düşecek şekilde yavaşça indirilir"],
+   o:{tr:["İlk vurucu ses duyulur ve sistolik değer okunur","Manşon bu değerin 30 mmHg üstüne şişirilir","Sesler kaybolur ve diyastolik değer okunur","Manşon şişirilirken radiyal nabız elle hissedilir; nabzın kaybolduğu değer not edilir","Manşon saniyede 2–3 mmHg düşecek şekilde yavaşça indirilir"],
       en:["The first tapping sound is heard and the systolic value is read","The cuff is inflated to 30 mmHg above this value","The sounds disappear and the diastolic value is read","The radial pulse is felt while the cuff is inflated; the value at which it disappears is noted","The cuff is deflated slowly, by 2–3 mmHg per second"]},a:[3,1,4,0,2],
    why:{tr:"Palpasyon → şişirme → yavaş indirme → ilk ses → seslerin kaybolması. Palpasyon sistolik basıncı yaklaşık gösterir; manşon bunun üstüne şişirilmezse ilk ses kaçırılır. Hızlı indirmede iki atım arasında basınç çok düşer ve değerler kayar. Sesler manşon basıncı sistoliğin altına inince başlar, diyastoliğin altına inince biter. (Basamaklar, 30 mmHg ve 2–3 mmHg/sn bölümün yöntemidir. Faz I sistolik: Guyton ve Hall, Böl. 15, § Auscultatory Method; palpasyon: Boron ve Boulpaep, Böl. 17, § Blood pressure can be measured indirectly by use of a sphygmomanometer. Diyastolik için Boron boğuklaşmayı tercih eder; bu madde yalnızca sırayı sorar.)",
         en:"Palpation → inflation → slow deflation → first sound → disappearance of the sounds. Palpation gives an estimate of the systolic pressure; if the cuff is not inflated above it, the first sound is missed. With fast deflation the pressure falls a lot between two beats and the values shift. The sounds start when the cuff pressure falls below systolic and stop when it falls below diastolic. (The steps, 30 mmHg and 2–3 mmHg/s are the department's method. Phase I systolic: Guyton and Hall, ch. 15, § Auscultatory Method; palpation: Boron and Boulpaep, ch. 17, § Blood pressure can be measured indirectly by use of a sphygmomanometer. For diastolic, Boron prefers muffling; this item asks only for the order.)"}},
