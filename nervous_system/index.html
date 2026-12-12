@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Nervous system practical: reaction time (version rt-2026-12-12a). Standalone page: no build step, no pre/post test, no Sheet upload.
+<!-- Nervous system practical: reaction time (version rt-2026-12-12b). Standalone page: no build step, no pre/post test, no Sheet upload.
      Tasks: 1-, 2- and 4-box reaction time (Hick's law prediction of the 4-box time from the student's own 1- and 2-box medians)
      and the train-tunnel task (coincidence anticipation, "tahmini reaksiyon zamanı"). Settings: see CONFIG at the top of the script. -->
 <html lang="tr"><head>
@@ -221,7 +221,7 @@ body.touch .stage{height:clamp(220px,38vh,340px)}
 <script>
 "use strict";
 /* ===== CONFIG ===== */
-const VERSION="rt-2026-12-12a";
+const VERSION="rt-2026-12-12b";
 const PFX="rt";                     // browser storage prefix
 const BOX_TRIALS=20;                // counted trials per box task (correct + wrong key + no response)
 const FORE_MIN=1000, FORE_MAX=3000; // ms, random wait before the box appears
@@ -266,7 +266,7 @@ const T={
   st4:{tr:"<b>Tren-tünel:</b> Tren tünele girer. Tünelden çıkacağı anı kestir ve tam o anda <kbd>Boşluk</kbd> tuşuna bas (tahmini reaksiyon zamanı).",en:"<b>Train tunnel:</b> the train enters a tunnel. Predict the moment it comes out and press <kbd>Space</kbd> exactly then (anticipation timing; Turkish course term: <i>tahmini reaksiyon zamanı</i>)."},
   st5:{tr:"<b>Sonuçlar:</b> Hick tahminini 4 kutu süreninle, tren-tünel hatanı da basit reaksiyon zamanınla karşılaştır.",en:"<b>Results:</b> compare the Hick prediction with your 4-box time, and your train-tunnel error with your simple reaction time."},
   howTips:{tr:"Görevleri bu sırayla yap. Her kutu görevi "+BOX_TRIALS+" deneme, tren-tünel görevi "+TUN_TRIALS+" denemedir (her biri yaklaşık 1–2 dakika). Görev tam ekran açılır. Kutudan önce basarsan deneme tekrarlanır. Durdurmak için <kbd>Esc</kbd> tuşuna ya da Durdur düğmesine bas; başka pencereye geçersen de görev durur.",en:"Do the tasks in this order. Each box task has "+BOX_TRIALS+" trials and the train tunnel has "+TUN_TRIALS+" (about 1–2 minutes each). Tasks open in full screen. If you press before the box appears, the trial is repeated. To stop, press <kbd>Esc</kbd> or the Stop button; switching to another window also stops the task."},
-  device:{tr:"Bilgisayarda klavye, telefon ve tablette ekrandaki düğmeler kullanılır (üstteki Klavye / Dokunmatik seçimi). Dokunmatik ekran ölçüme klavyeden daha fazla gecikme ekleyebilir. Tarayıcı, klavye ve ekran da birkaç on milisaniye ekler; karşılaştırmaları aynı cihazda ve aynı yöntemle yap. Sonuçlar yalnızca bu tarayıcıda saklanır, hiçbir yere gönderilmez.",en:"On a computer use the keyboard; on phones and tablets use the on-screen buttons (Keyboard / Touch switch at the top). A touch screen can add more delay than a keyboard. The browser, keyboard and screen also add a few tens of milliseconds; compare results on the same device with the same method. Results are kept only in this browser and are not sent anywhere."},
+  device:{tr:"Bilgisayarda klavye, telefon ve tablette ekrandaki düğmeler kullanılır (üstteki Klavye / Dokunmatik seçimi). Dokunmatik ekran ölçüme klavyeden daha fazla gecikme ekleyebilir. Tarayıcı, klavye ve ekran da birkaç on milisaniye ekler. Bu gecikme ham süreleri uzatır ama aynı cihazdaki farkları değiştirmez; karşılaştırmaları aynı cihazda ve aynı yöntemle yap. Sonuçlar yalnızca bu tarayıcıda saklanır, hiçbir yere gönderilmez.",en:"On a computer use the keyboard; on phones and tablets use the on-screen buttons (Keyboard / Touch switch at the top). A touch screen can add more delay than a keyboard. The browser, keyboard and screen also add a few tens of milliseconds. This delay makes the raw times longer but does not change differences measured on the same device; compare results on the same device with the same method. Results are kept only in this browser and are not sent anywhere."},
   goFirst:{tr:"1 kutu görevine başla",en:"Go to the 1-box task"},
   whatTitle:{tr:"Ne ölçüyoruz?",en:"What are we measuring?"},
   what1:{tr:"<b>Reaksiyon zamanı (RT)</b>, uyaranın başlangıcı ile yanıtın (burada tuşa basmanın) gerçekleşmesi arasında geçen süredir. Retinada algılama, duyu yolu boyunca iletim, beyinde karar, motor yol boyunca iletim ve kasın kasılması bu süreye girer.",en:"<b>Reaction time (RT)</b> is the time from the start of a stimulus to the response (here, the key press). Detection in the retina, conduction along the sensory path, the decision in the brain, conduction along the motor path and muscle contraction all add to it."},
@@ -295,6 +295,9 @@ const T={
   lastRes:{tr:"Son sonucun",en:"Your last result"},
   median:{tr:"Medyan",en:"Median"}, mean:{tr:"Ortalama",en:"Mean"}, correct:{tr:"Doğru",en:"Correct"}, accuracy:{tr:"Doğruluk",en:"Accuracy"},
   wrong:{tr:"Yanlış tuş",en:"Wrong key"}, miss:{tr:"Yanıtsız",en:"No response"}, early:{tr:"Erken basış (tekrarlandı)",en:"Early presses (repeated)"},
+  extra:{tr:"Fark (1 kutuya göre)",en:"Extra vs 1 box"},
+  delayNote:{tr:"Klavye, dokunmatik ekran ve ekran her ölçüme yaklaşık sabit bir gecikme ekler (telefonlarda sıkça 35–140 ms); sayfa bunu ayrıca ölçemez. Ham ms değerlerini cihazlar arasında karşılaştırma. Aynı cihazdaki farklar (1 kutuya göre fark, Hick tahmini ile ölçüm arasındaki fark) bu gecikmeden etkilenmez. Tren-tünel hatası bu gecikmeyi içerir.",en:"The keyboard, touch screen and screen add a roughly constant delay to every measurement (on phones often 35–140 ms); the page cannot measure it separately. Do not compare raw ms values between devices. Differences on the same device (extra vs 1 box, Hick prediction vs measurement) are not affected by this delay. The train-tunnel error includes this delay."},
+  hzLine:{tr:"Bu cihazın ekranı: yaklaşık {hz} Hz (bir kare {f} ms).",en:"This device's screen: about {hz} Hz (one frame {f} ms)."},
   medianNote:{tr:"Medyan, sıralanmış sürelerin ortasındaki değerdir; tek bir yavaş deneme onu pek değiştirmez. Karşılaştırmalarda medyan kullanılır.",en:"The median is the middle value of the sorted times; one slow trial hardly changes it. Comparisons use the median."},
   predNeed:{tr:"<b>Hick tahmini:</b> 4 kutu süreni tahmin etmek için önce 1 kutu ve 2 kutu görevlerini yap.",en:"<b>Hick prediction:</b> do the 1-box and 2-box tasks first to get a prediction of your 4-box time."},
   task:{tr:"Görev",en:"Task"},
@@ -455,6 +458,12 @@ function renderBox(task){
   $("#boxStart").hidden=false; $("#boxStop").hidden=true;
   renderBoxText(task);
 }
+function extraVs1(k){   // median difference to the 1-box task; only when both were done with the same method
+  if(k==="box1"||!R[k]||!R.box1) return null;
+  const a=median(R.box1.rts), b=median(R[k].rts);
+  if(a==null||b==null||methodOf(R.box1)!==methodOf(R[k])) return null;
+  return b-a;
+}
 function boxStats(r){
   const n=r.rts.length, counted=n+r.wrong+r.miss;
   return {n,counted,med:median(r.rts),mean:mean(r.rts),acc:counted?100*n/counted:null};
@@ -467,7 +476,7 @@ function renderBoxSummary(task,justDone){
   let h=`<h3>${justDone?t("done"):t("lastRes")}</h3>`+sumGrid([
     [r0(s.med)+" ms",t("median")],[r0(s.mean)+" ms",t("mean")],
     [s.n+"/"+s.counted,t("correct")],[pct(s.acc),t("accuracy")],
-    [r.wrong,t("wrong")],[r.miss,t("miss")],[r.early,t("early")]]);
+    [r.wrong,t("wrong")],[r.miss,t("miss")],[r.early,t("early")]].concat(extraVs1(task)!=null?[[sgn(extraVs1(task))+" ms",t("extra")]]:[]));
   if(task==="box4"){const hp=hickPrediction(); if(hp&&s.med!=null) h+=`<p class="pred">${fill(t("hickCmp"),{p:r0(hp.p),m:r0(s.med),d:sgn(s.med-hp.p)})}</p>`;}
   h+=`<p class="note">${t("medianNote")}</p><div class="bar"><button class="btn ghost" type="button" id="bAgain">${t("again")}</button>`;
   const nxt=TABS[TABS.indexOf(task)+1];
@@ -734,11 +743,11 @@ function renderResults(){
   const any=R.box1||R.box2||R.box4||R.tunnel;
   if(!any){body.innerHTML=`<div class="card"><h2>${t("resTitle")}</h2><p class="empty">${t("noRes")}</p></div>`;return;}
   const rows=["box1","box2","box4"].map(k=>{
-    const r=R[k]; if(!r) return `<tr><td>${t(k+"T")}</td><td colspan="7" class="empty">${t("notDone")}</td></tr>`;
+    const r=R[k]; if(!r) return `<tr><td>${t(k+"T")}</td><td colspan="8" class="empty">${t("notDone")}</td></tr>`;
     const s=boxStats(r);
-    return `<tr><td>${t(k+"T")}</td><td class="num">${r0(s.med)}</td><td class="num">${r0(s.mean)}</td><td class="num">${s.n}/${s.counted}</td><td class="num">${r.wrong}</td><td class="num">${r.miss}</td><td class="num">${r.early}</td><td>${t("m_"+methodOf(r))}</td></tr>`;
+    return `<tr><td>${t(k+"T")}</td><td class="num">${r0(s.med)}</td><td class="num">${r0(s.mean)}</td><td class="num">${s.n}/${s.counted}</td><td class="num">${r.wrong}</td><td class="num">${r.miss}</td><td class="num">${r.early}</td><td>${t("m_"+methodOf(r))}</td><td class="num">${extraVs1(k)==null?"–":sgn(extraVs1(k))+" ms"}</td></tr>`;
   }).join("");
-  let h=`<div class="card"><h2>${t("resTitle")}</h2><div class="tablewrap"><table><thead><tr><th>${t("task")}</th><th class="num">${t("median")} (ms)</th><th class="num">${t("mean")} (ms)</th><th class="num">${t("correct")}</th><th class="num">${t("wrong")}</th><th class="num">${t("miss")}</th><th class="num">${t("early")}</th><th>${t("method")}</th></tr></thead><tbody>${rows}</tbody></table></div><p class="note">${t("medianNote")}</p></div>`;
+  let h=`<div class="card"><h2>${t("resTitle")}</h2><div class="tablewrap"><table><thead><tr><th>${t("task")}</th><th class="num">${t("median")} (ms)</th><th class="num">${t("mean")} (ms)</th><th class="num">${t("correct")}</th><th class="num">${t("wrong")}</th><th class="num">${t("miss")}</th><th class="num">${t("early")}</th><th>${t("method")}</th><th class="num">${t("extra")}</th></tr></thead><tbody>${rows}</tbody></table></div><p class="note">${t("medianNote")}</p><p class="note">${t("delayNote")}</p>${HZ?`<p class="note">${fill(t("hzLine"),{hz:HZ,f:(LANG==="tr"?(1000/HZ).toFixed(1).replace(".",","):(1000/HZ).toFixed(1))})}</p>`:""}</div>`;
   const m1=R.box1&&median(R.box1.rts), m2=R.box2&&median(R.box2.rts), m4=R.box4&&median(R.box4.rts), hp=hickPrediction();
   h+=`<div class="card"><h2>${t("hickTitle")}</h2><p>${t("what2")}</p><p>${t("hickHow")}</p>`;
   const ms=new Set(["box1","box2","box4"].filter(k=>R[k]).map(k=>methodOf(R[k])));
@@ -792,6 +801,12 @@ $("#tunStart").onclick=()=>startTunnel();
 $("#tunStop").onclick=()=>stopRun(t("stopped"));
 $("#goFirst").onclick=()=>showTab("box1");
 
+/* screen refresh rate: median frame interval over about 1 s after load (info only) */
+let HZ=null;
+(()=>{const ts=[];const f=x=>{ts.push(x); if(ts.length<61) requestAnimationFrame(f); else {
+  const d=ts.slice(1).map((v,i)=>v-ts[i]).filter(v=>v>2&&v<100); const m=median(d);
+  if(m){HZ=Math.round(1000/m); if(TAB==="results"&&!run) renderResults();}}};
+  requestAnimationFrame(f);})();
 staticText();
 showTab("intro");
 </script>
