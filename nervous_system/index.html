@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Nervous system practical: reaction time (version rt-2026-12-12d). Standalone page: no build step, no pre/post test, no Sheet upload.
+<!-- Nervous system practical: reaction time (version rt-2026-12-12e). Standalone page: no build step, no pre/post test, no Sheet upload.
      Tasks: 1-, 2- and 4-box reaction time (Hick's law prediction of the 4-box time from the student's own 1- and 2-box medians)
      and the train-tunnel task (coincidence anticipation, "tahmini reaksiyon zamanı"). Settings: see CONFIG at the top of the script. -->
 <html lang="tr"><head>
@@ -234,7 +234,7 @@ nav.tabs button.locked{color:var(--muted);border-style:dashed;cursor:not-allowed
 <script>
 "use strict";
 /* ===== CONFIG ===== */
-const VERSION="rt-2026-12-12d";
+const VERSION="rt-2026-12-12e";
 const PFX="rt";                     // browser storage prefix
 const BOX_TRIALS=20;                // counted trials per box task (correct + wrong key + no response)
 const FORE_MIN=1000, FORE_MAX=3000; // ms, random wait before the box appears
@@ -282,7 +282,7 @@ const T={
   st3:{tr:"<b>4 kutu:</b> Kutunun yerine göre dört ok tuşundan birine bas. Başlamadan önce sayfa, ilk iki görevdeki sürelerinden 4 kutu süreni tahmin eder (Hick yasası).",en:"<b>4 boxes:</b> press the arrow key that matches the box. Before you start, the page predicts your 4-box time from your first two tasks (Hick's law)."},
   st4:{tr:"<b>Tren-tünel:</b> Tren tünele girer. Tünelden çıkacağı anı kestir ve tam o anda <kbd>Boşluk</kbd> tuşuna bas (tahmini reaksiyon zamanı).",en:"<b>Train tunnel:</b> the train enters a tunnel. Predict the moment it comes out and press <kbd>Space</kbd> exactly then (anticipation timing; Turkish course term: <i>tahmini reaksiyon zamanı</i>)."},
   st5:{tr:"<b>Sonuçlar:</b> Hick tahminini 4 kutu süreninle, tren-tünel hatanı da basit reaksiyon zamanınla karşılaştır.",en:"<b>Results:</b> compare the Hick prediction with your 4-box time, and your train-tunnel error with your simple reaction time."},
-  howTips:{tr:"Görevleri bu sırayla yap. Her kutu görevi "+BOX_TRIALS+" deneme, tren-tünel görevi "+TUN_TRIALS+" denemedir (her biri yaklaşık 1–2 dakika). Görev tam ekran açılır. Kutudan önce basarsan deneme tekrarlanır. Durdurmak için <kbd>Esc</kbd> tuşuna ya da Durdur düğmesine bas; başka pencereye geçersen de görev durur.",en:"Do the tasks in this order. Each box task has "+BOX_TRIALS+" trials and the train tunnel has "+TUN_TRIALS+" (about 1–2 minutes each). Tasks open in full screen. If you press before the box appears, the trial is repeated. To stop, press <kbd>Esc</kbd> or the Stop button; switching to another window also stops the task."},
+  howTips:{tr:"Görevleri bu sırayla yap. Her kutu görevi "+BOX_TRIALS+" deneme, tren-tünel görevi "+TUN_TRIALS+" denemedir (her biri yaklaşık 1–2 dakika). Görev tam ekran açılır. Kutudan önce basarsan “erken” olarak kaydedilir ve o deneme biter; deneme tekrarlanmaz. Durdurmak için <kbd>Esc</kbd> tuşuna ya da Durdur düğmesine bas; başka pencereye geçersen de görev durur.",en:"Do the tasks in this order. Each box task has "+BOX_TRIALS+" trials and the train tunnel has "+TUN_TRIALS+" (about 1–2 minutes each). Tasks open in full screen. If you press before the box appears, it is recorded as “early” and that trial ends; trials are not repeated. To stop, press <kbd>Esc</kbd> or the Stop button; switching to another window also stops the task."},
   device:{tr:"Bilgisayarda klavye, telefon ve tablette ekrandaki düğmeler kullanılır (üstteki Klavye / Dokunmatik seçimi). Dokunmatik ekran ölçüme klavyeden daha fazla gecikme ekleyebilir. Tarayıcı, klavye ve ekran da birkaç on milisaniye ekler. Bu gecikme ham süreleri uzatır ama aynı cihazdaki farkları değiştirmez; karşılaştırmaları aynı cihazda ve aynı yöntemle yap. Sonuçlar yalnızca bu tarayıcıda saklanır, hiçbir yere gönderilmez.",en:"On a computer use the keyboard; on phones and tablets use the on-screen buttons (Keyboard / Touch switch at the top). A touch screen can add more delay than a keyboard. The browser, keyboard and screen also add a few tens of milliseconds. This delay makes the raw times longer but does not change differences measured on the same device; compare results on the same device with the same method. Results are kept only in this browser and are not sent anywhere."},
   goFirst:{tr:"1 kutu görevine başla",en:"Go to the 1-box task"},
   whatTitle:{tr:"Ne ölçüyoruz?",en:"What are we measuring?"},
@@ -301,8 +301,8 @@ const T={
   box4I:{tr:"Ortadaki artı işaretine bak. Kutunun yerine göre <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> tuşlarından birine bas. Dört yer eşit sıklıkta gelir.",en:"Look at the cross in the centre. Press <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> or <kbd>→</kbd> to match where the box appears. All four places come equally often."},
   trial:{tr:"Deneme",en:"Trial"},
   pressStart:{tr:"Hazır olunca Başla düğmesine bas.",en:"Press Start when you are ready."},
-  fbEarly:{tr:"Çok erken!<small>Kutuyu bekle. Bu deneme tekrarlanacak.</small>",en:"Too early!<small>Wait for the box. This trial will be repeated.</small>"},
-  fbGuess:{tr:"Çok hızlı (100 ms altı)<small>Bu bir tahmin, tepki değil. Deneme tekrarlanacak.</small>",en:"Too fast (under 100 ms)<small>That was a guess, not a reaction. The trial will be repeated.</small>"},
+  fbEarly:{tr:"Çok erken!<small>Kutudan önce bastın; “erken” olarak kaydedildi.</small>",en:"Too early!<small>You pressed before the box; recorded as “early”.</small>"},
+  fbGuess:{tr:"Çok hızlı (100 ms altı)<small>Bu bir tahmin, tepki değil; “çok hızlı” olarak kaydedildi.</small>",en:"Too fast (under 100 ms)<small>That was a guess, not a reaction; recorded as “too fast”.</small>"},
   fbWrong:{tr:"Yanlış tuş",en:"Wrong key"},
   fbMiss_t:{tr:"Yanıt yok<small>2 saniye içinde dokunulmadı.</small>",en:"No response<small>No tap within 2 seconds.</small>"},
   fbMiss:{tr:"Yanıt yok<small>2 saniye içinde basılmadı.</small>",en:"No response<small>No key within 2 seconds.</small>"},
@@ -311,7 +311,11 @@ const T={
   done:{tr:"Bitti!",en:"Done!"},
   lastRes:{tr:"Son sonucun",en:"Your last result"},
   median:{tr:"Medyan",en:"Median"}, mean:{tr:"Ortalama",en:"Mean"}, correct:{tr:"Doğru",en:"Correct"}, accuracy:{tr:"Doğruluk",en:"Accuracy"},
-  wrong:{tr:"Yanlış tuş",en:"Wrong key"}, miss:{tr:"Yanıtsız",en:"No response"}, early:{tr:"Erken basış (tekrarlandı)",en:"Early presses (repeated)"},
+  wrong:{tr:"Yanlış tuş",en:"Wrong key"}, miss:{tr:"Yanıtsız",en:"No response"}, early:{tr:"Erken",en:"Early"}, anticip:{tr:"Çok hızlı (<100 ms)",en:"Too fast (<100 ms)"}, timed:{tr:"Zamanlı basış",en:"Timed presses"},
+  logTitle:{tr:"Deneme kaydı",en:"Trial log"},
+  logLegend:{tr:"doğru = kutunun tuşu; yanlış = başka ok tuşu; yanıtsız = 2 s içinde basılmadı; erken = kutudan önce basıldı (ms: kutunun gelmesine kalan süre, eksi); çok hızlı = kutudan sonra 100 ms içinde basıldı (tahmin). Tren-tünel: zamanlı = çıkışa göre hata (− erken, + geç); erken = tren tünele girmeden; yanıtsız = basılmadı.",en:"correct = the box's key; wrong = another arrow key; no response = no key within 2 s; early = pressed before the box (ms: time left until the box, negative); too fast = pressed within 100 ms after the box (a guess). Train tunnel: timed = error at the exit (− early, + late); early = before the train entered; no response = no press."},
+  o_correct:{tr:"doğru",en:"correct"}, o_wrong:{tr:"yanlış",en:"wrong"}, o_omission:{tr:"yanıtsız",en:"no response"}, o_early:{tr:"erken",en:"early"}, o_anticipation:{tr:"çok hızlı",en:"too fast"}, o_timed:{tr:"zamanlı",en:"timed"},
+  pl_center:{tr:"orta",en:"centre"}, pl_left:{tr:"sol",en:"left"}, pl_right:{tr:"sağ",en:"right"}, pl_top:{tr:"üst",en:"up"}, pl_bottom:{tr:"alt",en:"down"},
   extra:{tr:"Fark (1 kutuya göre)",en:"Extra vs 1 box"},
   delayNote:{tr:"Klavye, dokunmatik ekran ve ekran her ölçüme yaklaşık sabit bir gecikme ekler (telefonlarda sıkça 35–140 ms); sayfa bunu ayrıca ölçemez. Ham ms değerlerini cihazlar arasında karşılaştırma. Aynı cihazdaki farklar (1 kutuya göre fark, Hick tahmini ile ölçüm arasındaki fark) bu gecikmeden etkilenmez. Tren-tünel hatası bu gecikmeyi içerir.",en:"The keyboard, touch screen and screen add a roughly constant delay to every measurement (on phones often 35–140 ms); the page cannot measure it separately. Do not compare raw ms values between devices. Differences on the same device (extra vs 1 box, Hick prediction vs measurement) are not affected by this delay. The train-tunnel error includes this delay."},
   hzLine:{tr:"Bu cihazın ekranı: yaklaşık {hz} Hz (bir kare {f} ms).",en:"This device's screen: about {hz} Hz (one frame {f} ms)."},
@@ -350,8 +354,8 @@ const T={
   tunInstr:{tr:"Tren sabit hızla gelir ve tünele girer. Trenin ön ucunun tünelden çıkacağı anda <kbd>Boşluk</kbd> tuşuna bas. Üç farklı hız karışık sırayla gelir.",en:"The train comes at a steady speed and enters the tunnel. Press <kbd>Space</kbd> at the moment the front of the train comes out. Three speeds come in mixed order."},
   exitLbl:{tr:"ÇIKIŞ",en:"EXIT"},
   tReady:{tr:"Hazır ol…",en:"Get ready…"},
-  tEarlyIn:{tr:"Tren tünele girmeden bastın<small>Deneme tekrarlanacak.</small>",en:"You pressed before the train entered the tunnel<small>The trial will be repeated.</small>"},
-  tMiss:{tr:"Basmadın<small>Tren çıktıktan 1,5 saniye sonra deneme sayıldı.</small>",en:"No press<small>The trial was counted 1.5 seconds after the train came out.</small>"},
+  tEarlyIn:{tr:"Tren tünele girmeden bastın<small>“Erken” olarak kaydedildi.</small>",en:"You pressed before the train entered the tunnel<small>Recorded as “early”.</small>"},
+  tMiss:{tr:"Basmadın<small>“Yanıtsız” olarak kaydedildi.</small>",en:"No press<small>Recorded as “no response”.</small>"},
   tOnTime:{tr:"Tam zamanında!",en:"On time!"},
   tEarlyBy:{tr:"{v} ms erken",en:"{v} ms early"}, tLateBy:{tr:"{v} ms geç",en:"{v} ms late"},
   tShown:{tr:"Soluk tren: bastığın anda trenin gerçek yeri.",en:"Faded train: where the train really was when you pressed."},
@@ -521,11 +525,18 @@ function deviceKind(){ const touch=navigator.maxTouchPoints>0||matchMedia("(poin
 function rowMethod(){ const ms=new Set(["box1","box2","box4","tunnel"].filter(k=>R[k]).map(k=>methodOf(R[k]))); return ms.size===1?[...ms][0]:"mixed"; }
 function payload(){
   const md=k=>R[k]?median(R[k].rts):null, rd=v=>v==null?null:Math.round(v), hp=hickPrediction(), ts=R.tunnel?tunStats(R.tunnel):null;
-  const cnt=k=>{if(!R[k])return null;const s=boxStats(R[k]);return s.n+"/"+s.counted;};
   const cols=[["Version",VERSION],["Language",LANG],["Method",rowMethod()],["Device",deviceKind()],["Screen Hz",HZ],
     ["M1",rd(md("box1"))],["M2",rd(md("box2"))],["M4",rd(md("box4"))],["Extra2",rd(extraVs1("box2"))],["Extra4",rd(extraVs1("box4"))],
-    ["Hick prediction",hp?rd(hp.p):null],["Box1 correct",cnt("box1")],["Box2 correct",cnt("box2")],["Box4 correct",cnt("box4")],
+    ["Hick prediction",hp?rd(hp.p):null],
     ["Tunnel n",ts?ts.n:null],["Tunnel MAE",ts?rd(ts.mae):null],["Tunnel signed",ts?rd(ts.ce):null],["Tunnel SD",ts?rd(ts.ve):null]];
+  /* counts and full trial logs; log = "trial;place;outcome;ms | …" (outcome: correct, wrong, omission, early, anticipation) */
+  const cntOf=(r,o)=>r&&r.trials?r.trials.filter(x=>x.out===o).length:null;
+  ["box1","box2","box4"].forEach((k,j)=>{ const r=R[k], nm="Box"+[1,2,4][j];
+    cols.push([nm+" trials",r&&r.trials?r.trials.length:null],[nm+" correct",cntOf(r,"correct")],[nm+" wrong key",cntOf(r,"wrong")],[nm+" omission",cntOf(r,"omission")],[nm+" early",cntOf(r,"early")],[nm+" anticipation",cntOf(r,"anticipation")],
+      [nm+" log",r&&r.trials?r.trials.map(x=>[x.n,x.place,x.out,x.ms==null?"":x.ms].join(";")+(x.key?";"+x.key:"")).join(" | "):null]); });
+  const tr=R.tunnel;
+  cols.push(["Tunnel trials",tr&&tr.trials?tr.trials.length:null],["Tunnel timed",cntOf(tr,"timed")],["Tunnel early",cntOf(tr,"early")],["Tunnel omission",cntOf(tr,"omission")],
+    ["Tunnel log",tr&&tr.trials?tr.trials.map(x=>[x.n,x.speed,x.out,x.ms==null?"":x.ms].join(";")).join(" | "):null]);
   return {schema:2,course:COURSE,alias:myCode(),test:"rt",cols};
 }
 async function sendClass(){
@@ -542,8 +553,13 @@ function extraVs1(k){   // median difference to the 1-box task; only when both w
   if(a==null||b==null||methodOf(R.box1)!==methodOf(R[k])) return null;
   return b-a;
 }
+function logHTML(r){
+  if(!r||!r.trials||!r.trials.length) return "";
+  const it=r.trials.map(x=>`${x.n}. ${x.place?t("pl_"+x.place):t(x.speed)} ${t("o_"+x.out)}${x.ms==null?"":" "+(x.out==="timed"||x.out==="early"?sgn(x.ms):x.ms)+" ms"}`).join(" · ");
+  return `<details class="note"><summary>${t("logTitle")}</summary><p>${it}</p><p>${t("logLegend")}</p></details>`;
+}
 function boxStats(r){
-  const n=r.rts.length, counted=n+r.wrong+r.miss;
+  const n=r.rts.length, counted=r.trials?r.trials.length:n+r.wrong+r.miss;
   return {n,counted,med:median(r.rts),mean:mean(r.rts),acc:counted?100*n/counted:null};
 }
 function sumGrid(items){return `<div class="sumgrid">${items.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join("")}</div>`;}
@@ -554,9 +570,9 @@ function renderBoxSummary(task,justDone){
   let h=`<h3>${justDone?t("done"):t("lastRes")}</h3>`+sumGrid([
     [r0(s.med)+" ms",t("median")],[r0(s.mean)+" ms",t("mean")],
     [s.n+"/"+s.counted,t("correct")],[pct(s.acc),t("accuracy")],
-    [r.wrong,t("wrong")],[r.miss,t("miss")],[r.early,t("early")]].concat(extraVs1(task)!=null?[[sgn(extraVs1(task))+" ms",t("extra")]]:[]));
+    [r.wrong,t("wrong")],[r.miss,t("miss")],[r.early,t("early")],[r.anticip||0,t("anticip")]].concat(extraVs1(task)!=null?[[sgn(extraVs1(task))+" ms",t("extra")]]:[]));
   if(task==="box4"){const hp=hickPrediction(); if(hp&&s.med!=null) h+=`<p class="pred">${fill(t("hickCmp"),{p:r0(hp.p),m:r0(s.med),d:sgn(s.med-hp.p)})}</p>`;}
-  h+=`<p class="note">${t("medianNote")}</p><div class="bar"><button class="btn ghost" type="button" id="bAgain">${t("again")}</button>`;
+  h+=logHTML(r)+`<p class="note">${t("medianNote")}</p><div class="bar"><button class="btn ghost" type="button" id="bAgain">${t("again")}</button>`;
   const nxt=TABS[TABS.indexOf(task)+1];
   h+=`<button class="btn" type="button" id="bNext">${t("next")}</button></div>`;
   box.innerHTML=h; box.hidden=false;
@@ -568,7 +584,7 @@ function startBox(task){
   if(document.activeElement) document.activeElement.blur();
   const pl=BOX[task].places, seq=[];
   for(let i=0;i<BOX_TRIALS;i++) seq.push(pl[i%pl.length]);
-  run={kind:"box",task,seq:shuffle(seq),i:0,rts:[],wrong:0,miss:0,early:0,state:"idle",timer:0,raf:0,onset:0,token:++TOK,used:{}};
+  run={kind:"box",task,seq:shuffle(seq),i:0,rts:[],wrong:0,miss:0,early:0,anticip:0,trials:[],state:"idle",timer:0,raf:0,onset:0,token:++TOK,used:{}};
   lockUI(true); goFull();
   $("#boxStart").hidden=true; $("#boxStop").hidden=false; $("#boxSum").hidden=true;
   $("#boxZone").scrollIntoView({block:"center",behavior:"instant"});
@@ -585,8 +601,9 @@ function boxNext(){
   $("#cross").hidden=false;
   $("#boxProg").textContent=t("trial")+" "+(run.i+1)+"/"+BOX_TRIALS;
   run.state="fore";
-  const tok=run.token;
-  run.timer=setTimeout(()=>boxShow(tok),randInt(FORE_MIN,FORE_MAX));
+  const tok=run.token, wait=randInt(FORE_MIN,FORE_MAX);
+  run.due=performance.now()+wait;           // when the box is due (for "early" presses)
+  run.timer=setTimeout(()=>boxShow(tok),wait);
 }
 function boxShow(tok){
   if(!run||run.token!==tok||run.state!=="fore") return;
@@ -605,7 +622,7 @@ function boxShow(tok){
 }
 function boxMiss(tok){
   if(!run||run.token!==tok||run.state!=="stim") return;
-  run.miss++; run.i++;
+  run.miss++; logTrial("omission",null); run.i++;
   boxAfter(tx("fbMiss"),"bad",FB_ERR);
 }
 function boxAfter(html,cls,wait){
@@ -618,32 +635,31 @@ function boxKey(e,src){
   const conf=BOX[run.task], keys=conf.places.map(p=>conf.key[p]);
   if(!keys.includes(e.code)) return;            // other keys are ignored
   if(run.state==="fore"||run.state==="stim") run.used[src]=1;
-  if(run.state==="fore"){
+  if(run.state==="fore"){                       // false start: recorded, the trial ends (no repeat)
     clearTimeout(run.timer); cancelAnimationFrame(run.raf);
-    run.early++;
-    boxAfter(t("fbEarly"),"warn",FB_ERR);        // same trial again
+    run.early++; logTrial("early",Math.min(-1,Math.round(keyTime(e)-run.due))); run.i++;
+    boxAfter(t("fbEarly"),"warn",FB_ERR);
     return;
   }
   if(run.state!=="stim") return;
   const rt=keyTime(e)-run.onset;
   clearTimeout(run.timer); cancelAnimationFrame(run.raf);
-  if(rt<ANTICIP){                               // a guess: repeat, but not in the place already seen
-    run.early++;
-    const sq=run.seq, i=run.i, pl=conf.places;
-    if(i<sq.length-1){ const k=i+1+Math.floor(Math.random()*(sq.length-1-i)); [sq[i],sq[k]]=[sq[k],sq[i]]; }
-    else if(pl.length>1){ const o=pl.filter(p=>p!==sq[i]); sq[i]=o[Math.floor(Math.random()*o.length)]; }
+  if(rt<ANTICIP){                               // a guess, not a reaction: recorded, the trial ends
+    run.anticip++; logTrial("anticipation",Math.round(rt)); run.i++;
     boxAfter(t("fbGuess"),"warn",FB_ERR); return;
   }
   if(e.code===conf.key[run.place]){
-    run.rts.push(Math.round(rt*10)/10); run.i++;
+    run.rts.push(Math.round(rt*10)/10); logTrial("correct",Math.round(rt)); run.i++;
     boxAfter(`<span class="big">${Math.round(rt)} ms</span>`,"ok",FB_OK);
   } else {
-    run.wrong++; run.i++;
+    run.wrong++; logTrial("wrong",Math.round(rt),e.code); run.i++;
     boxAfter(t("fbWrong"),"bad",FB_ERR);
   }
 }
+/* one record per trial: n (1..), place, outcome (correct / wrong / omission / early / anticipation), ms, key (wrong only) */
+function logTrial(out,ms,key){ const r={n:run.i+1,place:run.seq[run.i],out,ms}; if(key) r.key=key; run.trials.push(r); }
 function boxFinish(){
-  const r={rts:run.rts,wrong:run.wrong,miss:run.miss,early:run.early,input:runMethod(),date:new Date().toISOString().slice(0,10)};
+  const r={rts:run.rts,wrong:run.wrong,miss:run.miss,early:run.early,anticip:run.anticip,trials:run.trials,input:runMethod(),date:new Date().toISOString().slice(0,10)};
   saveTask(run.task,r); buildTabs();
   const task=run.task; run=null; lockUI(false); exitFull();
   hideBoxes(); $("#cross").hidden=true; boxFb("");
@@ -710,7 +726,7 @@ function startTunnel(){
   if(document.activeElement) document.activeElement.blur();
   readColors();
   const seq=[]; for(let i=0;i<TUN_TRIALS;i++) seq.push(i%TUN_SPEEDS.length);
-  run={kind:"tunnel",seq:shuffle(seq),i:0,errs:[],miss:0,early:0,state:"idle",timer:0,raf:0,token:++TOK,used:{}};
+  run={kind:"tunnel",seq:shuffle(seq),i:0,errs:[],miss:0,early:0,trials:[],state:"idle",timer:0,raf:0,token:++TOK,used:{}};
   lockUI(true); goFull();
   $("#tunStart").hidden=true; $("#tunStop").hidden=false; $("#tunSum").hidden=true;
   $("#tunZone").scrollIntoView({block:"center",behavior:"instant"});
@@ -734,7 +750,7 @@ function tunNext(){
         if(!run||run.token!==tok||run.state!=="move") return;
         if(prev&&ts>prev){ const d=ts-prev; if(d>4&&d<50) frame=0.8*frame+0.2*d; }   // frame time of this screen
         prev=ts;
-        if(ts>run.tOut+TUN_LATE){ run.miss++; run.i++; tunAfter(t("tMiss"),"bad",null); return; }
+        if(ts>run.tOut+TUN_LATE){ run.miss++; tunLog("omission",null); run.i++; tunAfter(t("tMiss"),"bad",null); return; }
         drawScene(G.start+(ts+frame-run.t0)*vf,null);   // the frame drawn now is on screen about one frame later
         run.raf=requestAnimationFrame(loop);
       };
@@ -752,12 +768,13 @@ function tunAfter(html,cls,reveal){
 function tunKey(e,src){
   if(e.code!=="Space") return;
   if(run.state==="ready"||run.state==="move") run.used[src]=1;
-  if(run.state==="ready"||(run.state==="move"&&keyTime(e)<run.tIn)){
-    run.early++; tunAfter(t("tEarlyIn"),"warn",null); return;      // same trial again
+  if(run.state==="ready"||(run.state==="move"&&keyTime(e)<run.tIn)){   // before the train entered: recorded, the trial ends
+    run.early++; tunLog("early",run.state==="move"?Math.round(keyTime(e)-run.tOut):null); run.i++;
+    tunAfter(t("tEarlyIn"),"warn",null); return;
   }
   if(run.state!=="move") return;
   const tk=keyTime(e), err=tk-run.tOut, front=G.start+(tk-run.t0)*run.vf;
-  run.errs.push({e:Math.round(err*10)/10,s:TUN_SPEEDS[run.seq[run.i]].id}); run.i++;
+  run.errs.push({e:Math.round(err*10)/10,s:TUN_SPEEDS[run.seq[run.i]].id}); tunLog("timed",Math.round(err)); run.i++;
   const v=Math.round(Math.abs(err));
   let msg,cls;
   if(Math.abs(err)<=TUN_GOOD){msg=t("tOnTime")+` <span class="big">${sgn(err)} ms</span>`;cls="ok";}
@@ -765,13 +782,15 @@ function tunKey(e,src){
   else {msg=fill(t("tLateBy"),{v});cls="bad";}
   tunAfter(msg+`<small>${t("tShown")}</small>`,cls,{front});
 }
+/* one record per tunnel trial: n, speed, outcome (timed / early / omission), ms = press time − true exit time */
+function tunLog(out,ms){ run.trials.push({n:run.i+1,speed:TUN_SPEEDS[run.seq[run.i]].id,out,ms}); }
 function tunStats(r){
   const es=r.errs.map(x=>x.e), ab=es.map(Math.abs);
   return {n:es.length,mae:mean(ab),ce:mean(es),ve:sd(es)};
 }
 function tunFinish(){
   setTimeout(buildTabs,0);
-  saveTask("tunnel",{errs:run.errs,miss:run.miss,early:run.early,input:runMethod(),date:new Date().toISOString().slice(0,10)});
+  saveTask("tunnel",{errs:run.errs,miss:run.miss,early:run.early,trials:run.trials,input:runMethod(),date:new Date().toISOString().slice(0,10)});
   run=null; lockUI(false); exitFull();
   $("#tunStart").hidden=false; $("#tunStop").hidden=true; $("#tunProg").textContent="";
   tunFb(t("done"),"ok");
@@ -793,7 +812,7 @@ function renderTunSummary(justDone){
   const s=tunStats(r);
   box.innerHTML=`<h3>${justDone?t("done"):t("lastRes")}</h3>`+sumGrid([
     [r0(s.mae)+" ms",t("mae")],[sgn(s.ce)+" ms",t("ce")],[r0(s.ve)+" ms",t("ve")],
-    [s.n+"/"+(s.n+r.miss),t("valid")],[r.early,t("early")]])+tunTableHTML(r)+tunCompareHTML(r)+
+    [s.n+"/"+(r.trials?r.trials.length:s.n+r.miss),t("timed")],[r.early,t("early")],[r.miss,t("miss")]])+tunTableHTML(r)+tunCompareHTML(r)+logHTML(r)+
     `<div class="bar"><button class="btn ghost" type="button" id="tAgain">${t("again")}</button><button class="btn" type="button" id="tRes">${t("toResults")}</button></div>`;
   box.hidden=false;
   $("#tAgain").onclick=()=>startTunnel();
@@ -822,11 +841,11 @@ function renderResults(){
   const any=R.box1||R.box2||R.box4||R.tunnel;
   if(!any){body.innerHTML=`<div class="card"><h2>${t("resTitle")}</h2><p class="empty">${t("noRes")}</p></div>`;return;}
   const rows=["box1","box2","box4"].map(k=>{
-    const r=R[k]; if(!r) return `<tr><td>${t(k+"T")}</td><td colspan="8" class="empty">${t("notDone")}</td></tr>`;
+    const r=R[k]; if(!r) return `<tr><td>${t(k+"T")}</td><td colspan="9" class="empty">${t("notDone")}</td></tr>`;
     const s=boxStats(r);
-    return `<tr><td>${t(k+"T")}</td><td class="num">${r0(s.med)}</td><td class="num">${r0(s.mean)}</td><td class="num">${s.n}/${s.counted}</td><td class="num">${r.wrong}</td><td class="num">${r.miss}</td><td class="num">${r.early}</td><td>${t("m_"+methodOf(r))}</td><td class="num">${extraVs1(k)==null?"–":sgn(extraVs1(k))+" ms"}</td></tr>`;
+    return `<tr><td>${t(k+"T")}</td><td class="num">${r0(s.med)}</td><td class="num">${r0(s.mean)}</td><td class="num">${s.n}/${s.counted}</td><td class="num">${r.wrong}</td><td class="num">${r.miss}</td><td class="num">${r.early}</td><td class="num">${r.anticip||0}</td><td>${t("m_"+methodOf(r))}</td><td class="num">${extraVs1(k)==null?"–":sgn(extraVs1(k))+" ms"}</td></tr>`;
   }).join("");
-  let h=`<div class="card"><h2>${t("resTitle")}</h2><div class="tablewrap"><table><thead><tr><th>${t("task")}</th><th class="num">${t("median")} (ms)</th><th class="num">${t("mean")} (ms)</th><th class="num">${t("correct")}</th><th class="num">${t("wrong")}</th><th class="num">${t("miss")}</th><th class="num">${t("early")}</th><th>${t("method")}</th><th class="num">${t("extra")}</th></tr></thead><tbody>${rows}</tbody></table></div><p class="note">${t("medianNote")}</p><p class="note">${t("delayNote")}</p>${HZ?`<p class="note">${fill(t("hzLine"),{hz:HZ,f:(LANG==="tr"?(1000/HZ).toFixed(1).replace(".",","):(1000/HZ).toFixed(1))})}</p>`:""}</div>`;
+  let h=`<div class="card"><h2>${t("resTitle")}</h2><div class="tablewrap"><table><thead><tr><th>${t("task")}</th><th class="num">${t("median")} (ms)</th><th class="num">${t("mean")} (ms)</th><th class="num">${t("correct")}</th><th class="num">${t("wrong")}</th><th class="num">${t("miss")}</th><th class="num">${t("early")}</th><th class="num">${t("anticip")}</th><th>${t("method")}</th><th class="num">${t("extra")}</th></tr></thead><tbody>${rows}</tbody></table></div><p class="note">${t("medianNote")}</p><p class="note">${t("logLegend")}</p><p class="note">${t("delayNote")}</p>${HZ?`<p class="note">${fill(t("hzLine"),{hz:HZ,f:(LANG==="tr"?(1000/HZ).toFixed(1).replace(".",","):(1000/HZ).toFixed(1))})}</p>`:""}</div>`;
   const m1=R.box1&&median(R.box1.rts), m2=R.box2&&median(R.box2.rts), m4=R.box4&&median(R.box4.rts), hp=hickPrediction();
   h+=`<div class="card"><h2>${t("hickTitle")}</h2><p>${t("what2")}</p><p>${t("hickHow")}</p>`;
   const ms=new Set(["box1","box2","box4"].filter(k=>R[k]).map(k=>methodOf(R[k])));
@@ -837,7 +856,7 @@ function renderResults(){
   if(hp&&m4!=null) h+=`<p>${t("hickAsk")}</p>`;
   h+=`</div>`;
   h+=`<div class="card"><h2>${t("tunResTitle")}</h2>`;
-  if(R.tunnel){const s=tunStats(R.tunnel);h+=sumGrid([[r0(s.mae)+" ms",t("mae")],[sgn(s.ce)+" ms",t("ce")],[r0(s.ve)+" ms",t("ve")],[s.n+"/"+(s.n+R.tunnel.miss),t("valid")]])+tunTableHTML(R.tunnel)+tunCompareHTML(R.tunnel);}
+  if(R.tunnel){const s=tunStats(R.tunnel);h+=sumGrid([[r0(s.mae)+" ms",t("mae")],[sgn(s.ce)+" ms",t("ce")],[r0(s.ve)+" ms",t("ve")],[s.n+"/"+(R.tunnel.trials?R.tunnel.trials.length:s.n+R.tunnel.miss),t("timed")],[R.tunnel.early,t("early")],[R.tunnel.miss,t("miss")]])+tunTableHTML(R.tunnel)+tunCompareHTML(R.tunnel);}
   else h+=`<p class="empty">${t("notDone")}</p>`;
   h+=`</div>`;
   h+=`<div class="card"><h2>${t("sendTitle")}</h2>`+(!SHEET_URL?`<p class="empty">${t("noSheet")}</p>`:!allDone()?`<p class="empty">${t("sendNeedAll")}</p>`:`<p>${t("sendP")}</p><div class="sendbox"><span>${t("myCode")}: <span class="code">${myCode()}</span></span><button class="btn" type="button" id="sendBtn">${t("sendBtn")}</button><span id="sendMsg" role="status">${store.get(PFX+"-sent")?fill(t("sentAt"),{t:store.get(PFX+"-sent")}):""}</span></div><div class="donebox" id="doneBox"${store.get(PFX+"-sent")?"":" hidden"}>${t("sendDone")}</div>`)+`</div>`;
