@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Nervous system practical: reaction time (version rt-2026-12-12c). Standalone page: no build step, no pre/post test, no Sheet upload.
+<!-- Nervous system practical: reaction time (version rt-2026-12-12d). Standalone page: no build step, no pre/post test, no Sheet upload.
      Tasks: 1-, 2- and 4-box reaction time (Hick's law prediction of the 4-box time from the student's own 1- and 2-box medians)
      and the train-tunnel task (coincidence anticipation, "tahmini reaksiyon zamanı"). Settings: see CONFIG at the top of the script. -->
 <html lang="tr"><head>
@@ -119,6 +119,9 @@ body.touch .stage{height:clamp(220px,38vh,340px)}
 .sendbox{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:10px}
 .code{font-family:var(--f-mono);font-weight:700;font-size:20px;color:var(--navy);letter-spacing:.04em}
 body.classmode nav.tabs{display:none}
+nav.tabs button.locked{color:var(--muted);border-style:dashed;cursor:not-allowed}
+.lockmsg{margin:0 0 14px;padding:10px 14px;border-radius:10px;background:var(--surface-2);border-left:4px solid var(--warn);font-weight:700}
+.donebox{margin-top:12px;padding:12px 16px;border-radius:10px;background:var(--surface-2);border-left:4px solid var(--ok)}
 .biglink{font-family:var(--f-mono);font-size:clamp(18px,2.6vw,30px);font-weight:700;color:var(--navy);word-break:break-all}
 .ncount{font-family:var(--f-mono);font-size:28px;font-weight:700;color:var(--navy)}   /* keep the task area below the sticky tab bar */
 .rotate{display:none;margin-top:8px;text-align:center;color:var(--muted);font-size:14px}
@@ -153,6 +156,7 @@ body.classmode nav.tabs{display:none}
 <nav class="tabs" data-ia="tabsAria"><div class="wrap" id="tabs" role="tablist"></div></nav>
 
 <main><div class="wrap">
+  <p class="lockmsg" id="lockMsg" role="status" hidden></p>
 
   <section class="view" id="v-intro">
     <div class="grid2">
@@ -230,7 +234,7 @@ body.classmode nav.tabs{display:none}
 <script>
 "use strict";
 /* ===== CONFIG ===== */
-const VERSION="rt-2026-12-12c";
+const VERSION="rt-2026-12-12d";
 const PFX="rt";                     // browser storage prefix
 const BOX_TRIALS=20;                // counted trials per box task (correct + wrong key + no response)
 const FORE_MIN=1000, FORE_MAX=3000; // ms, random wait before the box appears
@@ -311,6 +315,11 @@ const T={
   extra:{tr:"Fark (1 kutuya göre)",en:"Extra vs 1 box"},
   delayNote:{tr:"Klavye, dokunmatik ekran ve ekran her ölçüme yaklaşık sabit bir gecikme ekler (telefonlarda sıkça 35–140 ms); sayfa bunu ayrıca ölçemez. Ham ms değerlerini cihazlar arasında karşılaştırma. Aynı cihazdaki farklar (1 kutuya göre fark, Hick tahmini ile ölçüm arasındaki fark) bu gecikmeden etkilenmez. Tren-tünel hatası bu gecikmeyi içerir.",en:"The keyboard, touch screen and screen add a roughly constant delay to every measurement (on phones often 35–140 ms); the page cannot measure it separately. Do not compare raw ms values between devices. Differences on the same device (extra vs 1 box, Hick prediction vs measurement) are not affected by this delay. The train-tunnel error includes this delay."},
   hzLine:{tr:"Bu cihazın ekranı: yaklaşık {hz} Hz (bir kare {f} ms).",en:"This device's screen: about {hz} Hz (one frame {f} ms)."},
+  lockHint:{tr:"Bu görev, {p} görevi bitince açılır.",en:"This task opens when you have finished the {p} task."},
+  sendNeedAll:{tr:"Göndermek için dört görevi de bitir (1 kutu, 2 kutu, 4 kutu, tren-tünel).",en:"Finish all four tasks to send (1 box, 2 boxes, 4 boxes, train tunnel)."},
+  sendDone:{tr:"<b>Bitti! Sonuçların sınıfa gitti.</b> Arkadaşlarını bekle; sonuçları birlikte projeksiyonda konuşacağız. Düşün: Senin 4 kutu tahminin tuttu mu? Neden?",en:"<b>Done! Your results went to the class.</b> Wait for your classmates; we will discuss the results together on the projector. Think: did your 4-box prediction hold? Why?"},
+  clsShow:{tr:"Sonuçları göster",en:"Show results"}, clsHide:{tr:"Gizle",en:"Hide"},
+  clsHidden:{tr:"Grafikler gizli. Herkes bitirince “Sonuçları göster” düğmesine bas.",en:"Charts are hidden. Press “Show results” when everyone has finished."},
   sendTitle:{tr:"Sınıfa gönder",en:"Send to class"},
   sendP:{tr:"Sonuçların, adın olmadan yalnızca bu kodla gönderilir ve sınıf grafiğinde görünür. Yeniden gönderirsen önceki satırın yerine geçer.",en:"Your results are sent without your name, only with this code, and appear in the class chart. Sending again replaces your earlier row."},
   myCode:{tr:"Kodun",en:"Your code"}, sendBtn:{tr:"Sınıfa gönder",en:"Send to class"},
@@ -390,7 +399,7 @@ const keyTime=e=>{const n=performance.now();return (e.timeStamp>0&&e.timeStamp<=
 const methodOf=r=>(r&&r.input)||"key";
 const runMethod=()=>{const u=Object.keys(run.used);return u.length>1?"mixed":(u[0]||INPUT);};
 const saveTask=(k,v)=>{R=store.get(RKEY)||{};R[k]=v;store.set(RKEY,R);};   // merge: another open tab may have saved other tasks
-window.addEventListener("storage",e=>{if(e.key===RKEY){R=store.get(RKEY)||{}; if(!run&&TAB==="results") renderResults();}});
+window.addEventListener("storage",e=>{if(e.key===RKEY){R=store.get(RKEY)||{}; if(!run){buildTabs(); if(TAB==="results") renderResults();}}});
 function goFull(){try{const d=document.documentElement,r0=run;if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen().then(()=>{if(run&&run===r0)run.fs=true;}).catch(()=>{});else if(document.fullscreenElement&&run)run.fs=true;}catch(e){}}
 function exitFull(){try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});}catch(e){}}
 /* Esc in full screen is taken by the browser: leaving full screen during a task stops it */
@@ -399,15 +408,26 @@ document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement
 /* ===== TABS ===== */
 const TABS=["intro","box1","box2","box4","tunnel","results"];
 let TAB="intro";
+/* fixed order: a task opens when the task it builds on is done (saved in this browser) */
+const NEEDS={box2:"box1",box4:"box2",tunnel:"box1"};
+const lockedBy=id=>(NEEDS[id]&&!R[NEEDS[id]])?NEEDS[id]:null;
+const allDone=()=>["box1","box2","box4","tunnel"].every(k=>R[k]);
+let lockTimer=0;
+function showLock(id){
+  const m=$("#lockMsg"); m.textContent=fill(t("lockHint"),{p:t("tab_"+lockedBy(id))}); m.hidden=false;
+  clearTimeout(lockTimer); lockTimer=setTimeout(()=>{m.hidden=true;},4000);
+}
 function buildTabs(){
-  $("#tabs").innerHTML=TABS.map(id=>`<button type="button" role="tab" data-tab="${id}" aria-selected="${id===TAB}">${t("tab_"+id)}</button>`).join("");
+  $("#tabs").innerHTML=TABS.map(id=>{const lk=lockedBy(id);return `<button type="button" role="tab" data-tab="${id}" aria-selected="${id===TAB}"${lk?` class="locked" aria-disabled="true" title="${fill(t("lockHint"),{p:t("tab_"+lk)})}"`:""}>${lk?"🔒 ":""}${t("tab_"+id)}</button>`;}).join("");
   document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 }
 function showTab(id){
   if(run) stopRun("");
   R=store.get(RKEY)||R;
+  if(lockedBy(id)){ showLock(id); buildTabs(); return; }
+  $("#lockMsg").hidden=true;
   TAB=id;
-  document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===id));
+  buildTabs();
   const view=id.startsWith("box")?"box":id;
   document.querySelectorAll(".view").forEach(v=>v.hidden=(v.id!=="v-"+view));
   if(view==="box") renderBox(id);
@@ -512,7 +532,7 @@ async function sendClass(){
   const msg=$("#sendMsg"), btn=$("#sendBtn"); btn.disabled=true; msg.textContent=t("sending");
   try{
     await fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload())});
-    const at=new Date().toTimeString().slice(0,5); store.set(PFX+"-sent",at); msg.textContent=fill(t("sentAt"),{t:at});
+    const at=new Date().toTimeString().slice(0,5); store.set(PFX+"-sent",at); msg.textContent=fill(t("sentAt"),{t:at}); if($("#doneBox")) $("#doneBox").hidden=false;
   }catch(e){ msg.textContent=t("sendFail"); }
   btn.disabled=false;
 }
@@ -624,7 +644,7 @@ function boxKey(e,src){
 }
 function boxFinish(){
   const r={rts:run.rts,wrong:run.wrong,miss:run.miss,early:run.early,input:runMethod(),date:new Date().toISOString().slice(0,10)};
-  saveTask(run.task,r);
+  saveTask(run.task,r); buildTabs();
   const task=run.task; run=null; lockUI(false); exitFull();
   hideBoxes(); $("#cross").hidden=true; boxFb("");
   $("#boxProg").textContent=""; $("#boxStart").hidden=false; $("#boxStop").hidden=true;
@@ -750,6 +770,7 @@ function tunStats(r){
   return {n:es.length,mae:mean(ab),ce:mean(es),ve:sd(es)};
 }
 function tunFinish(){
+  setTimeout(buildTabs,0);
   saveTask("tunnel",{errs:run.errs,miss:run.miss,early:run.early,input:runMethod(),date:new Date().toISOString().slice(0,10)});
   run=null; lockUI(false); exitFull();
   $("#tunStart").hidden=false; $("#tunStop").hidden=true; $("#tunProg").textContent="";
@@ -819,15 +840,15 @@ function renderResults(){
   if(R.tunnel){const s=tunStats(R.tunnel);h+=sumGrid([[r0(s.mae)+" ms",t("mae")],[sgn(s.ce)+" ms",t("ce")],[r0(s.ve)+" ms",t("ve")],[s.n+"/"+(s.n+R.tunnel.miss),t("valid")]])+tunTableHTML(R.tunnel)+tunCompareHTML(R.tunnel);}
   else h+=`<p class="empty">${t("notDone")}</p>`;
   h+=`</div>`;
-  h+=`<div class="card"><h2>${t("sendTitle")}</h2>`+(SHEET_URL?`<p>${t("sendP")}</p><div class="sendbox"><span>${t("myCode")}: <span class="code">${myCode()}</span></span><button class="btn" type="button" id="sendBtn">${t("sendBtn")}</button><span id="sendMsg" role="status">${store.get(PFX+"-sent")?fill(t("sentAt"),{t:store.get(PFX+"-sent")}):""}</span></div>`:`<p class="empty">${t("noSheet")}</p>`)+`</div>`;
+  h+=`<div class="card"><h2>${t("sendTitle")}</h2>`+(!SHEET_URL?`<p class="empty">${t("noSheet")}</p>`:!allDone()?`<p class="empty">${t("sendNeedAll")}</p>`:`<p>${t("sendP")}</p><div class="sendbox"><span>${t("myCode")}: <span class="code">${myCode()}</span></span><button class="btn" type="button" id="sendBtn">${t("sendBtn")}</button><span id="sendMsg" role="status">${store.get(PFX+"-sent")?fill(t("sentAt"),{t:store.get(PFX+"-sent")}):""}</span></div><div class="donebox" id="doneBox"${store.get(PFX+"-sent")?"":" hidden"}>${t("sendDone")}</div>`)+`</div>`;
   h+=`<div><button class="btn ghost" type="button" id="clearAll">${t("clearAll")}</button></div>`;
   body.innerHTML=h;
   if($("#sendBtn")) $("#sendBtn").onclick=sendClass;
-  $("#clearAll").onclick=()=>{if(confirm(t("clearAsk"))){R={};store.del(RKEY);store.del(PFX+"-sent");renderResults();}};
+  $("#clearAll").onclick=()=>{if(confirm(t("clearAsk"))){R={};store.del(RKEY);store.del(PFX+"-sent");buildTabs();renderResults();}};
 }
 
 /* ===== CLASS VIEW (projector, #sinif) ===== */
-let CLS={since:store.get(PFX+"-since")||0,data:null,err:false,timer:0};
+let CLS={since:store.get(PFX+"-since")||0,data:null,err:false,timer:0,show:false};
 function classChart(series){   // series: [{name,col,m1,m2,m4,p}]
   const pts=[]; series.forEach(s=>[s.m1,s.m2,s.m4,s.p].forEach(v=>{if(v!=null)pts.push(v);}));
   if(!pts.length) return "";
@@ -859,11 +880,12 @@ function renderClass(){
   const body=$("#classBody"), d=CLS.data, url=location.origin+location.pathname;
   const sinceTxt=CLS.since?new Date(CLS.since).toLocaleString(LANG==="tr"?"tr-TR":"en-GB",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"–";
   let h=`<div class="card"><h2>${t("clsTitle")}</h2><p>${t("clsOpen")}</p><p class="biglink">${url.replace(/^https?:\/\//,"")}</p>
-    <div class="sendbox"><button class="btn" type="button" id="clsNew">${t("clsNew")}</button><button class="btn ghost" type="button" id="clsNow">${t("clsNow")}</button>
+    <div class="sendbox"><button class="btn" type="button" id="clsNew">${t("clsNew")}</button><button class="btn ghost" type="button" id="clsNow">${t("clsNow")}</button><button class="btn${CLS.show?" ghost":""}" type="button" id="clsShow">${t(CLS.show?"clsHide":"clsShow")}</button>
     <span><span class="ncount">${d?d.n:"–"}</span> ${t("clsN")}</span></div><p class="note">${fill(t("clsSince"),{t:sinceTxt})}</p>
     ${!SHEET_URL?`<p class="empty">${t("noSheet")}</p>`:CLS.err?`<p class="empty">${t("clsErr")}</p>`:""}
     ${d&&d.mixed?`<p class="note">${fill(t("clsMixed"),{n:d.mixed})}</p>`:""}</div>`;
-  if(d&&d.groups){
+  if(d&&d.groups&&!CLS.show) h+=`<div class="card"><p class="empty">${t("clsHidden")}</p></div>`;
+  if(d&&d.groups&&CLS.show){
     const G=[["key","--navy"],["touch","--h2"]].map(([m,col])=>({m,col,o:d.groups[m]||{n:0}}));
     const v=(o,k)=>o[k]&&o[k].med!=null?o[k].med:null, ok=G.filter(x=>x.o.n>=d.min);
     let tb=`<div class="tablewrap"><table><thead><tr><th>${t("method")}</th><th class="num">n</th><th class="num">${t("boxes1")}</th><th class="num">${t("boxes2")}</th><th class="num">${t("boxes4")}</th><th class="num">${t("extra")} (2)</th><th class="num">${t("extra")} (4)</th><th class="num">${t("clsPred")}</th></tr></thead><tbody>`;
@@ -879,7 +901,8 @@ function renderClass(){
     }
   }
   body.innerHTML=h;
-  $("#clsNew").onclick=()=>{CLS.since=Date.now();store.set(PFX+"-since",CLS.since);CLS.data=null;loadClass();};
+  $("#clsNew").onclick=()=>{CLS.since=Date.now();store.set(PFX+"-since",CLS.since);CLS.data=null;CLS.show=false;loadClass();};
+  $("#clsShow").onclick=()=>{CLS.show=!CLS.show;renderClass();};
   $("#clsNow").onclick=()=>loadClass();
 }
 async function loadClass(){
