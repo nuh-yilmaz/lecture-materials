@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Nervous system practical: reaction time (version rt-2026-12-12g). Standalone page: no build step, no pre/post test, no Sheet upload.
+<!-- Nervous system practical: reaction time (version rt-2026-12-12h). Standalone page: no build step, no pre/post test, no Sheet upload.
      Tasks: 1-, 2- and 4-box reaction time (Hick's law prediction of the 4-box time from the student's own 1- and 2-box medians)
      and the train-tunnel task (coincidence anticipation, "tahmini reaksiyon zamanı"). Settings: see CONFIG at the top of the script. -->
 <html lang="tr"><head>
@@ -234,7 +234,7 @@ nav.tabs button.locked{color:var(--muted);border-style:dashed;cursor:not-allowed
 <script>
 "use strict";
 /* ===== CONFIG ===== */
-const VERSION="rt-2026-12-12g";
+const VERSION="rt-2026-12-12h";
 const PFX="rt";                     // browser storage prefix
 const BOX_TRIALS=20;                // counted trials per box task (correct + wrong key + no response)
 const FORE_MIN=1000, FORE_MAX=3000; // ms, random wait before the box appears
@@ -282,14 +282,14 @@ const T={
   st3:{tr:"<b>4 kutu:</b> Kutunun yerine göre dört ok tuşundan birine bas. Başlamadan önce sayfa, ilk iki görevdeki sürelerinden 4 kutu süreni tahmin eder (Hick yasası).",en:"<b>4 boxes:</b> press the arrow key that matches the box. Before you start, the page predicts your 4-box time from your first two tasks (Hick's law)."},
   st4:{tr:"<b>Tren-tünel:</b> Tren tünele girer. Tünelden çıkacağı anı kestir ve tam o anda <kbd>Boşluk</kbd> tuşuna bas (tahmini reaksiyon zamanı).",en:"<b>Train tunnel:</b> the train enters a tunnel. Predict the moment it comes out and press <kbd>Space</kbd> exactly then (anticipation timing; Turkish course term: <i>tahmini reaksiyon zamanı</i>)."},
   st5:{tr:"<b>Sonuçlar:</b> Hick tahminini 4 kutu süreninle, tren-tünel hatanı da basit reaksiyon zamanınla karşılaştır.",en:"<b>Results:</b> compare the Hick prediction with your 4-box time, and your train-tunnel error with your simple reaction time."},
-  howTips:{tr:"Görevleri bu sırayla yap. Her kutu görevi "+BOX_TRIALS+" deneme, tren-tünel görevi "+TUN_TRIALS+" denemedir (her biri yaklaşık 1–2 dakika). Görev tam ekran açılır. Kutudan önce basarsan “erken” olarak kaydedilir ve o deneme biter; deneme tekrarlanmaz. Durdurmak için <kbd>Esc</kbd> tuşuna ya da Durdur düğmesine bas; başka pencereye geçersen de görev durur.",en:"Do the tasks in this order. Each box task has "+BOX_TRIALS+" trials and the train tunnel has "+TUN_TRIALS+" (about 1–2 minutes each). Tasks open in full screen. If you press before the box appears, it is recorded as “early” and that trial ends; trials are not repeated. To stop, press <kbd>Esc</kbd> or the Stop button; switching to another window also stops the task."},
+  howTips:{tr:"Görevleri bu sırayla yap. Her kutu görevi "+BOX_TRIALS+" deneme, tren-tünel görevi "+TUN_TRIALS+" denemedir (her biri yaklaşık 1–2 dakika). Görev tam ekran açılır. Kutudan önce basarsan “erken” olarak kaydedilir ve o deneme biter; deneme tekrarlanmaz. Her görev bir kez yapılır; sonuçların her görevden sonra adsız olarak (yalnızca PHY-XXXX koduyla) sınıfa otomatik gönderilir. Durdurmak için <kbd>Esc</kbd> tuşuna ya da Durdur düğmesine bas; başka pencereye geçersen de görev durur.",en:"Do the tasks in this order. Each box task has "+BOX_TRIALS+" trials and the train tunnel has "+TUN_TRIALS+" (about 1–2 minutes each). Tasks open in full screen. If you press before the box appears, it is recorded as “early” and that trial ends; trials are not repeated. Each task is done once; your results are sent to the class automatically after each task, anonymously (only with a PHY-XXXX code). To stop, press <kbd>Esc</kbd> or the Stop button; switching to another window also stops the task."},
   device:{tr:"Bilgisayarda klavye, telefon ve tablette ekrandaki düğmeler kullanılır (üstteki Klavye / Dokunmatik seçimi). Dokunmatik ekran ölçüme klavyeden daha fazla gecikme ekleyebilir. Tarayıcı, klavye ve ekran da birkaç on milisaniye ekler. Bu gecikme ham süreleri uzatır ama aynı cihazdaki farkları değiştirmez; karşılaştırmaları aynı cihazda ve aynı yöntemle yap. Sonuçlar yalnızca bu tarayıcıda saklanır, hiçbir yere gönderilmez.",en:"On a computer use the keyboard; on phones and tablets use the on-screen buttons (Keyboard / Touch switch at the top). A touch screen can add more delay than a keyboard. The browser, keyboard and screen also add a few tens of milliseconds. This delay makes the raw times longer but does not change differences measured on the same device; compare results on the same device with the same method. Results are kept only in this browser and are not sent anywhere."},
   goFirst:{tr:"1 kutu görevine başla",en:"Go to the 1-box task"},
   whatTitle:{tr:"Ne ölçüyoruz?",en:"What are we measuring?"},
   what1:{tr:"<b>Reaksiyon zamanı (RT)</b>, uyaranın başlangıcı ile yanıtın (burada tuşa basmanın) gerçekleşmesi arasında geçen süredir. Retinada algılama, duyu yolu boyunca iletim, beyinde karar, motor yol boyunca iletim ve kasın kasılması bu süreye girer.",en:"<b>Reaction time (RT)</b> is the time from the start of a stimulus to the response (here, the key press). Detection in the retina, conduction along the sensory path, the decision in the brain, conduction along the motor path and muscle contraction all add to it."},
   what2:{tr:"<b>Hick yasası:</b> Eşit olasılıklı seçenek sayısı her iki katına çıktığında reaksiyon zamanı yaklaşık aynı miktarda uzar: RT = a + b·log₂(n). 1 kutu = 0 bit, 2 kutu = 1 bit, 4 kutu = 2 bit.",en:"<b>Hick's law:</b> each time the number of equally likely choices doubles, reaction time grows by about the same amount: RT = a + b·log₂(n). 1 box = 0 bits, 2 boxes = 1 bit, 4 boxes = 2 bits."},
   what3:{tr:"<b>Tahmini reaksiyon zamanı (tren-tünel, zamanlama kestirimi):</b> Burada uyarana tepki vermezsin; hareket eden trenin tünelden çıkacağı anı önceden kestirirsin. Beyin hızı ve mesafeyi kullanarak yanıtı zamanında başlatabilir, bu yüzden hata reaksiyon zamanından çok daha küçük olabilir.",en:"<b>Anticipation timing (train tunnel; Turkish course term: <i>tahmini reaksiyon zamanı</i>):</b> here you do not react to a signal; you predict when the moving train will come out. The brain uses speed and distance to start the response on time, so the error can be much smaller than a reaction time."},
-  start:{tr:"Başla",en:"Start"}, stop:{tr:"Durdur (Esc)",en:"Stop (Esc)"}, stop_t:{tr:"Durdur",en:"Stop"}, again:{tr:"Yeniden yap",en:"Do it again"}, next:{tr:"Sonraki görev",en:"Next task"}, toResults:{tr:"Sonuçlara git",en:"Go to results"},
+  start:{tr:"Başla",en:"Start"}, stop:{tr:"Durdur (Esc)",en:"Stop (Esc)"}, stop_t:{tr:"Durdur",en:"Stop"}, taskDone:{tr:"Bu görevi tamamladın. Her görev bir kez yapılır.",en:"You have finished this task. Each task is done once."}, next:{tr:"Sonraki görev",en:"Next task"}, toResults:{tr:"Sonuçlara git",en:"Go to results"},
   box1T:{tr:"Basit reaksiyon zamanı (1 kutu)",en:"Simple reaction time (1 box)"},
   box2T:{tr:"Seçimli reaksiyon zamanı (2 kutu)",en:"Choice reaction time (2 boxes)"},
   box4T:{tr:"Seçimli reaksiyon zamanı (4 kutu)",en:"Choice reaction time (4 boxes)"},
@@ -316,13 +316,14 @@ const T={
   delayNote:{tr:"Klavye, dokunmatik ekran ve ekran her ölçüme yaklaşık sabit bir gecikme ekler (telefonlarda sıkça 35–140 ms); sayfa bunu ayrıca ölçemez. Ham ms değerlerini cihazlar arasında karşılaştırma. Aynı cihazdaki farklar (1 kutuya göre fark, Hick tahmini ile ölçüm arasındaki fark) bu gecikmeden etkilenmez. Tren-tünel hatası bu gecikmeyi içerir.",en:"The keyboard, touch screen and screen add a roughly constant delay to every measurement (on phones often 35–140 ms); the page cannot measure it separately. Do not compare raw ms values between devices. Differences on the same device (extra vs 1 box, Hick prediction vs measurement) are not affected by this delay. The train-tunnel error includes this delay."},
   hzLine:{tr:"Bu cihazın ekranı: yaklaşık {hz} Hz (bir kare {f} ms).",en:"This device's screen: about {hz} Hz (one frame {f} ms)."},
   lockHint:{tr:"Bu görev, {p} görevi bitince açılır.",en:"This task opens when you have finished the {p} task."},
+  autoSent:{tr:"Sonuçların otomatik gönderildi ({t}).",en:"Your results were sent automatically ({t})."}, retry:{tr:"Yeniden dene",en:"Try again"},
   sendNeedAll:{tr:"Göndermek için dört görevi de bitir (1 kutu, 2 kutu, 4 kutu, tren-tünel).",en:"Finish all four tasks to send (1 box, 2 boxes, 4 boxes, train tunnel)."},
   sendDone:{tr:"<b>Bitti! Sonuçların sınıfa gitti.</b> Arkadaşlarını bekle; sonuçları birlikte projeksiyonda konuşacağız. Düşün: Senin 4 kutu tahminin tuttu mu? Neden?",en:"<b>Done! Your results went to the class.</b> Wait for your classmates; we will discuss the results together on the projector. Think: did your 4-box prediction hold? Why?"},
   clsShow:{tr:"Sonuçları göster",en:"Show results"}, clsHide:{tr:"Gizle",en:"Hide"},
   clsHidden:{tr:"Grafikler gizli. Herkes bitirince “Sonuçları göster” düğmesine bas.",en:"Charts are hidden. Press “Show results” when everyone has finished."},
-  sendTitle:{tr:"Sınıfa gönder",en:"Send to class"},
-  sendP:{tr:"Sonuçların, adın olmadan yalnızca bu kodla gönderilir ve sınıf grafiğinde görünür. Yeniden gönderirsen önceki satırın yerine geçer.",en:"Your results are sent without your name, only with this code, and appear in the class chart. Sending again replaces your earlier row."},
-  myCode:{tr:"Kodun",en:"Your code"}, sendBtn:{tr:"Sınıfa gönder",en:"Send to class"},
+  sendTitle:{tr:"Sınıfa gönderim",en:"Sending to class"},
+  sendP:{tr:"Sonuçların, adın olmadan yalnızca bu kodla, her görevden sonra otomatik gönderilir ve sınıf grafiğinde görünür.",en:"Your results are sent automatically after each task, without your name, only with this code, and appear in the class chart."},
+  myCode:{tr:"Kodun",en:"Your code"},
   sentAt:{tr:"Gönderildi ({t}).",en:"Sent ({t})."}, sending:{tr:"Gönderiliyor…",en:"Sending…"},
   sendFail:{tr:"Gönderilemedi. İnternet bağlantını kontrol edip yeniden dene.",en:"Could not send. Check your internet connection and try again."},
   noSheet:{tr:"Bu sayfada sınıf gönderimi kapalı.",en:"Sending to class is off on this page."},
@@ -374,8 +375,6 @@ const T={
   axisY:{tr:"Ortanca reaksiyon zamanı (ms)",en:"Median reaction time (ms)"},
   legMeas:{tr:"Ölçülen",en:"Measured"}, legPred:{tr:"Hick tahmini",en:"Hick prediction"},
   tunResTitle:{tr:"Tahmini reaksiyon zamanı (tren-tünel)",en:"Anticipation timing (train tunnel)"},
-  clearAll:{tr:"Tüm sonuçları sil",en:"Delete all results"},
-  clearAsk:{tr:"Bu tarayıcıdaki tüm sonuçlar silinsin mi?",en:"Delete all results in this browser?"},
   noRes:{tr:"Henüz sonuç yok. Görevleri sırayla yap.",en:"No results yet. Do the tasks in order."},
   footer:{tr:"Sürüm "+VERSION+" · Basitleştirilmiş bir eğitim aracıdır; klinik ölçüm değildir.",en:"Version "+VERSION+" · A simplified teaching tool, not a clinical measurement."}
 };
@@ -492,7 +491,7 @@ function renderBoxText(task){
   } else pr.hidden=true;
   if(run&&run.kind==="box") $("#boxProg").textContent=t("trial")+" "+Math.min(run.i+1,BOX_TRIALS)+"/"+BOX_TRIALS;
   else $("#boxProg").textContent="";
-  if(!run){ $("#boxFb").className="fb"; $("#boxFb").innerHTML=t("pressStart"); renderBoxSummary(task); }
+  if(!run){ $("#boxFb").className="fb"; $("#boxFb").innerHTML=t(R[task]?"taskDone":"pressStart"); $("#boxStart").hidden=!!R[task]; renderBoxSummary(task); }
   else $("#boxSum").hidden=true;
 }
 function renderBox(task){
@@ -507,7 +506,7 @@ function renderBox(task){
   if(task==="box1"){pad.className="pad p1";pad.innerHTML=`<button type="button" class="pb" data-code="Space">${pt}</button>`;}
   else if(task==="box2"){pad.className="pad p2";pad.innerHTML=`<button type="button" class="pb" data-code="ArrowLeft" aria-label="←">←</button><button type="button" class="pb" data-code="ArrowRight" aria-label="→">→</button>`;}
   else {pad.className="pad p4";pad.innerHTML=`<button type="button" class="pb up" data-code="ArrowUp">↑</button><button type="button" class="pb lf" data-code="ArrowLeft">←</button><button type="button" class="pb rt" data-code="ArrowRight">→</button><button type="button" class="pb dn" data-code="ArrowDown">↓</button>`;}
-  $("#boxStart").hidden=false; $("#boxStop").hidden=true;
+  $("#boxStart").hidden=!!R[task]; $("#boxStop").hidden=true;
   renderBoxText(task);
 }
 /* anonymous student code, shared with the other practicals on this site (same storage key and format) */
@@ -517,7 +516,7 @@ function myCode(){ let c=store.get("sim-code"); const old=typeof c==="string"&&c
 function deviceKind(){ const touch=navigator.maxTouchPoints>0||matchMedia("(pointer:coarse)").matches;
   if(!touch||matchMedia("(pointer:fine)").matches&&matchMedia("(hover:hover)").matches) return "computer";
   return Math.min(screen.width,screen.height)<600?"phone":"tablet"; }
-function rowMethod(){ const ms=new Set(["box1","box2","box4","tunnel"].filter(k=>R[k]).map(k=>methodOf(R[k]))); return ms.size===1?[...ms][0]:"mixed"; }
+function rowMethod(){ const ms=new Set(["box1","box2","box4","tunnel"].filter(k=>R[k]).map(k=>methodOf(R[k]))); return ms.size===1?[...ms][0]:ms.size===0?INPUT:"mixed"; }
 function payload(){
   const md=k=>R[k]?median(R[k].rts):null, rd=v=>v==null?null:Math.round(v), hp=hickPrediction(), ts=R.tunnel?tunStats(R.tunnel):null;
   const cols=[["Version",VERSION],["Language",LANG],["Method",rowMethod()],["Device",deviceKind()],["Screen Hz",HZ],
@@ -529,18 +528,26 @@ function payload(){
   ["box1","box2","box4"].forEach((k,j)=>{ const r=R[k], nm="Box"+[1,2,4][j];
     cols.push([nm+" trials",r&&r.trials?r.trials.length:null],[nm+" correct",cntOf(r,"correct")],[nm+" wrong key",cntOf(r,"wrong")],[nm+" omission",cntOf(r,"omission")],[nm+" early",cntOf(r,"early")],[nm+" anticipation",cntOf(r,"anticipation")],
       [nm+" log",r&&r.trials?r.trials.map(x=>[x.n,x.place,x.out,x.ms==null?"":x.ms].join(":")+(x.key?":"+x.key:"")).join(" | "):null]); });
+  const st=store.get(PFX+"-stopped")||{};
+  ["box1","box2","box4","tunnel"].forEach((k,j)=>cols.push([["Box1","Box2","Box4","Tunnel"][j]+" stopped",st[k]||0]));
   const tr=R.tunnel;
   cols.push(["Tunnel trials",tr&&tr.trials?tr.trials.length:null],["Tunnel timed",cntOf(tr,"timed")],["Tunnel early",cntOf(tr,"early")],["Tunnel omission",cntOf(tr,"omission")],
     ["Tunnel log",tr&&tr.trials?tr.trials.map(x=>[x.n,x.speed,x.out,x.ms==null?"":x.ms].join(":")).join(" | "):null]);
   return {schema:2,course:COURSE,alias:myCode(),test:"rt",cols};
 }
+/* automatic sending (no button): after every finished task and after a stopped run; one row per student, updated each time */
+let SENDING=false, SEND_AGAIN=false;
 async function sendClass(){
-  const msg=$("#sendMsg"), btn=$("#sendBtn"); btn.disabled=true; msg.textContent=t("sending");
+  if(!SHEET_URL) return;
+  if(SENDING){ SEND_AGAIN=true; return; }
+  SENDING=true; store.set(PFX+"-sendfail",false);
   try{
     await fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload())});
-    const at=new Date().toTimeString().slice(0,5); store.set(PFX+"-sent",at); msg.textContent=fill(t("sentAt"),{t:at}); if($("#doneBox")) $("#doneBox").hidden=false;
-  }catch(e){ msg.textContent=t("sendFail"); }
-  btn.disabled=false;
+    store.set(PFX+"-sent",new Date().toTimeString().slice(0,5));
+  }catch(e){ store.set(PFX+"-sendfail",true); }
+  SENDING=false;
+  if(SEND_AGAIN){ SEND_AGAIN=false; return sendClass(); }
+  if(TAB==="results"&&!run) renderResults();
 }
 function extraVs1(k){   // median difference to the 1-box task; only when both were done with the same method
   if(k==="box1"||!R[k]||!R.box1) return null;
@@ -562,14 +569,13 @@ function renderBoxSummary(task,justDone){
     [s.n+"/"+s.counted,t("correct")],[pct(s.acc),t("accuracy")],
     [r.wrong,t("wrong")],[r.miss,t("miss")],[r.early,t("early")],[r.anticip||0,t("anticip")]].concat(extraVs1(task)!=null?[[sgn(extraVs1(task))+" ms",t("extra")]]:[]));
   if(task==="box4"){const hp=hickPrediction(); if(hp&&s.med!=null) h+=`<p class="pred">${fill(t("hickCmp"),{p:r0(hp.p),m:r0(s.med),d:sgn(s.med-hp.p)})}</p>`;}
-  h+=`<div class="bar"><button class="btn ghost" type="button" id="bAgain">${t("again")}</button>`;
   const nxt=TABS[TABS.indexOf(task)+1];
-  h+=`<button class="btn" type="button" id="bNext">${t("next")}</button></div>`;
+  h+=`<div class="bar"><button class="btn" type="button" id="bNext">${t("next")}</button></div>`;
   box.innerHTML=h; box.hidden=false;
-  $("#bAgain").onclick=()=>startBox(task);
   $("#bNext").onclick=()=>showTab(nxt);
 }
 function startBox(task){
+  if(R[task]) return;                           // each task once
   if(run) stopRun("");
   if(document.activeElement) document.activeElement.blur();
   const pl=BOX[task].places, seq=[];
@@ -653,9 +659,10 @@ function boxFinish(){
   saveTask(run.task,r); buildTabs();
   const task=run.task; run=null; lockUI(false); exitFull();
   hideBoxes(); $("#cross").hidden=true; boxFb("");
-  $("#boxProg").textContent=""; $("#boxStart").hidden=false; $("#boxStop").hidden=true;
+  $("#boxProg").textContent=""; $("#boxStart").hidden=true; $("#boxStop").hidden=true;
   renderBoxText(task); renderBoxSummary(task,true);
   boxFb(t("done"),"ok");
+  sendClass();
   $("#boxSum").scrollIntoView({block:"nearest",behavior:"smooth"});
 }
 
@@ -706,12 +713,13 @@ function drawScene(front,reveal){
 function tunFb(html,cls){const f=$("#tunFb");f.className="tfb "+(cls||"");f.innerHTML=html;}
 function renderTunnel(){
   readColors();
-  $("#tunStart").hidden=false; $("#tunStop").hidden=true; $("#tunProg").textContent="";
-  tunFb(t("pressStart"));
+  $("#tunStart").hidden=!!R.tunnel; $("#tunStop").hidden=true; $("#tunProg").textContent="";
+  tunFb(t(R.tunnel?"taskDone":"pressStart"));
   drawScene(G.start,null);
   renderTunSummary(false);
 }
 function startTunnel(){
+  if(R.tunnel) return;                          // each task once
   if(run) stopRun("");
   if(document.activeElement) document.activeElement.blur();
   readColors();
@@ -782,8 +790,9 @@ function tunFinish(){
   setTimeout(buildTabs,0);
   saveTask("tunnel",{errs:run.errs,miss:run.miss,early:run.early,trials:run.trials,input:runMethod(),date:new Date().toISOString().slice(0,10)});
   run=null; lockUI(false); exitFull();
-  $("#tunStart").hidden=false; $("#tunStop").hidden=true; $("#tunProg").textContent="";
+  $("#tunStart").hidden=true; $("#tunStop").hidden=true; $("#tunProg").textContent="";
   tunFb(t("done"),"ok");
+  sendClass();
   renderTunSummary(true);
   $("#tunSum").scrollIntoView({block:"nearest",behavior:"smooth"});
 }
@@ -803,9 +812,8 @@ function renderTunSummary(justDone){
   box.innerHTML=`<h3>${justDone?t("done"):t("lastRes")}</h3>`+sumGrid([
     [r0(s.mae)+" ms",t("mae")],[sgn(s.ce)+" ms",t("ce")],[r0(s.ve)+" ms",t("ve")],
     [s.n+"/"+(r.trials?r.trials.length:s.n+r.miss),t("timed")],[r.early,t("early")],[r.miss,t("miss")]])+tunTableHTML(r)+tunCompareHTML(r)+
-    `<div class="bar"><button class="btn ghost" type="button" id="tAgain">${t("again")}</button><button class="btn" type="button" id="tRes">${t("toResults")}</button></div>`;
+    `<div class="bar"><button class="btn" type="button" id="tRes">${t("toResults")}</button></div>`;
   box.hidden=false;
-  $("#tAgain").onclick=()=>startTunnel();
   $("#tRes").onclick=()=>showTab("results");
 }
 
@@ -849,11 +857,10 @@ function renderResults(){
   if(R.tunnel){const s=tunStats(R.tunnel);h+=sumGrid([[r0(s.mae)+" ms",t("mae")],[sgn(s.ce)+" ms",t("ce")],[r0(s.ve)+" ms",t("ve")],[s.n+"/"+(R.tunnel.trials?R.tunnel.trials.length:s.n+R.tunnel.miss),t("timed")],[R.tunnel.early,t("early")],[R.tunnel.miss,t("miss")]])+tunTableHTML(R.tunnel)+tunCompareHTML(R.tunnel);}
   else h+=`<p class="empty">${t("notDone")}</p>`;
   h+=`</div>`;
-  h+=`<div class="card"><h2>${t("sendTitle")}</h2>`+(!SHEET_URL?`<p class="empty">${t("noSheet")}</p>`:!allDone()?`<p class="empty">${t("sendNeedAll")}</p>`:`<p>${t("sendP")}</p><div class="sendbox"><span>${t("myCode")}: <span class="code">${myCode()}</span></span><button class="btn" type="button" id="sendBtn">${t("sendBtn")}</button><span id="sendMsg" role="status">${store.get(PFX+"-sent")?fill(t("sentAt"),{t:store.get(PFX+"-sent")}):""}</span></div><div class="donebox" id="doneBox"${store.get(PFX+"-sent")?"":" hidden"}>${t("sendDone")}</div>`)+`</div>`;
-  h+=`<div><button class="btn ghost" type="button" id="clearAll">${t("clearAll")}</button></div>`;
+  const sent=store.get(PFX+"-sent"), fail=store.get(PFX+"-sendfail");
+  h+=`<div class="card"><h2>${t("sendTitle")}</h2>`+(!SHEET_URL?`<p class="empty">${t("noSheet")}</p>`:`<p>${t("sendP")}</p><div class="sendbox"><span>${t("myCode")}: <span class="code">${myCode()}</span></span><span id="sendMsg" role="status">${SENDING?t("sending"):fail?t("sendFail"):sent?fill(t("autoSent"),{t:sent}):""}</span>${fail&&!SENDING?`<button class="btn" type="button" id="retryBtn">${t("retry")}</button>`:""}</div>${allDone()&&sent&&!fail?`<div class="donebox">${t("sendDone")}</div>`:""}`)+`</div>`;
   body.innerHTML=h;
-  if($("#sendBtn")) $("#sendBtn").onclick=sendClass;
-  $("#clearAll").onclick=()=>{if(confirm(t("clearAsk"))){R={};store.del(RKEY);store.del(PFX+"-sent");buildTabs();renderResults();}};
+  if($("#retryBtn")) $("#retryBtn").onclick=()=>{sendClass(); renderResults();};
 }
 
 /* ===== CLASS VIEW (projector, #sinif) ===== */
@@ -935,7 +942,9 @@ window.addEventListener("hashchange",route);
 function stopRun(msg){
   if(!run) return;
   clearTimeout(run.timer); cancelAnimationFrame(run.raf);
-  const kind=run.kind, task=run.task; run=null; lockUI(false); exitFull();
+  const kind=run.kind, task=run.task||"tunnel"; run=null; lockUI(false); exitFull();
+  const st=store.get(PFX+"-stopped")||{}; st[task]=(st[task]||0)+1; store.set(PFX+"-stopped",st);   // stopped runs are counted and sent
+  sendClass();
   if(kind==="box"){ hideBoxes(); $("#cross").hidden=true; $("#boxStart").hidden=false; $("#boxStop").hidden=true; $("#boxProg").textContent=""; boxFb(msg,"warn"); if(task) renderBoxSummary(task); }
   else { $("#tunStart").hidden=false; $("#tunStop").hidden=true; $("#tunProg").textContent=""; drawScene(G.start,null); tunFb(msg,"warn"); renderTunSummary(false); }
 }
@@ -976,5 +985,6 @@ let HZ=null;
 staticText();
 showTab("intro");
 route();
+if(store.get(PFX+"-sendfail")&&Object.keys(R).length&&location.hash!=="#sinif") sendClass();
 </script>
 </body></html>
