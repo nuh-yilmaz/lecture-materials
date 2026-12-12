@@ -1,5 +1,5 @@
 /**
- * Course simulations – writes test results to this Google Sheet.            Script version 2026-11k
+ * Course simulations – writes test results to this Google Sheet.            Script version 2026-12a
  * One deployment serves every course: each course writes to its own tab (e.g. "endocrine").
  * Setup: Sheet > Extensions > Apps Script > paste this code > Deploy > New deployment >
  * Type: Web app > Execute as: Me > Who has access: Anyone.
@@ -13,6 +13,12 @@
  *    the header row. A value of null only creates the column (e.g. the lecturer columns) and never
  *    overwrites what is already there, so lecturer scores and notes are kept.
  *    New simulators should use a new course name (tab), so old and new columns are not mixed.
+ * New in 2026-12a (reaction-time page nervous_system, version rt-2026-12-12c):
+ *  - <web app URL>?rtclass=nervous_system&since=<ms> returns the class totals of the reaction-time rows (Test = rt)
+ *    sent after <since>, separately for keyboard and touch: n, medians of the students' 1-, 2- and 4-box medians,
+ *    of "extra vs 1 box" and of the Hick prediction, and the train-tunnel error (median and a histogram).
+ *    Read only; no codes or rows; a group under SUMMARY_MIN students returns only its n. Writing is unchanged
+ *    (the page sends schema 2 rows to the tab "nervous_system").
  * Mini-quiz leaderboard (2026-11e): <web app URL>?board=<course>-quiz&since=<ms>&n=5 returns the best
  *    points of the rows sent after <since> (anonymous codes only; only tabs ending in "-quiz").
  *    Points come from the round's own answers: right = 500 + 500 * (2 - P) * S, wrong = 0
@@ -60,7 +66,7 @@
 const HEADERS = ['Timestamp', 'Alias', 'Test', 'Q1 (20)', 'Q2 (20)', 'Q3 (20)', 'Q4 (20)',
   'Q5 self-score (20)', 'Auto total (80)', 'Total (incl. self-score)',
   'A1 choice', 'A2 order', 'A3 matching', 'A4 T/F (D=true, Y=false)', 'A5 open-ended answer', 'Version', 'Language'];
-const SCRIPT_VER = '2026-11o';   // shown on the web app page and in the item analysis tabs
+const SCRIPT_VER = '2026-12a';   // shown on the web app page and in the item analysis tabs
 const MAX_COLS = 200;
 const TEXT_COLS = /^(K\d+ parts|Item codes|M2 answers|M7 stars|M7 tries)$/;   // stored as text (leading ' ), e.g. part marks "01101"
 
@@ -166,6 +172,9 @@ function doGet(e) {
   if (p.board) {
     try { return out(board(p)); } catch (err) { return out({ ok: false, error: String(err && err.message || err).slice(0, 200) }); }
   }
+  if (p.rtclass) {   // 2026-12a: reaction-time class totals
+    try { return out(rtClass(p)); } catch (err) { return out({ ok: false, error: String(err && err.message || err).slice(0, 200) }); }
+  }
   if (p.summary) {   // 2026-11j: pre-test class summary
     try { return out(summary(p)); } catch (err) { return out({ ok: false, error: String(err && err.message || err).slice(0, 200) }); }
   }
@@ -210,6 +219,50 @@ function summary(p) {
   });
   items.sort(function (a, b) { return a.q - b.q; });
   return { ok: true, n: rows.length, min: SUMMARY_MIN, items: items };
+}
+
+// Reaction-time class totals (2026-12a): <web app URL>?rtclass=nervous_system&since=<ms>
+//   Rows with Test = rt sent after <since>. Groups: Method = key / touch (rows with "mixed" are counted in n only).
+//   Per group: n and the median over students of M1, M2, M4, Extra2, Extra4, Hick prediction, Tunnel MAE, Tunnel signed,
+//   plus a histogram of Tunnel MAE (bins of 20 ms, last bin 200+). Groups under SUMMARY_MIN students: n only.
+function rtClass(p) {
+  const tab = String(p.rtclass).replace(/[^\w -]/g, '').slice(0, 40);
+  if (tab !== 'nervous_system') return { ok: false, error: 'not a reaction-time tab' };
+  const since = Number(p.since) || 0;
+  const res = { ok: true, min: SUMMARY_MIN, n: 0, mixed: 0, groups: {} };
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(tab);
+  if (!sheet || sheet.getLastRow() < 2) return res;
+  const v = sheet.getRange(1, 1, sheet.getLastRow(), sheet.getLastColumn()).getValues();
+  const h = v[0].map(String), ix = function (k) { return h.indexOf(k); };
+  const it = ix('Timestamp'), iq = ix('Test'), im = ix('Method');
+  if (it < 0 || iq < 0 || im < 0) return res;
+  const rows = v.slice(1).filter(function (r) {
+    const t = r[it] instanceof Date ? r[it].getTime() : Date.parse(r[it]);
+    return t >= since && String(r[iq]) === 'rt';
+  });
+  res.n = rows.length;
+  const med = function (a) { if (!a.length) return null; const s = a.slice().sort(function (x, y) { return x - y; }), m = s.length >> 1;
+    return Math.round(s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2); };
+  const vals = function (g, k) { const j = ix(k); if (j < 0) return [];
+    return g.map(function (r) { return r[j]; }).filter(function (x) { return x !== '' && x !== null && isFinite(Number(x)); }).map(Number); };
+  ['key', 'touch'].forEach(function (m) {
+    const g = rows.filter(function (r) { return String(r[im]) === m; });
+    const o = { n: g.length };
+    if (g.length >= SUMMARY_MIN) {
+      ['M1', 'M2', 'M4', 'Extra2', 'Extra4', 'Hick prediction', 'Tunnel MAE', 'Tunnel signed'].forEach(function (k) {
+        const a = vals(g, k); o[k] = { n: a.length, med: a.length >= SUMMARY_MIN ? med(a) : null };
+      });
+      const mae = vals(g, 'Tunnel MAE');
+      if (mae.length >= SUMMARY_MIN) {
+        const bins = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        mae.forEach(function (x) { bins[Math.min(10, Math.max(0, Math.floor(x / 20)))]++; });
+        o.hist = bins;
+      }
+    }
+    res.groups[m] = o;
+  });
+  res.mixed = rows.filter(function (r) { return String(r[im]) === 'mixed'; }).length;
+  return res;
 }
 
 // Mini-quiz points of one round (rows sent after "since"), calculated from the round's own answers:
