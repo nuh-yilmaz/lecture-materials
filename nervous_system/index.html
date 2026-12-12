@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Nervous system practical: reaction time (version rt-2026-12-12b). Standalone page: no build step, no pre/post test, no Sheet upload.
+<!-- Nervous system practical: reaction time (version rt-2026-12-12c). Standalone page: no build step, no pre/post test, no Sheet upload.
      Tasks: 1-, 2- and 4-box reaction time (Hick's law prediction of the 4-box time from the student's own 1- and 2-box medians)
      and the train-tunnel task (coincidence anticipation, "tahmini reaksiyon zamanı"). Settings: see CONFIG at the top of the script. -->
 <html lang="tr"><head>
@@ -115,7 +115,12 @@ body.touch .pad{display:grid}
 .pb.up{grid-area:1/2}.pb.lf{grid-area:2/1}.pb.rt{grid-area:2/3}.pb.dn{grid-area:3/2}
 body.touch .stage,body.touch #tcv{touch-action:none;-webkit-touch-callout:none}
 body.touch .stage{height:clamp(220px,38vh,340px)}
-.zone{scroll-margin-top:62px}   /* keep the task area below the sticky tab bar */
+.zone{scroll-margin-top:62px}
+.sendbox{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:10px}
+.code{font-family:var(--f-mono);font-weight:700;font-size:20px;color:var(--navy);letter-spacing:.04em}
+body.classmode nav.tabs{display:none}
+.biglink{font-family:var(--f-mono);font-size:clamp(18px,2.6vw,30px);font-weight:700;color:var(--navy);word-break:break-all}
+.ncount{font-family:var(--f-mono);font-size:28px;font-weight:700;color:var(--navy)}   /* keep the task area below the sticky tab bar */
 .rotate{display:none;margin-top:8px;text-align:center;color:var(--muted);font-size:14px}
 @media (orientation:portrait) and (max-width:600px){body.touch .rotate{display:block}}
 @media (max-height:500px){.slot,.box{width:60px;height:60px}}
@@ -215,13 +220,17 @@ body.touch .stage{height:clamp(220px,38vh,340px)}
     <div class="stack" id="resBody"></div>
   </section>
 
+  <section class="view" id="v-class" hidden>
+    <div class="stack" id="classBody"></div>
+  </section>
+
 </div></main>
 <footer><div class="wrap" data-i="footer"></div></footer>
 
 <script>
 "use strict";
 /* ===== CONFIG ===== */
-const VERSION="rt-2026-12-12b";
+const VERSION="rt-2026-12-12c";
 const PFX="rt";                     // browser storage prefix
 const BOX_TRIALS=20;                // counted trials per box task (correct + wrong key + no response)
 const FORE_MIN=1000, FORE_MAX=3000; // ms, random wait before the box appears
@@ -232,6 +241,10 @@ const TUN_TRIALS=15;                // counted trials in the train-tunnel task (
 const TUN_SPEEDS=[{id:"slow",hidden:1800},{id:"mid",hidden:1300},{id:"fast",hidden:900}]; // ms the train spends inside the tunnel
 const TUN_LATE=1500;                // ms after the real exit; no press by then = no response
 const TUN_GOOD=20;                  // ms, |error| up to this = "on time"
+/* class results: same Apps Script web app as the other practicals (one deployment, one tab per course) */
+const SHEET_URL="https://script.google.com/macros/s/AKfycbzfIUIU-sczvJPGUjR4El7rH4OUNUcMupt07RNCQ1Vok-51ib1nOfsyjZ3tXLDe3RQp/exec";
+const COURSE="nervous_system";      // Sheet tab
+const CLASS_REFRESH=10000;          // ms, projector view refresh
 /* geometry of the tunnel scene, as fractions of the canvas width */
 const G={start:0.06, inF:0.48, outF:0.80, trainF:0.14};
 
@@ -298,6 +311,25 @@ const T={
   extra:{tr:"Fark (1 kutuya göre)",en:"Extra vs 1 box"},
   delayNote:{tr:"Klavye, dokunmatik ekran ve ekran her ölçüme yaklaşık sabit bir gecikme ekler (telefonlarda sıkça 35–140 ms); sayfa bunu ayrıca ölçemez. Ham ms değerlerini cihazlar arasında karşılaştırma. Aynı cihazdaki farklar (1 kutuya göre fark, Hick tahmini ile ölçüm arasındaki fark) bu gecikmeden etkilenmez. Tren-tünel hatası bu gecikmeyi içerir.",en:"The keyboard, touch screen and screen add a roughly constant delay to every measurement (on phones often 35–140 ms); the page cannot measure it separately. Do not compare raw ms values between devices. Differences on the same device (extra vs 1 box, Hick prediction vs measurement) are not affected by this delay. The train-tunnel error includes this delay."},
   hzLine:{tr:"Bu cihazın ekranı: yaklaşık {hz} Hz (bir kare {f} ms).",en:"This device's screen: about {hz} Hz (one frame {f} ms)."},
+  sendTitle:{tr:"Sınıfa gönder",en:"Send to class"},
+  sendP:{tr:"Sonuçların, adın olmadan yalnızca bu kodla gönderilir ve sınıf grafiğinde görünür. Yeniden gönderirsen önceki satırın yerine geçer.",en:"Your results are sent without your name, only with this code, and appear in the class chart. Sending again replaces your earlier row."},
+  myCode:{tr:"Kodun",en:"Your code"}, sendBtn:{tr:"Sınıfa gönder",en:"Send to class"},
+  sentAt:{tr:"Gönderildi ({t}).",en:"Sent ({t})."}, sending:{tr:"Gönderiliyor…",en:"Sending…"},
+  sendFail:{tr:"Gönderilemedi. İnternet bağlantını kontrol edip yeniden dene.",en:"Could not send. Check your internet connection and try again."},
+  noSheet:{tr:"Bu sayfada sınıf gönderimi kapalı.",en:"Sending to class is off on this page."},
+  clsTitle:{tr:"Sınıf sonuçları",en:"Class results"},
+  clsOpen:{tr:"Öğrenciler bu adresi açsın:",en:"Students open this address:"},
+  clsNew:{tr:"Yeni ders başlat",en:"Start new session"}, clsNow:{tr:"Yenile",en:"Refresh"},
+  clsSince:{tr:"Bu dersin sonuçları: {t} sonrası gönderilenler. Sayfa her 10 saniyede yenilenir.",en:"This session: results sent after {t}. The page refreshes every 10 seconds."},
+  clsN:{tr:"öğrenci gönderdi",en:"students sent results"},
+  clsMixed:{tr:"{n} öğrenci klavye ve dokunmatiği karıştırdı; onlar grafiklerde yok.",en:"{n} students mixed keyboard and touch; they are not in the charts."},
+  clsFew:{tr:"En az {k} öğrenci gerekir (şimdi {n}).",en:"At least {k} students are needed (now {n})."},
+  clsTable:{tr:"Öğrencilerin medyanlarının medyanı (ms)",en:"Median of the students' medians (ms)"},
+  clsHick:{tr:"Sınıfın Hick doğrusu",en:"The class Hick line"},
+  clsTun:{tr:"Tren-tünel: ortalama hata dağılımı",en:"Train tunnel: distribution of the mean error"},
+  clsTunCmp:{tr:"{m}: tren-tünelde ortalama hata (medyan) {mae} ms, basit reaksiyon zamanı (medyan) {rt} ms.",en:"{m}: mean train-tunnel error (median) {mae} ms, simple reaction time (median) {rt} ms."},
+  clsErr:{tr:"Sınıf verisi alınamadı. Apps Script güncel mi (sürüm 2026-12a)?",en:"Could not load class data. Is the Apps Script up to date (version 2026-12a)?"},
+  clsStud:{tr:"öğrenci",en:"students"}, clsPred:{tr:"Hick tahmini (4 kutu)",en:"Hick prediction (4 boxes)"},
   medianNote:{tr:"Medyan, sıralanmış sürelerin ortasındaki değerdir; tek bir yavaş deneme onu pek değiştirmez. Karşılaştırmalarda medyan kullanılır.",en:"The median is the middle value of the sorted times; one slow trial hardly changes it. Comparisons use the median."},
   predNeed:{tr:"<b>Hick tahmini:</b> 4 kutu süreni tahmin etmek için önce 1 kutu ve 2 kutu görevlerini yap.",en:"<b>Hick prediction:</b> do the 1-box and 2-box tasks first to get a prediction of your 4-box time."},
   task:{tr:"Görev",en:"Task"},
@@ -401,6 +433,7 @@ function setLang(l){
   if(TAB.startsWith("box")) renderBoxText(TAB);
   if(TAB==="tunnel"){ if(!run) renderTunnel(); else drawScene(lastFront,lastReveal); }
   if(TAB==="results") renderResults();
+  if(TAB==="class") renderClass();
 }
 document.querySelectorAll("#lang button").forEach(b=>b.onclick=()=>{b.blur();setLang(b.dataset.l);});
 function setInput(m){
@@ -457,6 +490,31 @@ function renderBox(task){
   else {pad.className="pad p4";pad.innerHTML=`<button type="button" class="pb up" data-code="ArrowUp">↑</button><button type="button" class="pb lf" data-code="ArrowLeft">←</button><button type="button" class="pb rt" data-code="ArrowRight">→</button><button type="button" class="pb dn" data-code="ArrowDown">↓</button>`;}
   $("#boxStart").hidden=false; $("#boxStop").hidden=true;
   renderBoxText(task);
+}
+/* anonymous student code, shared with the other practicals on this site (same storage key and format) */
+const CODE_RE=/^PHY-[A-Z2-9]{4}$/;
+function myCode(){ let c=store.get("sim-code"); const old=typeof c==="string"&&c.match(/^NF-([A-Z2-9]{4})$/); if(old){c="PHY-"+old[1];store.set("sim-code",c);}
+  if(!c||!CODE_RE.test(c)){ const A="ABCDEFGHJKLMNPRSTUVYZ23456789"; c="PHY-"+Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join(""); store.set("sim-code",c);} return c; }
+function deviceKind(){ const touch=navigator.maxTouchPoints>0||matchMedia("(pointer:coarse)").matches;
+  if(!touch||matchMedia("(pointer:fine)").matches&&matchMedia("(hover:hover)").matches) return "computer";
+  return Math.min(screen.width,screen.height)<600?"phone":"tablet"; }
+function rowMethod(){ const ms=new Set(["box1","box2","box4","tunnel"].filter(k=>R[k]).map(k=>methodOf(R[k]))); return ms.size===1?[...ms][0]:"mixed"; }
+function payload(){
+  const md=k=>R[k]?median(R[k].rts):null, rd=v=>v==null?null:Math.round(v), hp=hickPrediction(), ts=R.tunnel?tunStats(R.tunnel):null;
+  const cnt=k=>{if(!R[k])return null;const s=boxStats(R[k]);return s.n+"/"+s.counted;};
+  const cols=[["Version",VERSION],["Language",LANG],["Method",rowMethod()],["Device",deviceKind()],["Screen Hz",HZ],
+    ["M1",rd(md("box1"))],["M2",rd(md("box2"))],["M4",rd(md("box4"))],["Extra2",rd(extraVs1("box2"))],["Extra4",rd(extraVs1("box4"))],
+    ["Hick prediction",hp?rd(hp.p):null],["Box1 correct",cnt("box1")],["Box2 correct",cnt("box2")],["Box4 correct",cnt("box4")],
+    ["Tunnel n",ts?ts.n:null],["Tunnel MAE",ts?rd(ts.mae):null],["Tunnel signed",ts?rd(ts.ce):null],["Tunnel SD",ts?rd(ts.ve):null]];
+  return {schema:2,course:COURSE,alias:myCode(),test:"rt",cols};
+}
+async function sendClass(){
+  const msg=$("#sendMsg"), btn=$("#sendBtn"); btn.disabled=true; msg.textContent=t("sending");
+  try{
+    await fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload())});
+    const at=new Date().toTimeString().slice(0,5); store.set(PFX+"-sent",at); msg.textContent=fill(t("sentAt"),{t:at});
+  }catch(e){ msg.textContent=t("sendFail"); }
+  btn.disabled=false;
 }
 function extraVs1(k){   // median difference to the 1-box task; only when both were done with the same method
   if(k==="box1"||!R[k]||!R.box1) return null;
@@ -760,10 +818,86 @@ function renderResults(){
   h+=`<div class="card"><h2>${t("tunResTitle")}</h2>`;
   if(R.tunnel){const s=tunStats(R.tunnel);h+=sumGrid([[r0(s.mae)+" ms",t("mae")],[sgn(s.ce)+" ms",t("ce")],[r0(s.ve)+" ms",t("ve")],[s.n+"/"+(s.n+R.tunnel.miss),t("valid")]])+tunTableHTML(R.tunnel)+tunCompareHTML(R.tunnel);}
   else h+=`<p class="empty">${t("notDone")}</p>`;
-  h+=`</div><div><button class="btn ghost" type="button" id="clearAll">${t("clearAll")}</button></div>`;
+  h+=`</div>`;
+  h+=`<div class="card"><h2>${t("sendTitle")}</h2>`+(SHEET_URL?`<p>${t("sendP")}</p><div class="sendbox"><span>${t("myCode")}: <span class="code">${myCode()}</span></span><button class="btn" type="button" id="sendBtn">${t("sendBtn")}</button><span id="sendMsg" role="status">${store.get(PFX+"-sent")?fill(t("sentAt"),{t:store.get(PFX+"-sent")}):""}</span></div>`:`<p class="empty">${t("noSheet")}</p>`)+`</div>`;
+  h+=`<div><button class="btn ghost" type="button" id="clearAll">${t("clearAll")}</button></div>`;
   body.innerHTML=h;
-  $("#clearAll").onclick=()=>{if(confirm(t("clearAsk"))){R={};store.del(RKEY);renderResults();}};
+  if($("#sendBtn")) $("#sendBtn").onclick=sendClass;
+  $("#clearAll").onclick=()=>{if(confirm(t("clearAsk"))){R={};store.del(RKEY);store.del(PFX+"-sent");renderResults();}};
 }
+
+/* ===== CLASS VIEW (projector, #sinif) ===== */
+let CLS={since:store.get(PFX+"-since")||0,data:null,err:false,timer:0};
+function classChart(series){   // series: [{name,col,m1,m2,m4,p}]
+  const pts=[]; series.forEach(s=>[s.m1,s.m2,s.m4,s.p].forEach(v=>{if(v!=null)pts.push(v);}));
+  if(!pts.length) return "";
+  const W=560,H=300,l=62,r=24,tp=20,b=52;
+  let lo=Math.floor((Math.min(...pts)-40)/50)*50, hi=Math.ceil((Math.max(...pts)+40)/50)*50; if(lo<0)lo=0;
+  const X=bit=>l+(W-l-r)*(0.12+0.76*bit/2), Y=v=>tp+(H-tp-b)*(1-(v-lo)/(hi-lo));
+  let g=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${t("clsHick")}">`;
+  for(let v=lo;v<=hi;v+=50){g+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--line)"/><text x="${l-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;}
+  [[0,t("boxes1")],[1,t("boxes2")],[2,t("boxes4")]].forEach(([bit,lab])=>{g+=`<text x="${X(bit)}" y="${H-b+20}" text-anchor="middle">${lab}</text><text x="${X(bit)}" y="${H-b+37}" text-anchor="middle">${bit} ${t(bit===1?"bit1":"bits")}</text>`;});
+  g+=`<text x="16" y="${tp+(H-tp-b)/2}" transform="rotate(-90 16 ${tp+(H-tp-b)/2})" text-anchor="middle">${t("axisY")}</text>`;
+  series.forEach(s=>{
+    const ms=[[0,s.m1],[1,s.m2],[2,s.m4]].filter(x=>x[1]!=null);
+    if(ms.length>1) g+=`<polyline points="${ms.map(([b2,v])=>X(b2)+","+Y(v)).join(" ")}" style="fill:none;stroke:var(${s.col})" stroke-width="2.5"/>`;
+    if(s.p!=null&&s.m1!=null){g+=`<line x1="${X(0)}" y1="${Y(s.m1)}" x2="${X(2)}" y2="${Y(s.p)}" style="stroke:var(${s.col})" stroke-width="2" stroke-dasharray="7 5"/><circle cx="${X(2)}" cy="${Y(s.p)}" r="8" style="fill:var(--surface);stroke:var(${s.col})" stroke-width="3"/>`;}
+    ms.forEach(([b2,v])=>{g+=`<circle cx="${X(b2)}" cy="${Y(v)}" r="7" style="fill:var(${s.col})"/><text class="lab" x="${X(b2)-12}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;});
+  });
+  return g+`</svg><div class="legend">${series.map(s=>`<span><i class="dot" style="background:var(${s.col})"></i>${s.name}</span>`).join("")}<span><i class="dot" style="border:3px solid var(--muted);background:var(--surface)"></i>${t("clsPred")}</span></div>`;
+}
+function histChart(series){   // series: [{name,col,hist}] bins of 20 ms, last 200+
+  const max=Math.max(1,...series.flatMap(s=>s.hist));
+  const W=560,H=240,l=40,r=14,tp=14,b=44,nb=11,bw=(W-l-r)/nb, k=series.length;
+  let g=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${t("clsTun")}">`;
+  for(let i=0;i<nb;i++){ g+=i<10?`<text x="${l+bw*i}" y="${H-b+18}" text-anchor="middle">${i*20}</text>`:`<text x="${l+bw*i}" y="${H-b+18}" text-anchor="middle">200</text><text x="${l+bw*i+bw/2}" y="${H-b+32}" text-anchor="middle">200+</text>`;
+    series.forEach((s,j)=>{const hgt=(H-tp-b)*s.hist[i]/max, x=l+bw*i+2+j*(bw-4)/k; g+=`<rect x="${x}" y="${H-b-hgt}" width="${(bw-4)/k-1}" height="${hgt}" style="fill:var(${s.col})"/>`; if(s.hist[i]) g+=`<text class="lab" x="${x+((bw-4)/k-1)/2}" y="${H-b-hgt-4}" text-anchor="middle">${s.hist[i]}</text>`;}); }
+  g+=`<line x1="${l}" x2="${W-r}" y1="${H-b}" y2="${H-b}" style="stroke:var(--line)"/><text x="${(W)/2}" y="${H-6}" text-anchor="middle">ms</text>`;
+  return g+`</svg>`;
+}
+function renderClass(){
+  const body=$("#classBody"), d=CLS.data, url=location.origin+location.pathname;
+  const sinceTxt=CLS.since?new Date(CLS.since).toLocaleString(LANG==="tr"?"tr-TR":"en-GB",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"–";
+  let h=`<div class="card"><h2>${t("clsTitle")}</h2><p>${t("clsOpen")}</p><p class="biglink">${url.replace(/^https?:\/\//,"")}</p>
+    <div class="sendbox"><button class="btn" type="button" id="clsNew">${t("clsNew")}</button><button class="btn ghost" type="button" id="clsNow">${t("clsNow")}</button>
+    <span><span class="ncount">${d?d.n:"–"}</span> ${t("clsN")}</span></div><p class="note">${fill(t("clsSince"),{t:sinceTxt})}</p>
+    ${!SHEET_URL?`<p class="empty">${t("noSheet")}</p>`:CLS.err?`<p class="empty">${t("clsErr")}</p>`:""}
+    ${d&&d.mixed?`<p class="note">${fill(t("clsMixed"),{n:d.mixed})}</p>`:""}</div>`;
+  if(d&&d.groups){
+    const G=[["key","--navy"],["touch","--h2"]].map(([m,col])=>({m,col,o:d.groups[m]||{n:0}}));
+    const v=(o,k)=>o[k]&&o[k].med!=null?o[k].med:null, ok=G.filter(x=>x.o.n>=d.min);
+    let tb=`<div class="tablewrap"><table><thead><tr><th>${t("method")}</th><th class="num">n</th><th class="num">${t("boxes1")}</th><th class="num">${t("boxes2")}</th><th class="num">${t("boxes4")}</th><th class="num">${t("extra")} (2)</th><th class="num">${t("extra")} (4)</th><th class="num">${t("clsPred")}</th></tr></thead><tbody>`;
+    G.forEach(x=>{ tb+= x.o.n>=d.min
+      ? `<tr><td>${t("m_"+x.m)}</td><td class="num">${x.o.n}</td><td class="num">${r0(v(x.o,"M1"))}</td><td class="num">${r0(v(x.o,"M2"))}</td><td class="num">${r0(v(x.o,"M4"))}</td><td class="num">${sgn(v(x.o,"Extra2"))}</td><td class="num">${sgn(v(x.o,"Extra4"))}</td><td class="num">${r0(v(x.o,"Hick prediction"))}</td></tr>`
+      : `<tr><td>${t("m_"+x.m)}</td><td class="num">${x.o.n}</td><td colspan="6" class="empty">${fill(t("clsFew"),{k:d.min,n:x.o.n})}</td></tr>`; });
+    tb+=`</tbody></table></div><p class="note">${t("delayNote")}</p>`;
+    h+=`<div class="card"><h2>${t("clsTable")}</h2>${tb}</div>`;
+    if(ok.length){
+      h+=`<div class="card"><h2>${t("clsHick")}</h2>${classChart(ok.map(x=>({name:t("m_"+x.m)+" (n = "+x.o.n+")",col:x.col,m1:v(x.o,"M1"),m2:v(x.o,"M2"),m4:v(x.o,"M4"),p:v(x.o,"Hick prediction")})))}<p>${t("hickAsk")}</p></div>`;
+      const th=ok.filter(x=>x.o.hist);
+      if(th.length) h+=`<div class="card"><h2>${t("clsTun")}</h2>${histChart(th.map(x=>({name:t("m_"+x.m),col:x.col,hist:x.o.hist})))}<div class="legend">${th.map(x=>`<span><i class="dot" style="background:var(${x.col})"></i>${t("m_"+x.m)}</span>`).join("")}</div>${th.map(x=>`<p>${fill(t("clsTunCmp"),{m:t("m_"+x.m),mae:r0(v(x.o,"Tunnel MAE")),rt:r0(v(x.o,"M1"))})}</p>`).join("")}</div>`;
+    }
+  }
+  body.innerHTML=h;
+  $("#clsNew").onclick=()=>{CLS.since=Date.now();store.set(PFX+"-since",CLS.since);CLS.data=null;loadClass();};
+  $("#clsNow").onclick=()=>loadClass();
+}
+async function loadClass(){
+  clearTimeout(CLS.timer);
+  if(SHEET_URL){
+    try{ const r=await fetch(SHEET_URL+"?rtclass="+COURSE+"&since="+(CLS.since||0),{cache:"no-store"}); const j=await r.json();
+      if(j&&j.ok){CLS.data=j;CLS.err=false;} else CLS.err=true; }
+    catch(e){ CLS.err=true; }
+  }
+  if(location.hash==="#sinif"){ renderClass(); CLS.timer=setTimeout(loadClass,CLASS_REFRESH); }
+}
+function route(){
+  const cls=location.hash==="#sinif";
+  document.body.classList.toggle("classmode",cls);
+  if(cls){ if(run) stopRun(""); TAB="class"; document.querySelectorAll(".view").forEach(v=>v.hidden=(v.id!=="v-class")); renderClass(); loadClass(); }
+  else if(TAB==="class"){ clearTimeout(CLS.timer); showTab("intro"); }
+}
+window.addEventListener("hashchange",route);
 
 /* ===== RUN CONTROL / KEYS ===== */
 function stopRun(msg){
@@ -809,5 +943,6 @@ let HZ=null;
   requestAnimationFrame(f);})();
 staticText();
 showTab("intro");
+route();
 </script>
 </body></html>
