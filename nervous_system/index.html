@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Nervous system practical: reaction time (version rt-2026-12-12e). Standalone page: no build step, no pre/post test, no Sheet upload.
+<!-- Nervous system practical: reaction time (version rt-2026-12-12f). Standalone page: no build step, no pre/post test, no Sheet upload.
      Tasks: 1-, 2- and 4-box reaction time (Hick's law prediction of the 4-box time from the student's own 1- and 2-box medians)
      and the train-tunnel task (coincidence anticipation, "tahmini reaksiyon zamanı"). Settings: see CONFIG at the top of the script. -->
 <html lang="tr"><head>
@@ -234,7 +234,7 @@ nav.tabs button.locked{color:var(--muted);border-style:dashed;cursor:not-allowed
 <script>
 "use strict";
 /* ===== CONFIG ===== */
-const VERSION="rt-2026-12-12e";
+const VERSION="rt-2026-12-12f";
 const PFX="rt";                     // browser storage prefix
 const BOX_TRIALS=20;                // counted trials per box task (correct + wrong key + no response)
 const FORE_MIN=1000, FORE_MAX=3000; // ms, random wait before the box appears
@@ -529,14 +529,14 @@ function payload(){
     ["M1",rd(md("box1"))],["M2",rd(md("box2"))],["M4",rd(md("box4"))],["Extra2",rd(extraVs1("box2"))],["Extra4",rd(extraVs1("box4"))],
     ["Hick prediction",hp?rd(hp.p):null],
     ["Tunnel n",ts?ts.n:null],["Tunnel MAE",ts?rd(ts.mae):null],["Tunnel signed",ts?rd(ts.ce):null],["Tunnel SD",ts?rd(ts.ve):null]];
-  /* counts and full trial logs; log = "trial;place;outcome;ms | …" (outcome: correct, wrong, omission, early, anticipation) */
+  /* counts and full trial logs; log = "trial:place:outcome:ms | …" (":" not ";", which Turkish Excel uses as the CSV separator) (outcome: correct, wrong, omission, early, anticipation) */
   const cntOf=(r,o)=>r&&r.trials?r.trials.filter(x=>x.out===o).length:null;
   ["box1","box2","box4"].forEach((k,j)=>{ const r=R[k], nm="Box"+[1,2,4][j];
     cols.push([nm+" trials",r&&r.trials?r.trials.length:null],[nm+" correct",cntOf(r,"correct")],[nm+" wrong key",cntOf(r,"wrong")],[nm+" omission",cntOf(r,"omission")],[nm+" early",cntOf(r,"early")],[nm+" anticipation",cntOf(r,"anticipation")],
-      [nm+" log",r&&r.trials?r.trials.map(x=>[x.n,x.place,x.out,x.ms==null?"":x.ms].join(";")+(x.key?";"+x.key:"")).join(" | "):null]); });
+      [nm+" log",r&&r.trials?r.trials.map(x=>[x.n,x.place,x.out,x.ms==null?"":x.ms].join(":")+(x.key?":"+x.key:"")).join(" | "):null]); });
   const tr=R.tunnel;
   cols.push(["Tunnel trials",tr&&tr.trials?tr.trials.length:null],["Tunnel timed",cntOf(tr,"timed")],["Tunnel early",cntOf(tr,"early")],["Tunnel omission",cntOf(tr,"omission")],
-    ["Tunnel log",tr&&tr.trials?tr.trials.map(x=>[x.n,x.speed,x.out,x.ms==null?"":x.ms].join(";")).join(" | "):null]);
+    ["Tunnel log",tr&&tr.trials?tr.trials.map(x=>[x.n,x.speed,x.out,x.ms==null?"":x.ms].join(":")).join(" | "):null]);
   return {schema:2,course:COURSE,alias:myCode(),test:"rt",cols};
 }
 async function sendClass(){
