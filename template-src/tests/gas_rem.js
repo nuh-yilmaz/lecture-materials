@@ -52,7 +52,7 @@ ctx.reminderTrigger(); ctx.reminderTrigger();
 ok(trig.length===1&&trig[0].getHandlerFunction()==='sendReminders','daily trigger installed once');
 ctx.reminderStatus(); ok(/Waiting reminders: 3/.test(G.ui.alerts.slice(-1)[0])&&/E-mails left today/.test(G.ui.alerts.slice(-1)[0])&&/Daily sending: on/.test(G.ui.alerts.slice(-1)[0]),'status: queue, quota, trigger');
 ctx.onOpen(); ok(G.ui.menus.slice(-1)[0].items.map(x=>x[0]).join('|')==='Item analysis|Reminders: status|Reminders: start daily sending','menu has the 2 reminder items');
-ok(/script 2026-11o/.test(ctx.doGet({parameter:{}}).t),'web app page says (script 2026-11o)');
+ok(/script 2026-12a/.test(ctx.doGet({parameter:{}}).t),'web app page says (script 2026-12a)');
 // ---- results still work
 r=post({schema:2,course:'introduction',alias:'PHY-AAAA',test:'post',cols:[['Total (100)',80]]});
 ok(r.ok&&book.introduction&&!book.reminders.rows.some(x=>x.includes('PHY-AAAA')),'schema 2 results go to the course tab, never to "reminders"');
