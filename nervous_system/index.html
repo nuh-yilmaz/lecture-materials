@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Nervous system practical: reaction time (version rt-2026-12-12f). Standalone page: no build step, no pre/post test, no Sheet upload.
+<!-- Nervous system practical: reaction time (version rt-2026-12-12g). Standalone page: no build step, no pre/post test, no Sheet upload.
      Tasks: 1-, 2- and 4-box reaction time (Hick's law prediction of the 4-box time from the student's own 1- and 2-box medians)
      and the train-tunnel task (coincidence anticipation, "tahmini reaksiyon zamanı"). Settings: see CONFIG at the top of the script. -->
 <html lang="tr"><head>
@@ -234,7 +234,7 @@ nav.tabs button.locked{color:var(--muted);border-style:dashed;cursor:not-allowed
 <script>
 "use strict";
 /* ===== CONFIG ===== */
-const VERSION="rt-2026-12-12f";
+const VERSION="rt-2026-12-12g";
 const PFX="rt";                     // browser storage prefix
 const BOX_TRIALS=20;                // counted trials per box task (correct + wrong key + no response)
 const FORE_MIN=1000, FORE_MAX=3000; // ms, random wait before the box appears
@@ -310,12 +310,8 @@ const T={
   hiddenStop:{tr:"Sayfadan ya da pencereden ayrıldığın için görev durduruldu; sonuçlar kaydedilmedi.",en:"The task stopped because you left the page or window; results were not saved."},
   done:{tr:"Bitti!",en:"Done!"},
   lastRes:{tr:"Son sonucun",en:"Your last result"},
-  median:{tr:"Medyan",en:"Median"}, mean:{tr:"Ortalama",en:"Mean"}, correct:{tr:"Doğru",en:"Correct"}, accuracy:{tr:"Doğruluk",en:"Accuracy"},
+  median:{tr:"Ortanca",en:"Median"}, mean:{tr:"Ortalama",en:"Mean"}, correct:{tr:"Doğru",en:"Correct"}, accuracy:{tr:"Doğruluk",en:"Accuracy"},
   wrong:{tr:"Yanlış tuş",en:"Wrong key"}, miss:{tr:"Yanıtsız",en:"No response"}, early:{tr:"Erken",en:"Early"}, anticip:{tr:"Çok hızlı (<100 ms)",en:"Too fast (<100 ms)"}, timed:{tr:"Zamanlı basış",en:"Timed presses"},
-  logTitle:{tr:"Deneme kaydı",en:"Trial log"},
-  logLegend:{tr:"doğru = kutunun tuşu; yanlış = başka ok tuşu; yanıtsız = 2 s içinde basılmadı; erken = kutudan önce basıldı (ms: kutunun gelmesine kalan süre, eksi); çok hızlı = kutudan sonra 100 ms içinde basıldı (tahmin). Tren-tünel: zamanlı = çıkışa göre hata (− erken, + geç); erken = tren tünele girmeden; yanıtsız = basılmadı.",en:"correct = the box's key; wrong = another arrow key; no response = no key within 2 s; early = pressed before the box (ms: time left until the box, negative); too fast = pressed within 100 ms after the box (a guess). Train tunnel: timed = error at the exit (− early, + late); early = before the train entered; no response = no press."},
-  o_correct:{tr:"doğru",en:"correct"}, o_wrong:{tr:"yanlış",en:"wrong"}, o_omission:{tr:"yanıtsız",en:"no response"}, o_early:{tr:"erken",en:"early"}, o_anticipation:{tr:"çok hızlı",en:"too fast"}, o_timed:{tr:"zamanlı",en:"timed"},
-  pl_center:{tr:"orta",en:"centre"}, pl_left:{tr:"sol",en:"left"}, pl_right:{tr:"sağ",en:"right"}, pl_top:{tr:"üst",en:"up"}, pl_bottom:{tr:"alt",en:"down"},
   extra:{tr:"Fark (1 kutuya göre)",en:"Extra vs 1 box"},
   delayNote:{tr:"Klavye, dokunmatik ekran ve ekran her ölçüme yaklaşık sabit bir gecikme ekler (telefonlarda sıkça 35–140 ms); sayfa bunu ayrıca ölçemez. Ham ms değerlerini cihazlar arasında karşılaştırma. Aynı cihazdaki farklar (1 kutuya göre fark, Hick tahmini ile ölçüm arasındaki fark) bu gecikmeden etkilenmez. Tren-tünel hatası bu gecikmeyi içerir.",en:"The keyboard, touch screen and screen add a roughly constant delay to every measurement (on phones often 35–140 ms); the page cannot measure it separately. Do not compare raw ms values between devices. Differences on the same device (extra vs 1 box, Hick prediction vs measurement) are not affected by this delay. The train-tunnel error includes this delay."},
   hzLine:{tr:"Bu cihazın ekranı: yaklaşık {hz} Hz (bir kare {f} ms).",en:"This device's screen: about {hz} Hz (one frame {f} ms)."},
@@ -337,13 +333,12 @@ const T={
   clsN:{tr:"öğrenci gönderdi",en:"students sent results"},
   clsMixed:{tr:"{n} öğrenci klavye ve dokunmatiği karıştırdı; onlar grafiklerde yok.",en:"{n} students mixed keyboard and touch; they are not in the charts."},
   clsFew:{tr:"En az {k} öğrenci gerekir (şimdi {n}).",en:"At least {k} students are needed (now {n})."},
-  clsTable:{tr:"Öğrencilerin medyanlarının medyanı (ms)",en:"Median of the students' medians (ms)"},
+  clsTable:{tr:"Öğrencilerin ortancalarının ortancası (ms)",en:"Median of the students' medians (ms)"},
   clsHick:{tr:"Sınıfın Hick doğrusu",en:"The class Hick line"},
   clsTun:{tr:"Tren-tünel: ortalama hata dağılımı",en:"Train tunnel: distribution of the mean error"},
-  clsTunCmp:{tr:"{m}: tren-tünelde ortalama hata (medyan) {mae} ms, basit reaksiyon zamanı (medyan) {rt} ms.",en:"{m}: mean train-tunnel error (median) {mae} ms, simple reaction time (median) {rt} ms."},
+  clsTunCmp:{tr:"{m}: tren-tünelde ortalama hata (ortanca) {mae} ms, basit reaksiyon zamanı (ortanca) {rt} ms.",en:"{m}: mean train-tunnel error (median) {mae} ms, simple reaction time (median) {rt} ms."},
   clsErr:{tr:"Sınıf verisi alınamadı. Apps Script güncel mi (sürüm 2026-12a)?",en:"Could not load class data. Is the Apps Script up to date (version 2026-12a)?"},
   clsStud:{tr:"öğrenci",en:"students"}, clsPred:{tr:"Hick tahmini (4 kutu)",en:"Hick prediction (4 boxes)"},
-  medianNote:{tr:"Medyan, sıralanmış sürelerin ortasındaki değerdir; tek bir yavaş deneme onu pek değiştirmez. Karşılaştırmalarda medyan kullanılır.",en:"The median is the middle value of the sorted times; one slow trial hardly changes it. Comparisons use the median."},
   predNeed:{tr:"<b>Hick tahmini:</b> 4 kutu süreni tahmin etmek için önce 1 kutu ve 2 kutu görevlerini yap.",en:"<b>Hick prediction:</b> do the 1-box and 2-box tasks first to get a prediction of your 4-box time."},
   task:{tr:"Görev",en:"Task"},
   measured:{tr:"Ölçülen",en:"Measured"}, predicted:{tr:"Tahmin",en:"Predicted"}, diff:{tr:"Fark",en:"Difference"},
@@ -371,12 +366,12 @@ const T={
   // results
   resTitle:{tr:"Reaksiyon zamanı sonuçları",en:"Reaction time results"},
   hickTitle:{tr:"Hick yasası: tahmin ve ölçüm",en:"Hick's law: prediction and measurement"},
-  hickHow:{tr:"Tahmin: a = 1 kutu medyanın (seçim yok, 0 bit). b = 2 kutu medyanı − 1 kutu medyanı (seçenekler iki katına çıkınca eklenen yaklaşık süre, 1 bit). 4 kutu 2 bittir, bu yüzden tahmin = a + 2·b.",en:"Prediction: a = your 1-box median (no choice, 0 bits). b = 2-box median − 1-box median (about the time added when the choices double, 1 bit). 4 boxes is 2 bits, so prediction = a + 2·b."},
+  hickHow:{tr:"Tahmin: a = 1 kutu ortancan (seçim yok, 0 bit). b = 2 kutu ortancası − 1 kutu ortancası (seçenekler iki katına çıkınca eklenen yaklaşık süre, 1 bit). 4 kutu 2 bittir, bu yüzden tahmin = a + 2·b.",en:"Prediction: a = your 1-box median (no choice, 0 bits). b = 2-box median − 1-box median (about the time added when the choices double, 1 bit). 4 boxes is 2 bits, so prediction = a + 2·b."},
   hickPred:{tr:"Tahmin edilen 4 kutu süren: <b>{p} ms</b> (a = {a} ms, b = {b} ms/bit).",en:"Your predicted 4-box time: <b>{p} ms</b> (a = {a} ms, b = {b} ms/bit)."},
   hickCmp:{tr:"Tahmin {p} ms, ölçülen {m} ms, fark (ölçülen − tahmin) {d} ms.",en:"Predicted {p} ms, measured {m} ms, difference (measured − predicted) {d} ms."},
   hickAsk:{tr:"Tartış: Tahmin tuttu mu? Fark büyükse nedeni ne olabilir? İpucu: 1 kutu görevinde seçim yoktur, yalnızca algılama vardır; tuş (Boşluk) ve kutunun yeri (merkez) de farklıdır, bu da b'yi büyütebilir. Ok tuşunun yönü kutunun yeriyle aynıdır; uyaran ile yanıtın uyumlu olması seçimi kolaylaştırır.",en:"Discuss: did the prediction hold? If the gap is large, why? Hint: the 1-box task has no choice, only detection; it also uses a different key (Space) and a central box, which can make b larger. The arrow key points the same way as the box; when stimulus and response match, choosing is easier."},
   bits:{tr:"bit",en:"bits"}, bit1:{tr:"bit",en:"bit"}, boxes1:{tr:"1 kutu",en:"1 box"}, boxes2:{tr:"2 kutu",en:"2 boxes"}, boxes4:{tr:"4 kutu",en:"4 boxes"},
-  axisY:{tr:"Medyan reaksiyon zamanı (ms)",en:"Median reaction time (ms)"},
+  axisY:{tr:"Ortanca reaksiyon zamanı (ms)",en:"Median reaction time (ms)"},
   legMeas:{tr:"Ölçülen",en:"Measured"}, legPred:{tr:"Hick tahmini",en:"Hick prediction"},
   tunResTitle:{tr:"Tahmini reaksiyon zamanı (tren-tünel)",en:"Anticipation timing (train tunnel)"},
   clearAll:{tr:"Tüm sonuçları sil",en:"Delete all results"},
@@ -553,11 +548,6 @@ function extraVs1(k){   // median difference to the 1-box task; only when both w
   if(a==null||b==null||methodOf(R.box1)!==methodOf(R[k])) return null;
   return b-a;
 }
-function logHTML(r){
-  if(!r||!r.trials||!r.trials.length) return "";
-  const it=r.trials.map(x=>`${x.n}. ${x.place?t("pl_"+x.place):t(x.speed)} ${t("o_"+x.out)}${x.ms==null?"":" "+(x.out==="timed"||x.out==="early"?sgn(x.ms):x.ms)+" ms"}`).join(" · ");
-  return `<details class="note"><summary>${t("logTitle")}</summary><p>${it}</p><p>${t("logLegend")}</p></details>`;
-}
 function boxStats(r){
   const n=r.rts.length, counted=r.trials?r.trials.length:n+r.wrong+r.miss;
   return {n,counted,med:median(r.rts),mean:mean(r.rts),acc:counted?100*n/counted:null};
@@ -572,7 +562,7 @@ function renderBoxSummary(task,justDone){
     [s.n+"/"+s.counted,t("correct")],[pct(s.acc),t("accuracy")],
     [r.wrong,t("wrong")],[r.miss,t("miss")],[r.early,t("early")],[r.anticip||0,t("anticip")]].concat(extraVs1(task)!=null?[[sgn(extraVs1(task))+" ms",t("extra")]]:[]));
   if(task==="box4"){const hp=hickPrediction(); if(hp&&s.med!=null) h+=`<p class="pred">${fill(t("hickCmp"),{p:r0(hp.p),m:r0(s.med),d:sgn(s.med-hp.p)})}</p>`;}
-  h+=logHTML(r)+`<p class="note">${t("medianNote")}</p><div class="bar"><button class="btn ghost" type="button" id="bAgain">${t("again")}</button>`;
+  h+=`<div class="bar"><button class="btn ghost" type="button" id="bAgain">${t("again")}</button>`;
   const nxt=TABS[TABS.indexOf(task)+1];
   h+=`<button class="btn" type="button" id="bNext">${t("next")}</button></div>`;
   box.innerHTML=h; box.hidden=false;
@@ -812,7 +802,7 @@ function renderTunSummary(justDone){
   const s=tunStats(r);
   box.innerHTML=`<h3>${justDone?t("done"):t("lastRes")}</h3>`+sumGrid([
     [r0(s.mae)+" ms",t("mae")],[sgn(s.ce)+" ms",t("ce")],[r0(s.ve)+" ms",t("ve")],
-    [s.n+"/"+(r.trials?r.trials.length:s.n+r.miss),t("timed")],[r.early,t("early")],[r.miss,t("miss")]])+tunTableHTML(r)+tunCompareHTML(r)+logHTML(r)+
+    [s.n+"/"+(r.trials?r.trials.length:s.n+r.miss),t("timed")],[r.early,t("early")],[r.miss,t("miss")]])+tunTableHTML(r)+tunCompareHTML(r)+
     `<div class="bar"><button class="btn ghost" type="button" id="tAgain">${t("again")}</button><button class="btn" type="button" id="tRes">${t("toResults")}</button></div>`;
   box.hidden=false;
   $("#tAgain").onclick=()=>startTunnel();
@@ -845,7 +835,7 @@ function renderResults(){
     const s=boxStats(r);
     return `<tr><td>${t(k+"T")}</td><td class="num">${r0(s.med)}</td><td class="num">${r0(s.mean)}</td><td class="num">${s.n}/${s.counted}</td><td class="num">${r.wrong}</td><td class="num">${r.miss}</td><td class="num">${r.early}</td><td class="num">${r.anticip||0}</td><td>${t("m_"+methodOf(r))}</td><td class="num">${extraVs1(k)==null?"–":sgn(extraVs1(k))+" ms"}</td></tr>`;
   }).join("");
-  let h=`<div class="card"><h2>${t("resTitle")}</h2><div class="tablewrap"><table><thead><tr><th>${t("task")}</th><th class="num">${t("median")} (ms)</th><th class="num">${t("mean")} (ms)</th><th class="num">${t("correct")}</th><th class="num">${t("wrong")}</th><th class="num">${t("miss")}</th><th class="num">${t("early")}</th><th class="num">${t("anticip")}</th><th>${t("method")}</th><th class="num">${t("extra")}</th></tr></thead><tbody>${rows}</tbody></table></div><p class="note">${t("medianNote")}</p><p class="note">${t("logLegend")}</p><p class="note">${t("delayNote")}</p>${HZ?`<p class="note">${fill(t("hzLine"),{hz:HZ,f:(LANG==="tr"?(1000/HZ).toFixed(1).replace(".",","):(1000/HZ).toFixed(1))})}</p>`:""}</div>`;
+  let h=`<div class="card"><h2>${t("resTitle")}</h2><div class="tablewrap"><table><thead><tr><th>${t("task")}</th><th class="num">${t("median")} (ms)</th><th class="num">${t("mean")} (ms)</th><th class="num">${t("correct")}</th><th class="num">${t("wrong")}</th><th class="num">${t("miss")}</th><th class="num">${t("early")}</th><th class="num">${t("anticip")}</th><th>${t("method")}</th><th class="num">${t("extra")}</th></tr></thead><tbody>${rows}</tbody></table></div><p class="note">${t("delayNote")}</p>${HZ?`<p class="note">${fill(t("hzLine"),{hz:HZ,f:(LANG==="tr"?(1000/HZ).toFixed(1).replace(".",","):(1000/HZ).toFixed(1))})}</p>`:""}</div>`;
   const m1=R.box1&&median(R.box1.rts), m2=R.box2&&median(R.box2.rts), m4=R.box4&&median(R.box4.rts), hp=hickPrediction();
   h+=`<div class="card"><h2>${t("hickTitle")}</h2><p>${t("what2")}</p><p>${t("hickHow")}</p>`;
   const ms=new Set(["box1","box2","box4"].filter(k=>R[k]).map(k=>methodOf(R[k])));
