@@ -17,8 +17,14 @@ decks.html   as midon, 2 decks (engine 2026-11q): deck 1 = QUIZ with rounds 1-2,
 decksbad.html as decks, deck 2 with the key of deck 1 and no English title (the author check must report it)
 ordrep.html  as plain, the 16-point order item asks about "Damar 1'in yarıçapı azalınca", so its step "Damar 1'in yarıçapı azalır" repeats the question (author check, engine 2026-11p)
 rounds26.html as midon, 2 decks with 26 mini-quiz rounds: deck 1 = rounds 1-12, deck 2 = rounds 13-26 (engine 2026-11r, Unit II plan)
-rounds30.html as rounds26, deck 2 with 18 rounds: 30 rounds (the limit; no author-check error)
-rounds31.html as rounds26, deck 2 with 19 rounds: 31 rounds (the author check must report it)
+rounds60.html as rounds26, deck 2 with 48 rounds: 60 rounds (the limit since engine 2026-12b; no author-check error)
+rounds61.html as rounds26, deck 2 with 49 rounds: 61 rounds (the author check must report it)
+rounds60_10decks.html as midon, 10 decks with 6 rounds each: 60 rounds (Now page chips of a long chapter-deck lecture)
+late3.html   as midon, 3 decks (engine 2026-12b): LATE_CAP 12 gives 4 delayed-test items per deck; late lists d1 [2,4,5,6],
+             d2 [1,2,3,4], d3 [6,3,4,5] (given out of order); one round per deck
+late3nolist.html as late3 without the late lists (the author check warns 3 times; the first 4 items are used)
+late3bad.html as late3, d2 late:[1,1,2,3] (an item twice) and d3 late:[2,4] (2 instead of 4) (the author check must report both)
+late10.html  as midon, 10 decks, LATE_CAP 12 gives 1 item per deck, late:[1] (the mcq) in every deck; one round per deck
 """
 import os, sys
 src, out = sys.argv[1], sys.argv[2]
@@ -80,10 +86,24 @@ e = on.index("\n];", k) + 3
 decks = on[:e] + DK + on[e:]
 save("decks.html", decks)
 save("decksbad.html", sub(decks, '{key:"d2",title:{tr:"Bölüm 2: Akım",en:"Part 2: Flow"}', '{key:"d1",title:{tr:"Bölüm 2: Akım"}'))
-# round limit (engine 2026-11r): 1-30 rounds over all decks; the rounds repeat the 2 template rounds
+# round limit (engine 2026-11r: 1-30; engine 2026-12b: 1-60 rounds over all decks); the rounds repeat the 2 template rounds
 def rounds(n1, n2):
     R = lambda n: "[" + ",".join("QUIZ_MID[%d]" % (i % 2) for i in range(n)) + "]"
     return ('\nDECKS=[{key:"d1",title:{tr:"Bölüm 1: Geri bildirim",en:"Part 1: Feedback"},QUIZ,QUIZ_MID:' + R(n1) + '},\n'
             ' {key:"d2",title:{tr:"Bölüm 2: Akım",en:"Part 2: Flow"},QUIZ:QUIZ.map(q=>Object.assign({},q,{q:{tr:q.q.tr+" (2)",en:q.q.en+" (2)"}})),QUIZ_MID:' + R(n2) + '}];')
-for name, n2 in (("rounds26.html", 14), ("rounds30.html", 18), ("rounds31.html", 19)):
+for name, n2 in (("rounds26.html", 14), ("rounds60.html", 48), ("rounds61.html", 49)):
     save(name, on[:e] + rounds(12, n2) + on[e:])
+# chapter decks (engine 2026-12b): n decks; deck i asks the template items with " (i)" after each question (new item codes)
+def chdecks(n, lates=None, rmid=1):
+    mids = lambda: "[" + ",".join("QUIZ_MID[%d]" % (j % 2) for j in range(rmid)) + "]"
+    parts = []
+    for i in range(1, n + 1):
+        qz = "QUIZ" if i == 1 else 'QUIZ.map(q=>Object.assign({},q,{q:{tr:q.q.tr+" (%d)",en:q.q.en+" (%d)"}}))' % (i, i)
+        lt = (",late:" + lates[i - 1]) if lates and lates[i - 1] is not None else ""
+        parts.append('{key:"d%d",title:{tr:"Bölüm %d",en:"Part %d"},QUIZ:%s,QUIZ_MID:%s%s}' % (i, i, i, qz, mids(), lt))
+    return "\nDECKS=[" + ",\n ".join(parts) + "];"
+save("rounds60_10decks.html", on[:e] + chdecks(10, rmid=6) + on[e:])
+save("late3.html", on[:e] + chdecks(3, ["[2,4,5,6]", "[1,2,3,4]", "[6,3,4,5]"]) + on[e:])
+save("late3nolist.html", on[:e] + chdecks(3) + on[e:])
+save("late3bad.html", on[:e] + chdecks(3, ["[2,4,5,6]", "[1,1,2,3]", "[2,4]"]) + on[e:])
+save("late10.html", on[:e] + chdecks(10, ["[1]"] * 10) + on[e:])

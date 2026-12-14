@@ -1,6 +1,6 @@
 /* =====================================================================
    SİMÜLATÖR ŞABLONU / SIMULATOR TEMPLATE
-   Template 2026-11 · test engine 2026-12a · guide: claude/simulator_template.md
+   Template 2026-11 · test engine 2026-12b · guide: claude/simulator_template.md
    ---------------------------------------------------------------------
    HOW TO MAKE A NEW SIMULATOR
    1. Copy this file (one file per lecture). Drive name: "<turkish lecture
@@ -62,7 +62,7 @@
                organ: act:controlId (a range), delta*, every*:10, turns*:6, stars*:[0.8,0.6,0.4],
                       events*:[{t,set:{…},text:{tr,en}}], warm*:10, solve:["up"|"down"|"same",…]}
                                       M7 mission box under the prediction box (MISSIONS switch; engine
-                                      2026-11h). 2–3 missions per simulator, one per main module; 0 points;
+                                      2026-11h). 1–3 missions per deck, one per main module; 0 points;
                                       MISSION_TRIES tries. fix: the module starts disturbed (start, run for
                                       warm s); the student moves the free controls until every goal value
                                       (k = key in s) stays in its zone for hold s; stars by moves (≤3 → 3★,
@@ -103,7 +103,7 @@
             self-check after the post-test; it is not added to their score.
    SCORING: Total = items + confidence points (M3) + 4-point gift; never below 0, at most 100.
      A coloured box at the top of every test (pre, post, delayed) tells the students the rule.
-   SWITCHES (below): TESTS.pre/mid/post/late, LATE_DAYS, CONFIDENCE (M3),
+   SWITCHES (below): TESTS.pre/mid/post/late, LATE_DAYS, LATE_CAP, CONFIDENCE (M3),
      FEEDBACK (M4, 1–5 form after the post-test), MINUTE (M5, one-minute paper), PREDICT (M2),
      MISSIONS and MISSION_TRIES (M7), PROGRAMS.
    MINI-QUIZ (TESTS.mid): QUIZ_MID = list of rounds, 3 items each, Kahoot style; format at QUIZ_MID in the quiz part.
@@ -123,11 +123,12 @@ const ORDER=["ornek1","ornek2","ornek3","ornek4"];   // module keys, in tab orde
 /* assessment switches (true = on) */
 const TESTS={pre:true, mid:true, post:true, late:true};  // mid = M6 mini-quiz rounds (Kahoot style, QUIZ_MID: 3 items per round; one round every 18–20 minutes of lecture time, rule 2.12; set false to switch it off); late = M1 delayed test
 const LATE_DAYS=14;        // the delayed test opens this many days after the student's post-test
+const LATE_CAP=12;         // M1 with DECKS (engine 2026-12b): items per deck k = LATE_CAP ÷ number of decks, rounded down (at least 1, at most all); 12 = about 22–30 min
 const CONFIDENCE=true;     // M3: "Are you sure?" under each automatic item; "sure" = +2·s − 4·(1 − s) (s = item score share), "not sure" / no mark = 0 (−24 to +12)
 const FEEDBACK=true;       // M4: four 1–5 statements after the post-test
 const MINUTE=true;         // M5: one-minute paper after the post-test
 const PREDICT=true;        // M2: "predict first" box in modules that have predict:{…} (2–3 tasks per simulator, one per main module)
-const MISSIONS=true;       // M7: mission box in modules that have mission:{…} (2–3 missions per simulator, one per main module; 0 points)
+const MISSIONS=true;       // M7: mission box in modules that have mission:{…} (1–3 missions per deck, one per main module; 0 points)
 const MISSION_TRIES=3;     // M7: tries per mission and browser; the best stars are sent with the post-test (Q7-A: 3 tries)
 /* programs (faculty / language) asked once per browser and sent as the "Program" column; [] = do not ask.
    PLACEHOLDER list: replace it with the user's list. */
@@ -135,11 +136,15 @@ const PROGRAMS=[{k:"tip-tr",tr:"Tıp (Türkçe)",en:"Medicine (Turkish)"},{k:"ti
 const BOARD_TOP=5;           // leaderboard (#board on the projector): number of places shown; equal points share a place
 /* DECKS (engine 2026-11q; rule 2.2): a lecture with more than one deck. null = one deck (QUIZ and QUIZ_MID of the quiz part).
    Set the list at the END of the quiz part (after the item lists), not here:
-     DECKS=[{key:"d1", title:{tr,en}, QUIZ:[6 items, 100 points], QUIZ_MID:[rounds]}, {key:"d2", …}, …];
+     DECKS=[{key:"d1", title:{tr,en}, QUIZ:[6 items, 100 points], QUIZ_MID:[rounds], late:[2,4,6]}, {key:"d2", …}, …];
    Each deck has its own pre-test and post-test (links #pre1, #post1, #pre2 …; class summary #summary1, #summary2 …;
    Sheet tabs <COURSE>-d1, <COURSE>-d2 …). Mini-quiz rounds keep one numbering over the lecture (#mid1 … in deck order);
-   a deck's rounds close after that deck's post-test. Delayed test (M1): all items of all decks, total = mean of the deck
-   parts; it opens LATE_DAYS after the latest post-test (normally the last deck's); Sheet tab <COURSE>-late.
+   a deck's rounds close after that deck's post-test. Delayed test (M1, engine 2026-12b): k items per deck,
+   k = LATE_CAP ÷ number of decks rounded down (at least 1, at most all; 2 decks: all 6 items). late: the item numbers
+   (1 = first item of the deck's QUIZ) the deck gives to the delayed test, exactly k of them; without it the first k
+   items are used and the console warns. Each deck part is scored as its own test (items + confidence + 4), scaled to
+   100 when it has fewer items than the deck; total = mean of the parts. It opens LATE_DAYS after the latest post-test
+   (normally the last deck's); Sheet tab <COURSE>-late.
    One #now QR per lecture. key: short name, lower case (e.g. d1), used in the column "Part d1 (100)". */
 let DECKS=null;
 const MINW=10, KST=PFX+"-t4";
