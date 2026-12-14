@@ -1,6 +1,7 @@
-// Mini-quiz round limit (engine 2026-11r): 1-30 rounds over all decks. Unit II plan: 2 decks, 12 + 14 = 26 rounds.
+// Mini-quiz round limit (engine 2026-12b: 1-60 rounds over all decks; 2026-11r: 1-30). Unit II plan: 2 decks, 12 + 14 = 26 rounds.
 // Usage: node rounds.js <base url> (serves rounds26.html: deck 1 = rounds 1-12, deck 2 = rounds 13-26, SHEET_URL example.invalid;
-// rounds30.html: 30 rounds, no author-check error; rounds31.html: 31 rounds, the author check reports it). Phone width 390 px.
+// rounds60.html: 60 rounds, no author-check error; rounds61.html: 61 rounds, the author check reports it;
+// rounds60_10decks.html: 10 decks of 6 rounds, Now page chips). Phone width 390 px.
 const {chromium}=require('playwright'); const base=process.argv[2]+'/rounds26.html';
 const out=[]; const ok=(c,m)=>out.push((c?'PASS ':'FAIL ')+m);
 const rec=t=>({raw:{ans:[],conf:[]},qs:[],auto:50,self:{},fb:null,mp:null,sent:true,t});
@@ -16,16 +17,23 @@ const rec=t=>({raw:{ans:[],conf:[]},qs:[],auto:50,self:{},fb:null,mp:null,sent:t
   const hash=()=>new URL(p.url()).hash; const txt=async s=>(await p.$(s))?(await p.textContent(s)):'';
   const noSide=()=>p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth);
   const last=()=>new URL(gets[gets.length-1]||'http://x/').searchParams;
-  // ---- author check: 26 and 30 rounds pass, 31 rounds are reported
+  // ---- author check: 26 and 60 rounds pass, 61 rounds are reported
   await p.goto(base+'#now'); await seed(null);
   ok(!cerr.length,'26 rounds in 2 decks: no author-check error '+cerr.join(' | '));
-  for(const [f,n] of [['rounds30.html',30],['rounds31.html',31]]){
+  for(const [f,n] of [['rounds60.html',60],['rounds61.html',61]]){
     const q=await ctx.newPage(); const ce=[], pe=[]; q.on('pageerror',e=>pe.push(e.message)); q.on('console',m=>{ if(m.type()==='error'&&!/Failed to load resource/.test(m.text())) ce.push(m.text()); });
     await q.goto(process.argv[2]+'/'+f+'#mini'); await q.waitForTimeout(300);
     const cnt=await q.$$eval('[data-kr]',e=>e.length);
-    if(n===30) ok(!ce.length&&!pe.length&&cnt===30,'30 rounds (the limit): no author-check error, 30 rounds in the list '+ce.join(' | '));
-    else ok(ce.some(m=>/QUIZ_MID: use 1–30 rounds over all decks \(this file has 31\)/.test(m))&&!pe.length&&cnt===31,'31 rounds: the author check names the limit and the count; the page still runs '+ce.join(' | '));
+    if(n===60) ok(!ce.length&&!pe.length&&cnt===60,'60 rounds (the limit): no author-check error, 60 rounds in the list '+ce.join(' | '));
+    else ok(ce.some(m=>/QUIZ_MID: use 1–60 rounds over all decks \(this file has 61\)/.test(m))&&!pe.length&&cnt===61,'61 rounds: the author check names the limit and the count; the page still runs '+ce.join(' | '));
+    if(n===60){ await q.setViewportSize({width:390,height:844}); await q.goto(process.argv[2]+'/'+f+'#mid60'); await q.waitForTimeout(250);
+      ok(/Tur 60\/60/.test((await q.textContent('.kh').catch(()=>''))||'')&&await q.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth),'#mid60 opens "Tur 60/60", no sideways scroll at 390 px'); }
     await q.close(); }
+  { const q=await ctx.newPage(); const ce=[], pe=[]; q.on('pageerror',e=>pe.push(e.message)); q.on('console',m=>{ if(m.type()==='error'&&!/Failed to load resource/.test(m.text())) ce.push(m.text()); });
+    await q.goto(process.argv[2]+'/rounds60_10decks.html#now'); await q.waitForTimeout(300);
+    const ch=await q.$$eval('.nowrounds',e=>e.map(x=>x.querySelectorAll('[data-r]').length));
+    ok(!ce.length&&!pe.length&&ch.length===10&&ch.every(n=>n===6)&&await q.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth),'10 decks × 6 rounds: no author-check error, 10 chip rows of 6, no sideways scroll at 390 px ('+ch.join(',')+') '+ce.join(' | '));
+    await q.screenshot({path:'rounds60_10decks_now.png',fullPage:true}); await q.close(); }
   // ---- Now page and list of rounds at 390 px
   ok(JSON.stringify(await p.$$eval('.nowrounds',e=>e.map(x=>[...x.querySelectorAll('[data-r]')].map(c=>+c.dataset.r))))===JSON.stringify([[1,2,3,4,5,6,7,8,9,10,11,12],[13,14,15,16,17,18,19,20,21,22,23,24,25,26]]),'Now page: round chips per deck, deck 1 = 1-12, deck 2 = 13-26 (one numbering)');
   ok(await noSide(),'Now page with 26 round chips: no sideways scroll at 390 px');

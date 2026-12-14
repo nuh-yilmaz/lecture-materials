@@ -1,4 +1,7 @@
-/* ---------------- TEST ENGINE 2026-12a ----------------
+/* ---------------- TEST ENGINE 2026-12b ----------------
+   2026-12b: chapter decks (rule 2.2 of 2026-12-13): delayed test (M1) with k items per deck, k = LATE_CAP ÷ decks
+             (at least 1; 2 decks: all items, as before), items chosen by the deck's late:[…] list, each part scaled to
+             100 when shortened; mission author check 1–3 per deck (N–3·N for N decks); mini-quiz limit 1–60 rounds.
    2026-12a: mission author check counts 2–3 missions per deck: 2·N–3·N missions for N decks (was 2–3 per file).
    2026-11r: mini-quiz round limit 1–30 rounds over all decks (was 1–10; Unit II needs about 26 rounds).
    2026-11q: decks (rule 2.2): optional DECKS list; one pre-test and post-test per deck (#pre1, #post1 …, tabs <COURSE>-d1 …),
@@ -103,7 +106,7 @@ const QT={
   lateWhen:{tr:"Gecikmeli test {d} tarihinde açılacak. Aynı sorular, ne kadarını hatırladığınızı gösterir.",en:"The delayed test will open on {d}. The same questions show how much you remember."},
   lateNoPost:{tr:"Gecikmeli test, son testten {n} gün sonra açılır.",en:"The delayed test opens {n} days after the post-test."},
   lateOpen:{tr:"Gecikmeli test açıldı.",en:"The delayed test is open."},
-  lateDeck:{tr:"Gecikmeli test, «{t}» son testinden {n} gün sonra açılır. Bütün ünitenin soruları sorulur.",en:"The delayed test opens {n} days after the post-test of “{t}”. It has the items of the whole unit."},
+  lateDeck:{tr:"Gecikmeli test, «{t}» son testinden {n} gün sonra açılır. Ünitenin bütün kısımlarından sorular sorulur.",en:"The delayed test opens {n} days after the post-test of “{t}”. It has items from every part of the unit."},
   lateNoPostD:{tr:"Gecikmeli test, «{t}» son testinden {n} gün sonra açılır.",en:"The delayed test opens {n} days after the post-test of “{t}”."},
   nowLateD:{tr:"«{t}» son testinden sonra",en:"after the post-test of “{t}”"},
   nowWaitD:{tr:"Şimdilik yapılacak adım yok. Gecikmeli test, «{t}» son testinden sonra açılır.",en:"Nothing to do for now. The delayed test opens after the post-test of “{t}”."},
@@ -137,15 +140,20 @@ const LU="ABCDEFGH", ll="abcdefgh", r2=v=>Math.round(v*100)/100, nf=v=>dec(r2(v)
 const MODES=["pre","mid","post","late"].filter(m=>TESTS[m]);
 /* decks (2026-11q): DK = the decks; without DECKS one deck made from QUIZ and QUIZ_MID (MULTI false: keys, links and tabs as 2026-11p) */
 const MULTI=Array.isArray(DECKS)&&DECKS.length>0;
-const DK=MULTI?DECKS.map(D=>({key:(D&&D.key)||"",title:(D&&D.title)||null,QUIZ:(D&&D.QUIZ)||[],QUIZ_MID:(D&&D.QUIZ_MID)||[]})):[{key:"",title:null,QUIZ,QUIZ_MID}];
+const DK=MULTI?DECKS.map(D=>({key:(D&&D.key)||"",title:(D&&D.title)||null,QUIZ:(D&&D.QUIZ)||[],QUIZ_MID:(D&&D.QUIZ_MID)||[],late:D&&D.late})):[{key:"",title:null,QUIZ,QUIZ_MID}];
 const ND=DK.length;
 let kd=0;   // deck shown on the test tab (0 … ND−1)
 const QZ=d=>DK[d].QUIZ;
 const sk=(m,d)=>MULTI&&(m==="pre"||m==="post")?m+(d+1):m;   // storage key: pre / post (one deck) or pre1, post1 … (decks)
 const deckName=d=>tx(DK[d].title)||String(d+1);
-const LATESET=MULTI?DK.flatMap(D=>D.QUIZ):QUIZ;   // delayed test: all items of all decks, in deck order
+/* delayed test with decks (2026-12b): k items per deck (LATE_CAP ÷ decks, at least 1, at most all), chosen by the deck's
+   late:[item numbers]; a missing or wrong list gives the first k items (checkLate names it in the console) */
+const LATEK=DK.map(D=>MULTI?Math.min(D.QUIZ.length,Math.max(1,Math.floor((typeof LATE_CAP==="number"&&LATE_CAP>0?LATE_CAP:12)/DK.length))):D.QUIZ.length);
+const lateOk=(D,k)=>Array.isArray(D.late)&&D.late.length===k&&new Set(D.late).size===k&&D.late.every(n=>Number.isInteger(n)&&n>=1&&n<=D.QUIZ.length);
+const LATEIDX=DK.map((D,d)=>{ const k=LATEK[d]; return k===D.QUIZ.length?D.QUIZ.map((_,i)=>i):lateOk(D,k)?D.late.slice().sort((a,b)=>a-b).map(n=>n-1):D.QUIZ.slice(0,k).map((_,i)=>i); });
+const LATESET=MULTI?DK.flatMap((D,d)=>LATEIDX[d].map(i=>D.QUIZ[i])):QUIZ;   // delayed test: k items of each deck, in deck order
+const LOFF=LATEIDX.map((_,d)=>LATEIDX.slice(0,d).reduce((a,x)=>a+x.length,0));
 const isLate=set=>MULTI&&set===LATESET;
-const OFF=DK.map((_,i)=>DK.slice(0,i).reduce((a,D)=>a+D.QUIZ.length,0));
 /* mini-quiz rounds (2026-11g): a 2026-11f flat list of items is read as one round (checkMid reports it); one numbering over the decks (2026-11q) */
 const isFlat=Q=>Array.isArray(Q)&&Q.length&&Q[0]&&Q[0].type;
 const ROUNDS=DK.flatMap((D,d)=>(isFlat(D.QUIZ_MID)?[{items:D.QUIZ_MID}]:(D.QUIZ_MID||[]).map(r=>({items:(r&&r.items)||[],story:(r&&r.story)||null}))).map(R=>Object.assign(R,{d})));   // story (2026-11h, T1): one line that ties the 3 items to one person or situation; d = deck
@@ -226,10 +234,13 @@ const confPts=(set,rec)=>r2(set.reduce((a,q,i)=>a+(isAuto(q)?confOf(q,(rec.qs[i]
 const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 const totMax=set=>isLate(set)?r2(mean(DK.map(D=>totMax(D.QUIZ)))):Math.min(100,r2(maxOf(set)+(CONFIDENCE?2*set.filter(isAuto).length:0)+GIFT));
 const totalOf=(set,rec)=>isLate(set)?r2(mean(lateParts(rec).map(p=>p.tot))):cl(r2(rec.auto+confPts(set,rec)+GIFT),0,100);
-/* delayed test with decks (2026-11q): each deck part is scored as its own test (items + confidence + 4); total = mean of the parts */
-function lateParts(rec){ return DK.map((D,d)=>{ const o=OFF[d], n=D.QUIZ.length, qs=rec.qs.slice(o,o+n);
+/* delayed test with decks (2026-11q): each deck part is scored as its own test (items + confidence + 4); total = mean of the parts.
+   2026-12b: a part with fewer items than its deck is scaled to 100 (share of its own maximum × 100); a full part is as before */
+function lateParts(rec){ return DK.map((D,d)=>{ const o=LOFF[d], n=LATEIDX[d].length, set=LATEIDX[d].map(i=>D.QUIZ[i]), qs=rec.qs.slice(o,o+n);
   const r={qs, auto:r2(qs.reduce((a,b)=>a+(b||0),0)), raw:{ans:rec.raw.ans.slice(o,o+n), conf:rec.raw.conf.slice(o,o+n)}};
-  return {d, set:D.QUIZ, rec:r, tot:totalOf(D.QUIZ,r), max:totMax(D.QUIZ)}; }); }
+  if(n===D.QUIZ.length) return {d, set:D.QUIZ, rec:r, tot:totalOf(D.QUIZ,r), max:totMax(D.QUIZ)};
+  const M=r2(maxOf(set)+(CONFIDENCE?2*set.filter(isAuto).length:0)+GIFT), raw=cl(r2(r.auto+confPts(set,r)+GIFT),0,M);
+  return {d, set, rec:r, tot:M>0?r2(100*raw/M):0, max:100}; }); }
 const sgn=v=>v>0?"+"+nf(v):v<0?"−"+nf(-v):"0";
 const totalStr=(set,rec)=>`${nf(totalOf(set,rec))}/${nf(totMax(set))}`;
 /* ----- rendering ----- */
@@ -624,9 +635,9 @@ function kPayload(rec,alias){   // one row per student and round (Q134-A): Test 
   cols.push(["Item codes",itemCodes(set)],["Version",VERSION],["Language",LANG]);
   return {schema:2, course:COURSE+"-quiz", alias, test:mk(kr), cols};
 }
-function checkMid(){   // 2026-11g: exactly 3 items per round (Q126-A, Q127-A, Q128-A); 2026-11q: rounds of all decks; 2026-11r: 1–30 rounds (was 1–10)
+function checkMid(){   // 2026-11g: exactly 3 items per round (Q126-A, Q127-A, Q128-A); 2026-11q: rounds of all decks; 2026-11r: 1–30 rounds (was 1–10); 2026-12b: 1–60 rounds
   if(DK.some(D=>isFlat(D.QUIZ_MID))) console.error("QUIZ_MID: write rounds: [ {items:[3 items]}, {items:[…]}, … ] (engine 2026-11g); this flat list is read as one round");
-  if(NR<1||NR>30) console.error(`QUIZ_MID: use 1–30 rounds over all decks (this file has ${NR})`);
+  if(NR<1||NR>60) console.error(`QUIZ_MID: use 1–60 rounds over all decks (this file has ${NR})`);
   ROUNDS.forEach((R,ri)=>{ if(R.story&&(!R.story.tr||!R.story.en)) console.error(`QUIZ_MID round ${ri+1}: story needs tr and en`); });
   ROUNDS.forEach((R,ri)=>{
     if(R.items.length!==3) console.error(`QUIZ_MID round ${ri+1}: use exactly 3 items (this round has ${R.items.length})`);
@@ -947,8 +958,8 @@ function checkMission(){   // M7 author check (console)
     if(X.kind==="organ"){ const a=m7Ctl(m,X.act); if(!a||a.type!=="range") err("organ: act must be the id of a range control");
       if(!Array.isArray(X.solve)||X.solve.length!==X.turns||X.solve.some(v=>!["up","down","same"].includes(v))) err(`organ: solve = ${X.turns} choices ("up", "down", "same")`);
       if(!(X.stars[0]>X.stars[1]&&X.stars[1]>X.stars[2])) err("organ: stars = [share for 3★, 2★, 1★], falling"); } });
-  const nM=M7_TASKS.length, nD=DK.length, lo=2*nD, hi=3*nD;   // 2026-12a: 2–3 missions per deck
-  if(nM&&(nM<lo||nM>hi)) console.warn(`M7: the design is 2–3 missions per deck (one per main module); this file has ${nM} mission${nM>1?"s":""} for ${nD} deck${nD>1?"s":""} (expected ${lo}–${hi}).`);
+  const nM=M7_TASKS.length, nD=DK.length, lo=nD, hi=3*nD;   // 2026-12b: 1–3 missions per deck (2026-12a: 2–3)
+  if(nM&&(nM<lo||nM>hi)) console.warn(`M7: the design is 1–3 missions per deck (one per main module); this file has ${nM} mission${nM>1?"s":""} for ${nD} deck${nD>1?"s":""} (expected ${lo}–${hi}).`);
   if(!(MISSION_TRIES>=1)) console.error("MISSION_TRIES must be 1 or more");
 }
 /* ----- sending (schema 2: [column name, value] pairs; null = create the column, write nothing) -----
@@ -1070,5 +1081,11 @@ function checkDecks(){   // 2026-11q: DECKS author check (console)
     if(!D||!D.title||!D.title.tr||!D.title.en) err("title needs tr and en");
     if(!D||!Array.isArray(D.QUIZ)||!D.QUIZ.length) err("QUIZ: the deck's pre-test and post-test items (default 6 items)"); });
 }
-checkDecks(); DK.forEach((D,i)=>checkQuiz(D.QUIZ,MULTI?`DECKS[${i}].QUIZ`:"QUIZ")); if(TESTS.mid) checkMid(); checkPredict(); checkMission();
+function checkLate(){   // 2026-12b: the deck's late list for the delayed test (console)
+  if(!MULTI||!TESTS.late) return;
+  DK.forEach((D,i)=>{ const k=LATEK[i], n=D.QUIZ.length; if(k===n) return;
+    if(D.late==null) console.warn(`DECKS[${i}].late: the delayed test uses ${k} of the deck's ${n} items; list them, e.g. late:[${D.QUIZ.slice(0,k).map((_,j)=>j+1).join(",")}] (now the first ${k} are used)`);
+    else if(!lateOk(D,k)) console.error(`DECKS[${i}].late: use exactly ${k} different item numbers from 1 to ${n} (LATE_CAP ${typeof LATE_CAP==="number"?LATE_CAP:12} ÷ ${ND} decks); now the first ${k} items are used`); });
+}
+checkDecks(); checkLate(); DK.forEach((D,i)=>checkQuiz(D.QUIZ,MULTI?`DECKS[${i}].QUIZ`:"QUIZ")); if(TESTS.mid) checkMid(); checkPredict(); checkMission();
 renderModes(); renderCodeBox(); testNote();
