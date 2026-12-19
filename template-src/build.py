@@ -14,6 +14,7 @@ css += """
 .ctl.wide{grid-column:1/-1}
 .ctl .seg{width:max-content;max-width:100%;flex-wrap:wrap}
 .ctl{min-width:0} .ctl.wide .seg{width:auto}   /* long preset rows wrap on a 390 px phone (as in the Unit I simulator) */
+#quiz{grid-template-columns:minmax(0,1fr)} #v-test fieldset,#v-test .q,#v-test .match,#v-test .mrow{min-width:0} #v-test .fblank{max-width:100%}   /* long match and fill options stay inside a 390 px phone (Unit X simulator) */
 .drawbox{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px}
 .drawbox canvas{width:100%;height:260px;display:block}
 .blocks{display:grid;gap:16px}
