@@ -426,6 +426,8 @@ body.boardon{overflow:hidden}
           <li>Barrett, K. E., Brooks, H. L., Barman, S. M., &amp; Yuan, J. X.-J. (2025). <i>Ganong's review of medical physiology</i> (27th ed.). McGraw Hill.</li>
           <li>Boron, W. F., &amp; Boulpaep, E. L. (2017). <i>Medical physiology</i> (3rd ed.). Elsevier.</li>
           <li>Mtui, E., Gruener, G., &amp; Dockery, P. (2027). <i>Fitzgerald's clinical neuroanatomy and neuroscience</i> (9th ed.). Elsevier.</li>
+          <li>Pain, M. T. G., &amp; Hibbs, A. (2007). Sprint starts and the minimum auditory reaction time. <i>Journal of Sports Sciences, 25</i>(1), 79–86. https://doi.org/10.1080/02640410600718004</li>
+          <li>Woods, D. L., Wyma, J. M., Yund, E. W., Herron, T. J., &amp; Reed, B. (2015). Factors influencing the latency of simple reaction time. <i>Frontiers in Human Neuroscience, 9</i>, Article 131. https://doi.org/10.3389/fnhum.2015.00131</li>
         </ul>
       </div>
     </div>
@@ -829,16 +831,16 @@ M.muayene={
    start time from the screen frame, press time from the event's time stamp). The run is driven by the drawing area, which
    is redrawn in every screen frame, so pause and speed have no effect (build_reflex.py hides these buttons here).
    A run ends without a result when the student stops it, leaves the module or leaves the page.
+   Early touches are ignored without a message: before the stimulus the trial goes on; within RFX_GUESS after the stimulus the
+   trial is left out and one more is given (owner doc: deck TR session 1, Q1 and Q3-A). The progress bar moves only with valid trials.
    Results: last run of each task, only in this browser (key <PFX>-reaction); nothing is sent.
    ===================================================================== */
-const RFX_TRY=2, RFX_CNT=10, RFX_WAIT=[1000,3000], RFX_GUESS=100, RFX_LIMIT=2000, RFX_FBOK=900, RFX_FBERR=1600;   // trials; ms
+const RFX_TRY=2, RFX_CNT=10, RFX_WAIT=[1000,3000], RFX_GUESS={light:100,sound:80,choice:100}, RFX_LIMIT=2000, RFX_FBOK=900, RFX_FBERR=1600;   // trials; ms
 const RFX_FEW=5, RFX_RED="#D4142A", RFX_TASK=["light","sound","choice"];
 const RFX_S={
   light:{tr:"Kırmızı kutu görününce ekrana dokunun (bilgisayarda boşluk tuşu).",en:"Touch the screen when the red box appears (space bar on a computer)."},
   sound:{tr:"Sesi duyunca ekrana dokunun (bilgisayarda boşluk tuşu).",en:"Touch the screen when you hear the tone (space bar on a computer)."},
   choice:{tr:"Kutu hangi yanda görünürse o yana dokunun (bilgisayarda ← ve →). Işık görevindeki parmağı kullanın.",en:"Touch the side where the box appears (← and → on a computer). Use the same finger as in the light task."},
-  early:{tr:"Çok erken. Uyarandan önce bastınız; deneme bitti.",en:"Too early. You pressed before the stimulus; the trial is over."},
-  guess:{tr:"Çok hızlı (100 ms altı). Bu bir tahmindir; ortancaya girmez.",en:"Too fast (under 100 ms). This is a guess and is not used in the median."},
   wrong:{tr:"Yanlış yan.",en:"Wrong side."},
   miss:{tr:"Yanıt yok (2 saniye).",en:"No response (2 seconds)."},
   stopped:{tr:"Görev durduruldu; bu turun sonuçları saklanmadı.",en:"The task was stopped; the results of this run were not kept."},
@@ -849,7 +851,7 @@ let rfxRun=null, rfxAC=null;   // the task that is running; the browser's sound 
 const rfxRes=()=>store.get(PFX+"-reaction")||{};
 const rfxKeyTime=e=>{ const n=performance.now(); return e.timeStamp>0&&e.timeStamp<=n+1&&n-e.timeStamp<1000?e.timeStamp:n; };
 const rfxMix=a=>{ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
-const rfxCount=r=>r.i<RFX_TRY?L(`Alıştırma ${r.i+1}/${RFX_TRY}`,`Practice ${r.i+1}/${RFX_TRY}`):L(`Deneme ${r.i+1-RFX_TRY}/${RFX_CNT}`,`Trial ${r.i+1-RFX_TRY}/${RFX_CNT}`);
+const rfxPhase=r=>r.i<RFX_TRY?L("Alıştırma","Practice"):L("Deneme","Trial");   // no trial number: a left-out trial is not shown
 /* ----- sound: 1000 Hz, 100 ms, with 5 ms ramps (no click) ----- */
 function rfxAudio(){
   const A=window.AudioContext||window.webkitAudioContext; if(!A) return null;
@@ -871,30 +873,35 @@ function rfxStart(s,c){
   const cv=document.getElementById("draw"); if(cv){ cv.style.touchAction="none"; cv.style.userSelect=cv.style.webkitUserSelect="none"; cv.scrollIntoView({block:"center"}); }
   rfxNext(rfxRun);
 }
-function rfxNext(r){ r.st="fore"; r.onset=null; r.tone=null; r.due=performance.now()+RFX_WAIT[0]+Math.random()*(RFX_WAIT[1]-RFX_WAIT[0]); }
+function rfxAgain(r){   // the trial is left out: r.i stays; its side goes to a random place among the trials left, so left and right stay equal
+  const end=r.i<RFX_TRY?RFX_TRY:RFX_TRY+RFX_CNT, side=r.place.splice(r.i,1)[0];
+  r.place.splice(r.i+Math.floor(Math.random()*(end-r.i)),0,side);
+}
+function rfxNext(r){ r.skip=false; r.st="fore"; r.onset=null; r.tone=null; r.due=performance.now()+RFX_WAIT[0]+Math.random()*(RFX_WAIT[1]-RFX_WAIT[0]); }
 function rfxEnd(msg){   // clean up; the result, if any, is stored before
   const r=rfxRun; if(!r) return; rfxRun=null; clearInterval(r.timer); rfxMute(r); if(msg) r.s.msg=msg;
   const cv=document.getElementById("draw"); if(cv) cv.style.touchAction=cv.style.userSelect=cv.style.webkitUserSelect="";
 }
 function rfxMute(r){ if(r.tone) try{ r.tone.disconnect(); }catch(e){} r.tone=null; }
 function rfxStop(){ rfxEnd("stopped"); uiTick(true); }
-function rfxLog(r,o,ms){   // o: ok, early, guess, wrong, miss
-  if(o==="early") rfxMute(r);
-  r.out.push({o,ms}); r.st="fb"; r.fb=o; r.ms=ms; r.next=performance.now()+(o==="ok"?RFX_FBOK:RFX_FBERR);
+function rfxLog(r,o,ms){   // o: ok, wrong, miss
+  if(!r.skip) r.out.push({o,ms});
+  r.st="fb"; r.fb=o; r.ms=ms; r.next=performance.now()+(o==="ok"?RFX_FBOK:RFX_FBERR);
 }
 function rfxPress(e,side){
   const r=rfxRun; if(r.st!=="fore"&&r.st!=="stim") return;
   const ms=r.onset===null?-1:rfxKeyTime(e)-r.onset;
-  rfxLog(r,ms<0?"early":ms<RFX_GUESS?"guess":r.task==="choice"&&side!==r.place[r.i]?"wrong":"ok",ms);
+  if(ms<RFX_GUESS[r.task]){ if(ms>=0) r.skip=true; return; }   // early touch: no message, nothing changes on the screen
+  rfxLog(r,r.task==="choice"&&side!==r.place[r.i]?"wrong":"ok",ms);
 }
 function rfxStat(out){   // counted trials only
   const x=out.slice(RFX_TRY), n=o=>x.filter(y=>y.o===o).length, a=x.filter(y=>y.o==="ok").map(y=>y.ms).sort((p,q)=>p-q), k=a.length;
-  return {k,med:k?(a[Math.floor((k-1)/2)]+a[Math.floor(k/2)])/2:null,mean:k?a.reduce((p,q)=>p+q,0)/k:null,lo:k?a[0]:null,hi:k?a[k-1]:null,early:n("early"),guess:n("guess"),wrong:n("wrong"),miss:n("miss")};
+  return {k,med:k?(a[Math.floor((k-1)/2)]+a[Math.floor(k/2)])/2:null,mean:k?a.reduce((p,q)=>p+q,0)/k:null,lo:k?a[0]:null,hi:k?a[k-1]:null,wrong:n("wrong"),miss:n("miss")};
 }
 function rfxFrame(r){   // called in every screen frame, before the drawing: moves the run on
   const now=performance.now();
   if(r.st==="fb"&&now>=r.next){
-    r.i++;
+    if(r.skip) rfxAgain(r); else r.i++;
     if(r.i>=RFX_TRY+RFX_CNT){ const R=rfxRes(); R[r.task]=rfxStat(r.out); store.set(PFX+"-reaction",R); r.s.done=true; rfxEnd(); uiTick(true); return; }
     rfxNext(r);
   }
@@ -908,7 +915,7 @@ function rfxFrame(r){   // called in every screen frame, before the drawing: mov
     r.st="stim"; r.onset=performance.now(); const i=r.i;
     requestAnimationFrame(ts=>{ if(r===rfxRun&&r.i===i&&r.st==="stim"&&ts>r.onset) r.onset=ts; });
   }
-  if(r.st==="stim"&&now-r.onset>=RFX_LIMIT) rfxLog(r,"miss",null);
+  if(r.st==="stim"&&now-r.onset>=RFX_LIMIT){ if(r.skip){ rfxAgain(r); rfxNext(r); } else rfxLog(r,"miss",null); }   // left-out trial: goes on without a message
 }
 document.addEventListener("keydown",e=>{
   if(!rfxLive()) return;
@@ -962,7 +969,7 @@ M.reaksiyon={
   now(s,c){
     const k=RFX_TASK[c.gorev], r=rfxRes()[k], o=[tg("Görev","Task")+t(RFX_S[k])];
     if(s.msg) o.push(tg("Durum","Status")+t(RFX_S[s.msg]));
-    if(r){ const few=r.k<RFX_FEW, rest=L(`Erken basış ${r.early}, 100 ms altı ${r.guess}, yanlış yan ${r.wrong}, yanıtsız ${r.miss}.`,`Early presses ${r.early}, under 100 ms ${r.guess}, wrong side ${r.wrong}, no response ${r.miss}.`);
+    if(r){ const few=r.k<RFX_FEW, rest=L(`Yanlış yan ${r.wrong}, yanıtsız ${r.miss}.`,`Wrong side ${r.wrong}, no response ${r.miss}.`);
       if(few) o.push(tg("Az veri","Few data")+L("Doğru yanıt 5'ten az. Görevi yeniden yapın.","Fewer than 5 correct responses. Do the task again."));
       o.push(tg("Sonucunuz","Your result")+(few?L(`Sayılan ${RFX_CNT} denemeden ${r.k} doğru yanıt. `,`${r.k} correct responses in ${RFX_CNT} counted trials. `)
         :L(`Ortanca ${rfxN(r.med)} ms (sayılan ${RFX_CNT} denemeden ${r.k} doğru yanıt). Ortalama ${rfxN(r.mean)}, en kısa ${rfxN(r.lo)}, en uzun ${rfxN(r.hi)} ms. `,`Median ${rfxN(r.med)} ms (${r.k} correct responses in ${RFX_CNT} counted trials). Mean ${rfxN(r.mean)}, shortest ${rfxN(r.lo)}, longest ${rfxN(r.hi)} ms. `))+rest); }
@@ -987,7 +994,8 @@ M.reaksiyon={
       else rfxWrap(g,s.msg?t(RFX_S[s.msg]):s.done?L("Doğru yanıt 5'ten az. Görevi yeniden yapın.","Fewer than 5 correct responses. Do the task again."):t(RFX_S[k]),X,Y,W-48,{s:18});
       return;
     }
-    rfxTxt(g,rfxCount(r),12,24,{s:15,b:true}); rfxTxt(g,t(RFX_NAME[k]),W-12,24,{s:15,a:"right",c:"--muted"});
+    g.fillStyle=css("--line"); g.fillRect(12,36,W-24,6); g.fillStyle=css("--h1"); g.fillRect(12,36,(W-24)*r.i/(RFX_TRY+RFX_CNT),6);   // progress bar
+    rfxTxt(g,rfxPhase(r),12,24,{s:15,b:true}); rfxTxt(g,t(RFX_NAME[k]),W-12,24,{s:15,a:"right",c:"--muted"});
     if(r.st==="fb"){ if(r.fb==="ok") rfxTxt(g,rfxN(r.ms)+" ms",X,Y+14,{s:40,b:true,a:"center",c:"--ok"}); else rfxWrap(g,t(RFX_S[r.fb]),X,Y,W-48,{s:18,b:true,c:r.fb==="wrong"||r.fb==="miss"?"--signal":"--warn"}); return; }
     /* sound: the picture stays the same when the tone starts */
     if(two){ box(at.L); box(at.R); }
@@ -996,10 +1004,10 @@ M.reaksiyon={
   daily:{tr:"Kırmızı ışığı görüp frene basmak istemli bir yanıttır: sinyal görme korteksinden ve motor korteksten geçer. Tendona vurulduğunda bacağın kalkması ise omurilikte tamamlanan bir reflekstir.",en:"Seeing a red light and pressing the brake is a voluntary response: the signal passes through the visual cortex and the motor cortex. The kick of the leg after a tendon tap is a reflex completed in the spinal cord."},
   tasks:{tr:["Işık görevini yapın ve ortancayı yazın.","Ses görevini yapın ve ortancayı yazın. Işık ve ses sürelerini karşılaştırmayın: telefon ve kulaklık kendi gecikmesini ekler.","Seçimli görevi aynı parmakla yapın. Ortancanız ışık görevine göre kaç ms değişti? Neden?","Ortancanızı refleks tepki süresiyle (15–25 ms) karşılaştırın."],
          en:["Do the light task and write down the median.","Do the sound task and write down the median. Do not compare the light and sound times: the phone and the headphones add their own delay.","Do the choice task with the same finger. By how many ms did your median change from the light task? Why?","Compare your median with the time of the stretch reflex (15–25 ms)."]},
-  note:()=>L(`<p>Basit reaksiyon zamanında bir uyaran ve bir yanıt, seçimli reaksiyon zamanında birden fazla uyaran ve her biri için ayrı bir yanıt vardır (bölümün tanımı). İstemli reaksiyon zamanı için bakılan kitap bölümlerinde değer bulunamadı; bu yüzden sayı verilmez.</p><p>Ayarlar: uyarandan önce 1–3 saniye rastgele bekleme, 100 ms'den kısa süre tahmin, 2000 ms'de yanıt yoksa yanıtsız sayılır. Ekran, dokunmatik yüzey ve kulaklık süreyi uzatır; yalnız ışık ve seçimli görevler, aynı ekranda ve aynı parmakla yapılırsa, karşılaştırılabilir. Sonuçlar yalnız bu tarayıcıda kalır.</p><p>1, 2 ve 4 kutulu görevler: <a href="https://nuh-yilmaz.github.io/lecture-materials/nervous_system/" target="_blank" rel="noopener">Reaksiyon Zamanı sayfası</a> (o sayfa sonuçları sınıf tablosuna gönderir).</p>`+
-      SRC("Kaynak: Guyton ve Hall, Böl. 51, § Photochemistry of Vision; Guyton ve Hall, Böl. 52, § Visual Pathways; Guyton ve Hall, Böl. 55, § Neuronal Circuitry of the Stretch Reflex; Guyton ve Hall, Böl. 56, § Incoming Sensory Fiber Pathways to the Motor Cortex, § Corticospinal (Pyramidal) Tract; Guyton ve Hall, Böl. 58, § Association Areas; Ganong, Böl. 12, § Central Connections of Afferent Fibers; Fitzgerald, Böl. 10, § Passive Stretch.",""),
-     `<p>In simple reaction time there is one stimulus and one response; in choice reaction time there is more than one stimulus, each with its own response (department's definition). No value for voluntary reaction time was found in the book chapters searched, so no number is given.</p><p>Settings: a random wait of 1–3 seconds before the stimulus; a time under 100 ms counts as a guess; no press by 2000 ms counts as no response. The screen, the touch surface and the headphones make the times longer; only the light and choice tasks, done on the same screen with the same finger, can be compared. The results stay only in this browser.</p><p>Tasks with 1, 2 and 4 boxes: the <a href="https://nuh-yilmaz.github.io/lecture-materials/nervous_system/" target="_blank" rel="noopener">Reaction Time page</a> (that page sends its results to the class table).</p>`+
-      SRC("","Sources: Guyton and Hall, ch. 51, § Photochemistry of Vision; Guyton and Hall, ch. 52, § Visual Pathways; Guyton and Hall, ch. 55, § Neuronal Circuitry of the Stretch Reflex; Guyton and Hall, ch. 56, § Incoming Sensory Fiber Pathways to the Motor Cortex, § Corticospinal (Pyramidal) Tract; Guyton and Hall, ch. 58, § Association Areas; Ganong, ch. 12, § Central Connections of Afferent Fibers; Fitzgerald, ch. 10, § Passive Stretch."))
+  note:()=>L(`<p>Basit reaksiyon zamanında bir uyaran ve bir yanıt, seçimli reaksiyon zamanında birden fazla uyaran ve her biri için ayrı bir yanıt vardır (bölümün tanımı). İstemli reaksiyon zamanı için bakılan kitap bölümlerinde değer bulunamadı; bu yüzden sayı verilmez.</p><p>Ayarlar: uyarandan önce 1–3 saniye rastgele bekleme vardır; 2000 ms'de yanıt yoksa yanıtsız sayılır. Uyarandan önceki dokunuşlar ve uyarandan sonraki ilk 100 ms (ses görevinde ilk 80 ms) içindeki dokunuşlar yok sayılır. Bu sınırlar simülatörün ayarlarıdır; yayınlarda yakın değerler vardır: görsel bir görevde 110 ms'den kısa süreler kabul edilmemiştir (Woods ve ark., 2015); sprint çıkışında işitsel basit reaksiyon zamanının sinir ve kasa bağlı bölümü 85 ms'den kısa olabilir (Pain ve Hibbs, 2007).</p><p>Ekran, dokunmatik yüzey ve kulaklık süreyi uzatır; yalnız ışık ve seçimli görevler, aynı ekranda ve aynı parmakla yapılırsa, karşılaştırılabilir. Sonuçlar yalnız bu tarayıcıda kalır.</p><p>1, 2 ve 4 kutulu görevler: <a href="https://nuh-yilmaz.github.io/lecture-materials/nervous_system/" target="_blank" rel="noopener">Reaksiyon Zamanı sayfası</a> (o sayfa sonuçları sınıf tablosuna gönderir).</p>`+
+      SRC("Kaynak: Guyton ve Hall, Böl. 51, § Photochemistry of Vision; Guyton ve Hall, Böl. 52, § Visual Pathways; Guyton ve Hall, Böl. 55, § Neuronal Circuitry of the Stretch Reflex; Guyton ve Hall, Böl. 56, § Incoming Sensory Fiber Pathways to the Motor Cortex, § Corticospinal (Pyramidal) Tract; Guyton ve Hall, Böl. 58, § Association Areas; Ganong, Böl. 12, § Central Connections of Afferent Fibers; Fitzgerald, Böl. 10, § Passive Stretch. Süre sınırlarına yakın değerler: Pain ve Hibbs (2007); Woods ve ark. (2015).",""),
+     `<p>In simple reaction time there is one stimulus and one response; in choice reaction time there is more than one stimulus, each with its own response (department's definition). No value for voluntary reaction time was found in the book chapters searched, so no number is given.</p><p>Settings: there is a random wait of 1–3 seconds before the stimulus; no press by 2000 ms counts as no response. Touches before the stimulus and in the first 100 ms after it (80 ms in the sound task) are ignored. These limits are settings of the simulator; published values are close to them: in a visual task, times shorter than 110 ms were not accepted (Woods et al., 2015); in sprint starts, the part of the simple auditory reaction time that depends on nerve and muscle can be shorter than 85 ms (Pain and Hibbs, 2007).</p><p>The screen, the touch surface and the headphones make the times longer; only the light and choice tasks, done on the same screen with the same finger, can be compared. The results stay only in this browser.</p><p>Tasks with 1, 2 and 4 boxes: the <a href="https://nuh-yilmaz.github.io/lecture-materials/nervous_system/" target="_blank" rel="noopener">Reaction Time page</a> (that page sends its results to the class table).</p>`+
+      SRC("","Sources: Guyton and Hall, ch. 51, § Photochemistry of Vision; Guyton and Hall, ch. 52, § Visual Pathways; Guyton and Hall, ch. 55, § Neuronal Circuitry of the Stretch Reflex; Guyton and Hall, ch. 56, § Incoming Sensory Fiber Pathways to the Motor Cortex, § Corticospinal (Pyramidal) Tract; Guyton and Hall, ch. 58, § Association Areas; Ganong, ch. 12, § Central Connections of Afferent Fibers; Fitzgerald, ch. 10, § Passive Stretch. Values close to the time limits: Pain and Hibbs (2007); Woods et al. (2015)."))
 };
 
 /* =====================================================================
