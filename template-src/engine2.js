@@ -1021,14 +1021,17 @@ function payloadOf(mode,rec,alias){
   return {schema:2, course:MULTI?(mode==="late"?COURSE+"-late":COURSE+"-d"+(kd+1)):COURSE, alias, test:mode, cols};   // 2026-11q: tabs <COURSE>-d1 … and <COURSE>-late
 }
 async function sendResult(){
-  const rec=ST[curKey()]; if(!rec||rec.sent||!SHEET_URL) return;
+  const key=curKey(), rec=ST[key]; if(!rec||rec.sent||!SHEET_URL) return;
   const alias=myCode(), payload=payloadOf(qmode,rec,alias);
-  const btn=$("#qsend"); btn.disabled=true; $("#sendmsg").textContent=qt("sending");
+  const here=()=>curKey()===key&&!!$("#sendmsg");   // 2026-12-24: the reply can come after the student has left this result; then the screen is not touched
+  $("#qsend").disabled=true; $("#sendmsg").textContent=qt("sending");
   try{
     await fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
-    rec.sent=true; rec.alias=alias; saveST(); $("#sendmsg").textContent=qt("sent",{a:alias}); if(qmode==="mid") $("#qsend").hidden=true;
-    document.querySelectorAll("[data-rb],[data-fb]").forEach(x=>x.disabled=true); document.querySelectorAll("[data-mp]").forEach(x=>x.readOnly=true);
-  }catch(err){ btn.disabled=false; $("#sendmsg").textContent=qt("sendFail"); }
+    rec.sent=true; rec.alias=alias; saveST();
+  }catch(err){ if(here()){ $("#qsend").disabled=false; $("#sendmsg").textContent=qt("sendFail"); } return; }
+  if(!here()) return;
+  $("#qsend").disabled=true; $("#sendmsg").textContent=qt("sent",{a:alias}); if(qmode==="mid") $("#qsend").hidden=true;
+  document.querySelectorAll("[data-rb],[data-fb]").forEach(x=>x.disabled=true); document.querySelectorAll("[data-mp]").forEach(x=>x.readOnly=true);
 }
 function resetCheck(){ if(location.hash!=="#test-sifirla") return; if(confirm(qt("resetQ"))){ ST={}; stKeys().forEach(m=>{ ST[m]=null; }); saveST(); store.set(KRUN,null); kr=1; M2={}; store.set(KM2,null); M7={}; store.set(KM7,null); MR=null; m7Last=null; qmode=MODES[0]; renderModes(); } try{history.replaceState(null,"","#test");}catch(e){} }
 resetCheck(); window.addEventListener("hashchange",resetCheck);
