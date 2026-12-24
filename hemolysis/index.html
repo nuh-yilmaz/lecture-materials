@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Hemoliz ve Tamponlama Simülatörü / Hemolysis and Buffering Simulator · built from Simulator Template 2026-11g (2026-11-11) · review: claude/review_hemolysis_osmotic_fragility_buffering.md -->
+<!-- Hemoliz ve Tamponlama Simülatörü / Hemolysis and Buffering Simulator · test engine 2026-12b -->
 <html lang="tr"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -228,7 +228,8 @@ textarea[readonly]{background:var(--surface-2)}
 /* Bloklar / blocks (template 2026-11) */
 .ctl.wide{grid-column:1/-1}
 .ctl .seg{width:max-content;max-width:100%;flex-wrap:wrap}
-.ctl{min-width:0} .ctl.wide .seg{width:auto}   /* long preset rows wrap at 390 px (as in the template build.py) */
+.ctl{min-width:0} .ctl.wide .seg{width:auto}   /* long preset rows wrap on a 390 px phone (as in the Unit I simulator) */
+#quiz{grid-template-columns:minmax(0,1fr)} #v-test fieldset,#v-test .q,#v-test .match,#v-test .mrow{min-width:0} #v-test .fblank{max-width:100%}   /* long match and fill options stay inside a 390 px phone (Unit X simulator) */
 .drawbox{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px}
 .drawbox canvas{width:100%;height:260px;display:block}
 .blocks{display:grid;gap:16px}
@@ -240,6 +241,27 @@ textarea[readonly]{background:var(--surface-2)}
 .eqbox .eqf{font-family:var(--f-mono);font-size:20px;font-weight:700;color:var(--navy)}
 .eqbox .eqn{font-family:var(--f-mono);font-size:15px}
 .eqbox small{color:var(--muted);font-size:13px}
+
+/* Şimdi / Now page (engine 2026-11j) */
+.nowpage .nownext{display:block;width:100%;font-size:20px;min-height:60px;margin:10px 0 4px}
+.nowlist{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:10px}
+.nowlist li{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.nowlist li>.btn{min-width:9.5em}
+.nowlab{font-weight:700;min-width:9.5em}
+.nowrounds{display:flex;flex-wrap:wrap;gap:6px}
+.nowrounds .btn{min-width:46px;min-height:44px;padding:6px 8px}
+.nowrounds .done{color:var(--ok);border-color:var(--ok)}
+.nowrounds .closed{opacity:.5}
+.nowpage .next{outline:3px solid var(--navy);outline-offset:1px}
+.nowall{font-weight:700;color:var(--ok)}
+.nowlect{margin:16px 0 0;font-size:14px}
+.latebox{margin-top:12px;padding:12px;border-radius:10px;border:1px solid var(--line);display:grid;gap:8px}
+.latebox p{margin:0} .latebox .score{flex-wrap:wrap} .latebox a.btn{text-decoration:none}
+.mailrem{display:grid;gap:8px;margin-top:4px}
+.mailrem input[type=email]{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);width:100%;max-width:22em}
+.mailrem .consent{display:flex;gap:8px;align-items:flex-start;font-size:14px;color:var(--muted)}
+.mailrem .consent input{margin-top:3px}
+.mailok{font-weight:700;color:var(--ok)}
 
 /* Test 2026-11d */
 .filltext{line-height:2.2;margin:4px 0 0}
@@ -253,6 +275,8 @@ textarea[readonly]{background:var(--surface-2)}
 .topics small{color:var(--muted)}
 .tm{display:inline-block;width:1.6em;text-align:center;font-weight:700}
 .tm.ok{color:var(--ok)} .tm.mid{color:var(--warn)} .tm.bad{color:var(--signal)}
+.remplan{margin-top:12px;padding:12px;border-radius:10px;border:1px solid var(--line)}
+.remplan p{margin:6px 0} .remplan ol{margin:6px 0 0;padding-left:1.4em;display:grid;gap:4px}
 .surewrong{margin-top:10px;font-weight:700;color:var(--signal)}
 .selfpts{margin:8px 0 0;font-weight:700;color:var(--muted)}
 .fbform{margin-top:14px;padding:12px;border-radius:10px;border:1px solid var(--line);display:grid;gap:10px}
@@ -289,7 +313,7 @@ body.boardon{overflow:hidden}
 #board .bwrap{max-width:900px;margin:0 auto}
 #board .bhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 #board h2{margin:0;font-size:clamp(24px,4vw,40px);color:var(--navy)}
-#board .bbtn{display:flex;gap:8px}
+#board .bbtn{display:flex;gap:8px;flex-wrap:wrap} #board .blang{display:flex;gap:4px;margin-right:8px} #board .blang [aria-pressed="true"]{background:var(--navy);color:var(--surface);border-color:var(--navy)}
 #board .bcount{font-size:20px;color:var(--muted);margin:10px 0 18px}
 #board .blist{list-style:none;padding:0;margin:0;display:grid;gap:12px}
 #board .blist li{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;padding:14px 20px;border-radius:14px;background:var(--surface);border:2px solid var(--line);font-size:clamp(22px,3.4vw,36px)}
@@ -300,6 +324,14 @@ body.boardon{overflow:hidden}
 #board .bempty{display:block;font-size:20px;color:var(--muted)}
 #board .bnote{color:var(--muted);margin-top:16px}
 #board .bitems{font-size:18px;font-weight:700;margin-top:18px}
+/* pre-test class summary (2026-11j): mark · topic · % · button */
+#board .slist li{grid-template-columns:auto 1fr auto auto}
+#board .slist li.sbad{border-color:var(--signal);border-width:3px}
+#board .slist li.sbad .brank{color:var(--signal)} #board .slist li.smid .brank{color:var(--warn)} #board .slist li.sok .brank{color:var(--ok)}
+#board .slist li.smid{border-color:var(--warn)}
+#board .slabel{font-weight:700;min-width:0;overflow-wrap:anywhere}
+#board .sopen{font-size:16px}
+@media (max-width:520px){#board .slist li{grid-template-columns:auto 1fr auto;gap:10px}#board .slist .sopen{grid-column:1/-1}}
 /* M2 predict first (2026-11f) */
 .predict{background:var(--surface);border:2px solid var(--navy);border-radius:var(--r);padding:14px;display:grid;gap:8px;margin-bottom:12px}
 .predict .phead small{color:var(--muted)}
@@ -310,6 +342,23 @@ body.boardon{overflow:hidden}
 .pbtns{display:flex;flex-wrap:wrap;gap:8px}
 .predict .pnote{color:var(--muted)}
 .predict .pres{margin:0} .predict .pwhy{margin:0;color:var(--ink)}
+/* M7 missions, story rounds (2026-11h) */
+.mission{border-color:var(--ok)}
+.mission .m7story{margin:0}
+.mission .m7rule{margin:0;font-size:15px;color:var(--muted)}
+.mission .m7news{margin:0;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--warn) 14%,var(--surface));font-weight:600}
+.mission .m7live{font-family:var(--f-mono);font-size:14px;display:grid;gap:6px}
+.m7chip{display:inline-block;padding:3px 10px;border-radius:999px;border:1px solid var(--line);font-weight:700}
+.m7chip.ok{border-color:var(--ok);color:var(--ok)} .m7chip.bad{border-color:var(--signal);color:var(--signal)}
+.mission .m7ask{padding:10px 12px;border-radius:10px;background:var(--surface-2);display:grid;gap:8px}
+.mission .m7ask p{margin:0;font-weight:700}
+.mission .mres{display:grid;gap:6px} .mission .mres p{margin:0}
+.mission .m7big{font-size:18px;font-weight:700}
+.m7stars{color:var(--warn);letter-spacing:2px;font-size:20px;white-space:nowrap}
+.mission .m7meta{margin:0}
+.ctl.m7lock{opacity:.55}
+.kstory{margin:0 0 6px;font-style:italic;color:var(--muted)}
+#board .bstory{font-size:20px;font-style:italic;margin:4px 0 10px}
 /* Test 2026-11f: scoring box, total line */
 .scorebox{border:2px solid var(--navy);background:color-mix(in srgb,var(--navy) 9%,var(--surface));font-weight:600;font-size:15px;line-height:1.5}
 .score .tparts{color:var(--muted);font-size:15px;font-weight:600;white-space:nowrap}
@@ -371,8 +420,11 @@ body.boardon{overflow:hidden}
         <h2 style="font-size:20px;margin-top:18px" data-i="srcTitle"></h2>
         <p style="margin:6px 0 6px;font-size:14px;color:var(--muted)" data-i="srcP"></p>
         <ul class="srclist">
-          <li>Hall, J. E., &amp; Hall, M. E. (2026). <i>Guyton and Hall textbook of medical physiology</i> (15th ed.). Elsevier.</li>
           <li>Barrett, K. E., Brooks, H. L., Barman, S. M., &amp; Yuan, J. X.-J. (2025). <i>Ganong's review of medical physiology</i> (27th ed.). McGraw Hill.</li>
+          <li>Boron, W. F., &amp; Boulpaep, E. L. (2017). <i>Medical physiology</i> (3rd ed.). Elsevier.</li>
+          <li>Hall, J. E., &amp; Hall, M. E. (2026). <i>Guyton and Hall textbook of medical physiology</i> (15th ed.). Elsevier.</li>
+          <li>Hoffman, R., Benz, E. J., Silberstein, L. E., Heslop, H. E., Weitz, J. I., Salama, M. E., &amp; Abutalib, S. A. (Eds.). (2023). <i>Hematology: Basic principles and practice</i> (8th ed.). Elsevier.</li>
+          <li>McPherson, R. A., &amp; Pincus, M. R. (Eds.). (2022). <i>Henry's clinical diagnosis and management by laboratory methods</i> (24th ed.). Elsevier.</li>
         </ul>
       </div>
     </div>
@@ -393,6 +445,7 @@ body.boardon{overflow:hidden}
     <div class="mod-grid">
       <div class="col">
         <div class="predict" id="m-predict" hidden></div>
+        <div class="predict mission" id="m-mission" hidden></div>
         <div class="controls" id="m-controls"></div>
         <div class="path"><h3 data-i="path"></h3><div id="m-path"></div><div id="m-fb"></div></div>
         <div class="drawbox" id="m-drawbox" hidden><canvas id="draw" data-ia="drawAria" role="img"></canvas></div>
@@ -423,29 +476,8 @@ body.boardon{overflow:hidden}
 (function(){
 "use strict";
 /* =====================================================================
-   SİMÜLATÖR ŞABLONU / SIMULATOR TEMPLATE
-   Template 2026-11 · test engine 2026-11g · guide: claude/simulator_template.md
-   ---------------------------------------------------------------------
-   HOW TO MAKE A NEW SIMULATOR
-   1. Copy this file. Name it "<Konu> Simülatörü.html" (one file per lecture).
-   2. CONFIG (below): COURSE, PFX, VERSION, SHEET_URL, ORDER.
-   3. UI (below): change title, eyebrow, lead, path, seeP, seeNote, sample*,
-      ph. Every text is a pair {tr:"…", en:"…"}. Keep all other UI texts.
-   4. MODULES: delete the example modules M.ornek1–M.ornek4 and write one
-      module per part of the lecture (format below). Put their keys in ORDER.
-   5. QUIZ: replace the 6 example questions (format under TEST below). Default
-      test: 6 automatic items, 84 points: mcq 4 · tf 10 (5 statements) ·
-      order 16 (5 steps) · match 15 · fill 15 (5 blanks) · order 24 (mechanism
-      chain, 7 steps, on another module than the 16-point order item).
-      Total = items + confidence points (−24 to +12) + 4-point gift = 100.
-      Points rule (checked in the console): all item points + 2 per automatic
-      item + 4 = 100. Give every item a topic (mod = module key).
-      QUIZ_MID: mini-quiz rounds, exactly 3 items each, one round per 18–20
-      minutes of lecture time (rule 2.12); format at QUIZ_MID in the quiz part.
-   6. Facts: check every value in Guyton 15th and Ganong 27th (rule 2.9) and
-      give the pages in each module note. Physiology only (rule 2.10).
-   7. Test with SHEET_URL "" first: open every tab, take the pre- and the
-      post-test, switch TR/EN. Then set SHEET_URL and send one test row.
+   HEMOLİZ VE TAMPONLAMA SİMÜLATÖRÜ / HEMOLYSIS AND BUFFERING SIMULATOR
+   Test engine 2026-12b · modules: tonisite, frajilite, tampon, ph
    Reset the tests in a browser: open the page with #test-sifirla.
    ---------------------------------------------------------------------
    MODULE FORMAT                                     (* = optional)
@@ -477,6 +509,23 @@ body.boardon{overflow:hidden}
                                       applies set (like a preset) and runs the module. Use the same
                                       mechanism as one test item of the module in another situation,
                                       with no shared stem (no cue). Book pages go in the module note.
+     mission*:{kind:"fix"|"organ", title, story, why  {tr,en}
+               start:{controlId:value,…}, lock:[controlId,…], goal:[{k,lo,hi,n*,fmt*},…],
+               fix:   hold*:5, limit*:120, stars*:[3,6], warm*:20, solve:{controlId:value,…}
+               organ: act:controlId (a range), delta*, every*:10, turns*:6, stars*:[0.8,0.6,0.4],
+                      events*:[{t,set:{…},text:{tr,en}}], warm*:10, solve:["up"|"down"|"same",…]}
+                                      M7 mission box under the prediction box (MISSIONS switch; engine
+                                      2026-11h). 1–3 missions per deck, one per main module; 0 points;
+                                      MISSION_TRIES tries. fix: the module starts disturbed (start, run for
+                                      warm s); the student moves the free controls until every goal value
+                                      (k = key in s) stays in its zone for hold s; stars by moves (≤3 → 3★,
+                                      ≤6 → 2★, more → 1★; time out → 0★). organ: the student is one organ;
+                                      every `every` s the module stops and the student chooses ↑ / ↓ / no
+                                      change for control act (step delta, default 1/4 of its range); events
+                                      change the body at t s (an event at a turn time comes before that
+                                      choice); stars by the share of time with all goals in zone. Presets,
+                                      lock controls, act and event controls are locked during a try.
+                                      solve = one correct answer: the tests check that it gets 3★.
    }
    CONTROLS
      {type:"range",id,label,min,max,step,value,ends:[a,b],show*:v=>"…",help}
@@ -507,31 +556,50 @@ body.boardon{overflow:hidden}
             self-check after the post-test; it is not added to their score.
    SCORING: Total = items + confidence points (M3) + 4-point gift; never below 0, at most 100.
      A coloured box at the top of every test (pre, post, delayed) tells the students the rule.
-   SWITCHES (below): TESTS.pre/mid/post/late, LATE_DAYS, CONFIDENCE (M3),
-     FEEDBACK (M4, 1–5 form after the post-test), MINUTE (M5, one-minute paper), PREDICT (M2), PROGRAMS.
+   SWITCHES (below): TESTS.pre/mid/post/late, LATE_DAYS, LATE_CAP, CONFIDENCE (M3),
+     FEEDBACK (M4, 1–5 form after the post-test), MINUTE (M5, one-minute paper), PREDICT (M2),
+     MISSIONS and MISSION_TRIES (M7), PROGRAMS.
    MINI-QUIZ (TESTS.mid): QUIZ_MID = list of rounds, 3 items each, Kahoot style; format at QUIZ_MID in the quiz part.
    QR LINKS: <simulator link>#pre, #post open that test; #mid1, #mid2 … open that mini-quiz round (#mid = round 1).
+     With DECKS (engine 2026-11q): #pre1, #post1, #pre2 … (#pre, #post = deck 1); one #now QR per lecture.
    LEADERBOARD: <simulator link>#board1, #board2 … on the projector, one per round (#board = round 1; lecturer only;
-     needs SHEET_URL and Apps Script 2026-11g).
+     needs SHEET_URL and Apps Script 2026-11g; the streak bonus needs Apps Script 2026-11h).
+   MISSION LINKS: <simulator link>#mission-<module key> opens that module at its mission (projector or QR).
    ===================================================================== */
 
 /* ---------------- AYARLAR / CONFIG ---------------- */
 const COURSE="hemolysis-buffer";   // Sheet tab name (English, lower case), e.g. "respiration"
-const PFX="hmb";           // browser storage prefix, 2–5 letters, unique per simulator
-const VERSION="hmb-2026-12-06";    // version sent with each result; change it when the test changes
+const PFX="hmb2";           // browser storage prefix, 2–5 letters, unique per simulator
+const VERSION="hmb-2026-12b";    // version sent with each result; change it when the test changes
 const SHEET_URL="https://script.google.com/macros/s/AKfycbzfIUIU-sczvJPGUjR4El7rH4OUNUcMupt07RNCQ1Vok-51ib1nOfsyjZ3tXLDe3RQp/exec";        // Apps Script web app URL (…/exec); "" = results are not sent
 const ORDER=["tonisite","frajilite","tampon","ph"];   // module keys, in tab order
 /* assessment switches (true = on) */
 const TESTS={pre:true, mid:true, post:true, late:true};  // mid = M6 mini-quiz rounds (Kahoot style, QUIZ_MID: 3 items per round; one round every 18–20 minutes of lecture time, rule 2.12; set false to switch it off); late = M1 delayed test
 const LATE_DAYS=14;        // the delayed test opens this many days after the student's post-test
+const LATE_CAP=12;         // M1 with DECKS (engine 2026-12b): items per deck k = LATE_CAP ÷ number of decks, rounded down (at least 1, at most all); 12 = about 22–30 min
 const CONFIDENCE=true;     // M3: "Are you sure?" under each automatic item; "sure" = +2·s − 4·(1 − s) (s = item score share), "not sure" / no mark = 0 (−24 to +12)
 const FEEDBACK=true;       // M4: four 1–5 statements after the post-test
 const MINUTE=true;         // M5: one-minute paper after the post-test
 const PREDICT=true;        // M2: "predict first" box in modules that have predict:{…} (2–3 tasks per simulator, one per main module)
+const MISSIONS=true;       // M7: mission box in modules that have mission:{…} (1–3 missions per deck, one per main module; 0 points)
+const MISSION_TRIES=3;     // M7: tries per mission and browser; the best stars are sent with the post-test (Q7-A: 3 tries)
 /* programs (faculty / language) asked once per browser and sent as the "Program" column; [] = do not ask.
    PLACEHOLDER list: replace it with the user's list. */
 const PROGRAMS=[{k:"tip-tr",tr:"Tıp (Türkçe)",en:"Medicine (Turkish)"},{k:"tip-en",tr:"Tıp (İngilizce)",en:"Medicine (English)"},{k:"diger",tr:"Diğer",en:"Other"}];
 const BOARD_TOP=5;           // leaderboard (#board on the projector): number of places shown; equal points share a place
+/* DECKS (engine 2026-11q; rule 2.2): a lecture with more than one deck. null = one deck (QUIZ and QUIZ_MID of the quiz part).
+   Set the list at the END of the quiz part (after the item lists), not here:
+     DECKS=[{key:"d1", title:{tr,en}, QUIZ:[6 items, 100 points], QUIZ_MID:[rounds], late:[2,4,6]}, {key:"d2", …}, …];
+   Each deck has its own pre-test and post-test (links #pre1, #post1, #pre2 …; class summary #summary1, #summary2 …;
+   Sheet tabs <COURSE>-d1, <COURSE>-d2 …). Mini-quiz rounds keep one numbering over the lecture (#mid1 … in deck order);
+   a deck's rounds close after that deck's post-test. Delayed test (M1, engine 2026-12b): k items per deck,
+   k = LATE_CAP ÷ number of decks rounded down (at least 1, at most all; 2 decks: all 6 items). late: the item numbers
+   (1 = first item of the deck's QUIZ) the deck gives to the delayed test, exactly k of them; without it the first k
+   items are used and the console warns. Each deck part is scored as its own test (items + confidence + 4), scaled to
+   100 when it has fewer items than the deck; total = mean of the parts. It opens LATE_DAYS after the latest post-test
+   (normally the last deck's); Sheet tab <COURSE>-late.
+   One #now QR per lecture. key: short name, lower case (e.g. d1), used in the column "Part d1 (100)". */
+let DECKS=null;
 const MINW=10, KST=PFX+"-t4";
 
 const $=s=>document.querySelector(s);
@@ -567,7 +635,7 @@ const UI={
   goPre:{tr:"Ön teste başla",en:"Start the pre-test"}, goFirst:{tr:"İlk modüle geç",en:"Go to the first module"},
   seeTitle:{tr:"Ekranda ne göreceksiniz?",en:"What you will see"},
   srcTitle:{tr:"Kaynaklar",en:"Sources"},
-  srcP:{tr:"Değerler iki ders kitabından alınmıştır. Kitaplar farklı değer verdiğinde simülatör ikisini de gösterir.",en:"Values are taken from two textbooks. Where the books differ, the simulator shows both."},
+  srcP:{tr:"Değerlerin çoğu Guyton ve Ganong'dan alınmıştır; bölüm ve sayfalar modül notlarındadır. Kitaplar farklı değer verdiğinde simülatör ikisini de gösterir.",en:"Most values are taken from Guyton and Ganong; chapters and pages are in the module notes. Where the books differ, the simulator shows both."},
   pause:{tr:"Duraklat",en:"Pause"}, resume:{tr:"Devam et",en:"Resume"}, reset:{tr:"Baştan başlat",en:"Restart"},
   now:{tr:"Ne oluyor?",en:"What is happening?"}, tasks:{tr:"Bunu deneyin",en:"Try this"}, note:{tr:"Ders notu",en:"Lecture note"},
   daily:{tr:"Günlük hayatta:",en:"In daily life:"},
@@ -628,6 +696,7 @@ const ncl=x=>{const v=x<0.001?"0":dec(x,Math.round(x*100)%10===0?1:2); return LA
 /* ---- shared red-cell model (Boyle–van't Hoff; b = non-osmotic volume share) ----
    Volume 1 = normal cell in an isotonic solution. Critical hemolytic volumes are MODEL numbers chosen so that
    normal cells match Ganong (ch. 31, Clinical Box 31–1): lysis begins at 0.5% NaCl, 50% at 0.40–0.42%, complete at 0.35%. */
+const trI=v=>{const n=Math.round(v*100); return n===100?"ü":n%10?["","i","si","ü","ü","i","sı","si","i","u"][n%10]:["ı","u","si","u","ı","si","ı","i","i","ı"][n/10];};   // Turkish possessive ending: %50'si, %30'u
 const RBC={b:0.4, types:[
   {k:"n",tr:"Normal eritrosit",en:"Normal red cell",Vc:1.72,sd:0.115,c:"--h3"},
   {k:"s",tr:"Sferosit",en:"Spherocyte",Vc:1.30,sd:0.07,c:"--signal"},
@@ -648,7 +717,7 @@ M.tonisite={
   tab:{tr:"1 · Tonisite",en:"1 · Tonicity"},
   eyebrow:{tr:"Modül 1 · 0,3 Osm/L çözeltiler",en:"Module 1 · 0.3 Osm/L solutions"},
   title:{tr:"Osmolarite, tonisite ve hemoliz",en:"Osmolarity, tonicity, and hemolysis"},
-  sub:{tr:"Tüm çözeltiler izoosmotiktir (0,3 Osm/L). Hücrenin şişip şişmemesini zardan geçemeyen maddeler belirler.",en:"All solutions are isosmotic (0.3 Osm/L). Whether the cell swells depends on the solutes that cannot cross the membrane."},
+  sub:{tr:"Saf su dışındaki çözeltiler izoosmotiktir (0,3 Osm/L). Hücrenin şişip şişmemesini zardan geçemeyen maddeler belirler.",en:"All solutions except pure water are isosmotic (0.3 Osm/L). Whether the cell swells depends on the solutes that cannot cross the membrane."},
   card:{tr:"Bir tüp seçin: NaCl, gliserol (gliserin), üre, Na asetat, asetik asit ya da saf su. Hücre hacmini ve hemolizi izleyin.",en:"Choose a tube: NaCl, glycerol, urea, Na acetate, acetic acid, or pure water. Watch the cell volume and hemolysis."},
   init:()=>({V:1,n:0,H:0,sol:-1,tt:0}),
   predict:{q:{tr:"Eritrositler 0,3 Osm/L gliserol çözeltisine konursa hücre hacmi ne olur?",en:"If red cells are placed in a 0.3 Osm/L glycerol solution, what happens to cell volume?"},
@@ -670,17 +739,17 @@ M.tonisite={
     s.osmIn=(0.3*(1-RBC.b)+s.n)/Math.max(s.V-RBC.b,0.05); s.Vd=Math.min(s.V,2.2);
   },
   rows:(s,c)=>{const S0=SOL[c.sol]; return [[
-    {l:L("Çözelti","Solution"),s:L("0,3 Osm/L","0.3 Osm/L"),v:(S0.imp+S0.perm)/0.3,c:"--h1",fmt:()=>t(S0),small:true},
+    {l:L("Çözelti","Solution"),s:S0.imp+S0.perm<0.01?"0 Osm/L":L("0,3 Osm/L","0.3 Osm/L"),v:(S0.imp+S0.perm)/0.3,c:"--h1",fmt:()=>t(S0),small:true},
     {l:L("Zardan geçiş","Membrane crossing"),s:L(S0.ptr,S0.pen),v:S0.perm>0?1:0,c:"--h5",fmt:()=>S0.perm>0?L("Geçer","Crosses"):L("Geçmez","No"),small:true},
     {l:L("Hücre içi osmolarite","Osmolarity inside"),s:L("mOsm/L (model)","mOsm/L (model)"),v:cl(s.osmIn/0.6,0,1),c:"--h2",fmt:()=>Math.round(s.osmIn*1000)+""}
   ],[
-    {l:L("Su hareketi","Water movement"),s:L("osmozla","by osmosis"),v:0.5,c:"--h1",fmt:()=>s.H>0.98?"—":(s.osmIn>(S0.imp+S0.perm)+0.002||(S0.imp+S0.perm)<0.01?L("İçeri","Inward"):L("Denge","Balance")),small:true},
+    {l:L("Su hareketi","Water movement"),s:L("osmozla","by osmosis"),v:s.H<=0.98&&(s.osmIn>(S0.imp+S0.perm)+0.002||(S0.imp+S0.perm)<0.01)?1:0,c:"--h1",fmt:()=>s.H>0.98?"—":(s.osmIn>(S0.imp+S0.perm)+0.002||(S0.imp+S0.perm)<0.01?L("İçeri","Inward"):L("Denge","Balance")),small:true},
     {l:L("Hücre hacmi","Cell volume"),s:L("normalin katı","times normal"),v:s.Vd/2.2,c:"--h3",fmt:()=>s.H>0.98?L("parçalandı","lysed"):dec(s.V,2)+"×"},
     {l:L("Hemoliz","Hemolysis"),s:L("parçalanan hücre","cells lysed"),v:s.H,c:"--signal",fmt:()=>pct(s.H)}
   ]];},
   fb:()=>null,
   series:[
-    {k:"Vd",n:{tr:"Hücre hacmi (×)",en:"Cell volume (×)"},c:"--h3",min:0.5,max:2.2,primary:true,axis:v=>dec(v,1)+"×",fmt:v=>dec(v,2)+"×",band:[0.95,1.05],bandLabel:{tr:"normal hacim",en:"normal volume"}},
+    {k:"Vd",n:{tr:"Hücre hacmi (×)",en:"Cell volume (×)"},c:"--h3",min:0.6,max:2.2,primary:true,axis:v=>dec(v,1)+"×",fmt:v=>dec(v,2)+"×",band:[0.95,1.05],bandLabel:{tr:"normal hacim",en:"normal volume"}},
     {k:"H",n:{tr:"Hemoliz",en:"Hemolysis"},c:"--signal",min:0,max:1,fmt:v=>pct(v)}
   ],
   chart:{win:40},
@@ -688,10 +757,11 @@ M.tonisite={
     const S0=SOL[c.sol], o=[];
     if(S0.perm===0&&S0.imp>0) o.push(tg("İzotonik","Isotonic")+L(`${t(S0)}: çözünen madde hücreye girmez. Hücre hacmi değişmez, hemoliz olmaz.`,`${t(S0)}: the solute does not enter the cell. Cell volume does not change; no hemolysis.`));
     if(S0.perm>0&&!S0.acid) o.push(tg("İzoosmotik ama hipotonik","Isosmotic but hypotonic")+L(`${t(S0)} zardan geçer. Hücre içi osmolarite artar, su içeri girer ve hücre şişer.`,`${t(S0)} crosses the membrane. The osmolarity inside rises, water enters, and the cell swells.`));
+    if(S0.acid&&s.H<=0.02) o.push(L(S0.ptr,S0.pen)+".");
     if(S0.imp+S0.perm<0.01) o.push(tg("Hipotonik","Hypotonic")+L("Saf suda dışarıda çözünen madde yoktur: su hızla hücreye girer.","Pure water has no solute: water enters the cell quickly."));
     if(s.V>1.3&&s.H<0.98) o.push(tg("Şişme","Swelling")+L("Hücre disk biçiminden küre biçimine geçiyor. Küre, zarın alabileceği en büyük hacimdir.","The cell is changing from a disc to a sphere. The sphere is the largest volume the membrane can hold."));
-    if(s.H>0.02&&!S0.acid) o.push(tg("Hemoliz","Hemolysis")+L(`Hücrelerin ${pct(s.H)}'i parçalandı. Hemoglobin çözeltiye geçti; santrifüjden sonra üstteki sıvı kırmızıdır.`,`${pct(s.H)} of the cells have lysed. Hemoglobin has entered the solution; after centrifugation the upper fluid is red.`));
-    if(s.H>0.02&&S0.acid) o.push(tg("Hemoliz","Hemolysis")+L(`Hücrelerin ${pct(s.H)}'i parçalandı. Sıvı kahverengi–siyaha döner: asit, hemoglobindeki demiri Fe²⁺'den Fe³⁺'e yükseltger; ürün koyu renklidir (Ganong Böl. 31, § Reactions of Hemoglobin; Boron ve Boulpaep s. 647–648).`,`${pct(s.H)} of the cells have lysed. The fluid turns brown to black: the acid oxidizes the iron in hemoglobin from Fe²⁺ to Fe³⁺; the product is dark (Ganong ch. 31, § Reactions of Hemoglobin; Boron and Boulpaep p. 647–648).`));
+    if(s.H>0.02&&!S0.acid) o.push(tg("Hemoliz","Hemolysis")+L(`Hücrelerin ${pct(s.H)}'${trI(s.H)} parçalandı. Hemoglobin çözeltiye geçti; santrifüjden sonra üstteki sıvı kırmızıdır.`,`${pct(s.H)} of the cells have lysed. Hemoglobin has entered the solution; after centrifugation the upper fluid is red.`));
+    if(s.H>0.02&&S0.acid) o.push(tg("Hemoliz","Hemolysis")+L(`Hücrelerin ${pct(s.H)}'${trI(s.H)} parçalandı. Sıvı kahverengi–siyaha döner: asit, hemoglobindeki demiri Fe²⁺'den Fe³⁺'e yükseltger; ürün koyu renklidir (Ganong Böl. 31, § Reactions of Hemoglobin; Boron ve Boulpaep s. 647–648).`,`${pct(s.H)} of the cells have lysed. The fluid turns brown to black: the acid oxidizes the iron in hemoglobin from Fe²⁺ to Fe³⁺; the product is dark (Ganong ch. 31, § Reactions of Hemoglobin; Boron and Boulpaep p. 647–648).`));
     if(S0.lab) o.push(tg("Kılavuz","Manual")+L("Bu tüpün sonucu laboratuvar kılavuzu ile kontrol edilecek.","The result of this tube will be checked against the lab manual."));
     return o;
   },
@@ -759,7 +829,7 @@ M.frajilite={
   ]];},
   fb:()=>null,
   series:[
-    {k:"Vd",n:{tr:"Hücre hacmi (×)",en:"Cell volume (×)"},c:"--h3",min:0.5,max:2.6,primary:true,axis:v=>dec(v,1)+"×",fmt:v=>dec(v,2)+"×"},
+    {k:"Vd",n:{tr:"Hücre hacmi (×)",en:"Cell volume (×)"},c:"--h3",min:0.6,max:2.6,primary:true,axis:v=>dec(v,1)+"×",fmt:v=>dec(v,2)+"×"},
     {k:"H",n:{tr:"Hemoliz",en:"Hemolysis"},c:"--signal",min:0,max:1,fmt:v=>pct(v)}
   ],
   chart:{win:20},
@@ -768,7 +838,7 @@ M.frajilite={
     o.push(L(`%1 NaCl ${dec(c.nacl*10,1)} ml + saf su ${dec(10-c.nacl*10,1)} ml = ${ncl(c.nacl)} NaCl (yaklaşık ${Math.round(s.osm)} mOsm/L).`,`${dec(c.nacl*10,1)} ml 1% NaCl + ${dec(10-c.nacl*10,1)} ml pure water = ${ncl(c.nacl)} NaCl (about ${Math.round(s.osm)} mOsm/L).`));
     if(c.nacl>=0.85) o.push(tg("İzotonik","Isotonic")+L("Hücre hacmi değişmez.","Cell volume does not change."));
     else if(s.H<0.02) o.push(tg("Hipotonik","Hypotonic")+L("Hücre şişti ama zar henüz yırtılmadı: eritrosit içi boş bir torba gibi şişebilir.","The cell has swollen but the membrane has not ruptured: the red cell can swell like an empty bag."));
-    if(s.H>=0.02&&s.H<0.98) o.push(tg("Kısmi hemoliz","Partial hemolysis")+L(`Hücrelerin ${pct(s.H)}'i parçalandı. Hücreler aynı anda parçalanmaz.`,`${pct(s.H)} of the cells have lysed. Cells do not all lyse at once.`));
+    if(s.H>=0.02&&s.H<0.98) o.push(tg("Kısmi hemoliz","Partial hemolysis")+L(`Hücrelerin ${pct(s.H)}'${trI(s.H)} parçalandı. Hücreler aynı anda parçalanmaz.`,`${pct(s.H)} of the cells have lysed. Cells do not all lyse at once.`));
     if(s.H>=0.98) o.push(tg("Tam hemoliz","Complete hemolysis")+L("Tüm hücreler parçalandı; üstteki sıvı koyu kırmızı.","All cells have lysed; the upper fluid is dark red."));
     if(c.typ===1) o.push(tg("Sferosit","Spherocyte")+L("Sferositler hipotonik NaCl'de normal hücrelerden daha kolay hemolize olur: eğri sağa kayar, osmotik frajilite artar (Ganong Böl. 31, Clinical Box 31–1; Henry's Böl. 33, s. 605). Eğrinin yeri modeldir.","Spherocytes lyse more readily than normal cells in hypotonic NaCl: the curve shifts to the right and osmotic fragility is increased (Ganong ch. 31, Clinical Box 31–1; Henry's ch. 33, p. 605). The position of the curve is a model."));
     if(c.typ===2) o.push(tg("Hipokrom-mikrositer","Hypochromic microcytic")+L("Hipokrom, daha yassı hücreler hipotonik çözeltide daha çok genişleyebilir: daha düşük NaCl yüzdesinde parçalanır, eğri sola kayar, osmotik frajilite azalır (Henry's Böl. 33, s. 605).","Hypochromic, flatter cells can expand more in hypotonic solution: they lyse at a lower NaCl percentage, the curve shifts to the left, and osmotic fragility is decreased (Henry's ch. 33, p. 605)."));
@@ -776,7 +846,7 @@ M.frajilite={
   },
   visual:(s,c)=>blocks(B.bars({tr:"9 tüpte hemoliz ("+t(RBC.types[c.typ])+")",en:"Hemolysis in 9 tubes ("+t(RBC.types[c.typ])+")"},TUBES.map((x,i)=>[`${i+1} · ${ncl(x)}`,hemoNaCl(x,RBC.types[c.typ]),1,"--signal",pct(hemoNaCl(x,RBC.types[c.typ]))]))),
   draw:{h:330,fn(g,W,H,s,c){
-    const ty=RBC.types[c.typ], n=TUBES.length, gap=Math.max(4,W*0.015), tw=Math.min(34,(W-20-gap*(n-1))/n), x0=(W-(tw*n+gap*(n-1)))/2, th=92, ty0=10;
+    const ty=RBC.types[c.typ], n=TUBES.length, gap=Math.max(4,W*0.015), tw=Math.max(1,Math.min(34,(W-20-gap*(n-1))/n)), x0=(W-(tw*n+gap*(n-1)))/2, th=92, ty0=10;
     g.font=`11px ${css("--f-body")}`; g.textAlign="center";
     TUBES.slice().reverse().forEach((x,j)=>{ const i=n-1-j, xx=x0+j*(tw+gap), h=hemoNaCl(x,ty), on=Math.abs(x-c.nacl)<0.026;
       g.fillStyle=BLOOD(0.06+0.88*h); g.fillRect(xx,ty0+14,tw,th-30);
@@ -784,25 +854,24 @@ M.frajilite={
       g.strokeStyle=on?css("--signal"):css("--ink"); g.lineWidth=on?3:1.5; g.beginPath(); g.moveTo(xx,ty0); g.lineTo(xx,ty0+th-16); g.arc(xx+tw/2,ty0+th-16,tw/2,Math.PI,0,true); g.lineTo(xx+tw,ty0); g.stroke();
       g.fillStyle=css("--ink"); g.fillText(String(i+1),xx+tw/2,ty0+th+12); g.fillStyle=css("--muted"); g.fillText(dec(x,x*10%1===0?1:2),xx+tw/2,ty0+th+25); });
     // curve: hemolysis % vs NaCl %
-    const px=40, py=ty0+th+40, pw=W-px-14, ph=H-py-30, X=v=>px+(v/0.9)*pw, Y=v=>py+ph-v*ph;
+    const px=40, pw=W-px-14, nar=pw*0.32<160, py=ty0+th+40+(nar?48:0), ph=H-py-30, X=v=>px+(v/0.9)*pw, Y=v=>py+ph-v*ph;
     g.strokeStyle=css("--line"); g.lineWidth=1; g.beginPath(); g.moveTo(px,py); g.lineTo(px,py+ph); g.lineTo(px+pw,py+ph); g.stroke();
     g.fillStyle=css("--muted"); g.textAlign="right"; [0,0.5,1].forEach(v=>g.fillText(pct(v),px-4,Y(v)+4));
     g.textAlign="center"; [0,0.3,0.45,0.6,0.9].forEach(v=>g.fillText(dec(v,v*10%1===0?1:2),X(v),py+ph+14)); g.fillText(L("% NaCl","% NaCl"),px+pw/2,py+ph+27);
     RBC.types.forEach((T,k)=>{ g.strokeStyle=css(T.c); g.lineWidth=k===c.typ?3.5:1.5; g.globalAlpha=k===c.typ?1:0.55; g.beginPath(); for(let i=0;i<=90;i++){ const v=i/100, yy=Y(hemoNaCl(v,T)); i?g.lineTo(X(v),yy):g.moveTo(X(v),yy);} g.stroke(); g.globalAlpha=1; });
     g.fillStyle=css("--signal"); g.beginPath(); g.arc(X(c.nacl),Y(s.H),5,0,7); g.fill();
-    g.textAlign="left"; g.font=`12px ${css("--f-body")}`; RBC.types.forEach((T,k)=>{ g.fillStyle=css(T.c); g.fillText("— "+t(T),px+pw*0.68,py+12+k*15); });
+    g.textAlign="left"; g.font=`12px ${css("--f-body")}`; RBC.types.forEach((T,k)=>{ g.fillStyle=css(T.c); g.fillText("— "+t(T),nar?px:px+pw*0.68,(nar?py-42:py+12)+k*15); });
   }},
   daily:{tr:"Kalıtsal sferositozda eritrositler küçük ve küreseldir; dalakta sıkışmaya dayanamaz ve parçalanırlar (Guyton s. 454).",en:"In hereditary spherocytosis, red cells are small and spherical; they cannot withstand compression in the spleen and rupture (Guyton p. 454)."},
   tasks:{tr:["Normal hücrede hemolizin başladığı, %50'ye ulaştığı ve tamamlandığı NaCl yüzdelerini bulun.","Hücre tipini “Sferosit” yapın. Aynı tüplerde hemoliz nasıl değişti?","%0,45 NaCl tüpünde üç hücre tipini karşılaştırın."],
          en:["For normal cells, find the NaCl percentages at which hemolysis begins, reaches 50%, and is complete.","Set the cell type to “Spherocyte”. How did hemolysis change in the same tubes?","Compare the three cell types in the 0.45% NaCl tube."]},
-  note:()=>L(`<p><strong>Osmotik frajilite</strong> testi, eritrositlerin hipotonik NaCl çözeltilerine direncini ölçer. Hipotonik çözeltide eritrositler şişer, küre biçimini alır ve sonunda hemoglobinlerini kaybeder. Normal eritrositlerde hemoliz <strong>%0,5</strong> NaCl'de başlar, <strong>%0,40–0,42</strong>'de hücrelerin yarısı parçalanır ve <strong>%0,35</strong>'te hemoliz tamamlanır (Ganong Böl. 31, Clinical Box 31–1).</p><p><strong>Kalıtsal sferositoz:</strong> zar iskeleti proteinlerindeki (spektrin, bant 3, ankirin) değişiklikler nedeniyle hücreler küreseldir ve hipotonik NaCl'de daha kolay parçalanır; dalakta da tutulup yıkılırlar (Ganong Böl. 31, Clinical Box 31–1; Guyton s. 454). Sferosit eğrisi yalnızca yönü gösterir; hemolizin başladığı yüzde kitaplarda verilmez. Hipokrom, yassı hücreler daha düşük NaCl yüzdesinde parçalanır; osmotik frajiliteleri azalmıştır (Henry's Böl. 33, s. 605).</p><p>Tüplerdeki NaCl etkin osmolaritesi, %0,9 NaCl = 286 mOsm/L kabul edilerek hesaplanmıştır (Guyton s. 314–315).</p><p class="src">Model: kritik hacimler normal hücre için Ganong değerlerine uyacak biçimde seçilmiştir; sferosit ve hipokrom eğrileri yalnızca yönü gösterir.</p>`+SRC("Kaynak: Ganong (27. baskı), Böl. 31, Clinical Box 31–1; Guyton ve Hall (15. baskı), Böl. 25, s. 314–315; Böl. 33, s. 454.",""),
-             `<p>The <strong>osmotic fragility</strong> test measures how well red cells resist hypotonic NaCl solutions. In a hypotonic solution red cells swell, become spherical, and finally lose their hemoglobin. In normal red cells hemolysis begins at <strong>0.5%</strong> NaCl, half of the cells lyse at <strong>0.40–0.42%</strong>, and hemolysis is complete at <strong>0.35%</strong> (Ganong ch. 31, Clinical Box 31–1).</p><p><strong>Hereditary spherocytosis:</strong> because of changes in membrane skeleton proteins (spectrin, band 3, ankyrin), the cells are spherical and lyse more readily in hypotonic NaCl; they are also trapped and destroyed in the spleen (Ganong ch. 31, Clinical Box 31–1; Guyton p. 454). The spherocyte curve shows only the direction; the textbooks do not give the percentage at which lysis begins. Hypochromic, flatter cells lyse at a lower NaCl percentage; their osmotic fragility is decreased (Henry's ch. 33, p. 605).</p><p>The effective osmolarity of the tubes assumes 0.9% NaCl = 286 mOsm/L (Guyton p. 314–315).</p><p class="src">Model: the critical volumes are chosen to match Ganong's values for normal cells; the spherocyte and hypochromic curves show only the direction.</p>`+SRC("","Source: Ganong (27th ed.), ch. 31, Clinical Box 31–1; Guyton and Hall (15th ed.), ch. 25, p. 314–315; ch. 33, p. 454."))
+  note:()=>L(`<p><strong>Osmotik frajilite</strong> testi, eritrositlerin hipotonik NaCl çözeltilerine direncini ölçer. Hipotonik çözeltide eritrositler şişer, küre biçimini alır ve sonunda hemoglobinlerini kaybeder. Normal eritrositlerde hemoliz <strong>%0,5</strong> NaCl'de başlar, <strong>%0,40–0,42</strong>'de hücrelerin yarısı parçalanır ve <strong>%0,35</strong>'te hemoliz tamamlanır (Ganong Böl. 31, Clinical Box 31–1).</p><p><strong>Kalıtsal sferositoz:</strong> zar iskeleti proteinlerindeki (spektrin, bant 3, ankirin) değişiklikler nedeniyle hücreler küreseldir ve hipotonik NaCl'de daha kolay parçalanır; dalakta da tutulup yıkılırlar (Ganong Böl. 31, Clinical Box 31–1; Guyton s. 454). Sferosit eğrisi yalnızca yönü gösterir; hemolizin başladığı yüzde kitaplarda verilmez. Hipokrom, yassı hücreler daha düşük NaCl yüzdesinde parçalanır; osmotik frajiliteleri azalmıştır (Henry's Böl. 33, s. 605).</p><p>Tüplerdeki NaCl etkin osmolaritesi, %0,9 NaCl = 286 mOsm/L kabul edilerek hesaplanmıştır (Guyton s. 314–315).</p><p class="src">Model: kritik hacimler normal hücre için Ganong değerlerine uyacak biçimde seçilmiştir; sferosit ve hipokrom eğrileri yalnızca yönü gösterir.</p>`+SRC("Kaynak: Ganong (27. baskı), Böl. 31, Clinical Box 31–1; Guyton ve Hall (15. baskı), Böl. 25, s. 314–315; Böl. 33, s. 454; Henry's Clinical Diagnosis and Management by Laboratory Methods (24. baskı), Böl. 33, s. 605.",""),
+             `<p>The <strong>osmotic fragility</strong> test measures how well red cells resist hypotonic NaCl solutions. In a hypotonic solution red cells swell, become spherical, and finally lose their hemoglobin. In normal red cells hemolysis begins at <strong>0.5%</strong> NaCl, half of the cells lyse at <strong>0.40–0.42%</strong>, and hemolysis is complete at <strong>0.35%</strong> (Ganong ch. 31, Clinical Box 31–1).</p><p><strong>Hereditary spherocytosis:</strong> because of changes in membrane skeleton proteins (spectrin, band 3, ankyrin), the cells are spherical and lyse more readily in hypotonic NaCl; they are also trapped and destroyed in the spleen (Ganong ch. 31, Clinical Box 31–1; Guyton p. 454). The spherocyte curve shows only the direction; the textbooks do not give the percentage at which lysis begins. Hypochromic, flatter cells lyse at a lower NaCl percentage; their osmotic fragility is decreased (Henry's ch. 33, p. 605).</p><p>The effective osmolarity of the tubes assumes 0.9% NaCl = 286 mOsm/L (Guyton p. 314–315).</p><p class="src">Model: the critical volumes are chosen to match Ganong's values for normal cells; the spherocyte and hypochromic curves show only the direction.</p>`+SRC("","Source: Ganong (27th ed.), ch. 31, Clinical Box 31–1; Guyton and Hall (15th ed.), ch. 25, p. 314–315; ch. 33, p. 454; Henry's Clinical Diagnosis and Management by Laboratory Methods (24th ed.), ch. 33, p. 605."))
 };
 
 /* M3 · PLAZMANIN TAMPON GÜCÜ — drops of 0.1 N HCl or NaOH, water vs 10% plasma */
-const DROP=5;                                  // µmol per drop (0.05 ml of 0.1 N)
 const PLB=[{T:25,pK:6.1},{T:1,pK:6.8},{T:30,pK:4.2},{T:10,pK:6.5},{T:12,pK:9.6}];   // µmol per 1 ml plasma (MODEL)
-const REAG=[{tr:"0,1 N HCl + metil oranj",en:"0.1 N HCl + methyl orange",acid:true,end:3.1},{tr:"0,1 N NaOH + fenolftalein",en:"0.1 N NaOH + phenolphthalein",acid:false,end:8.3}];
+const REAG=[{tr:"0,1 N HCl + metil oranj",en:"0.1 N HCl + methyl orange",acid:true,end:3.1,ml:0.05,um:5},{tr:"0,1 N NaOH + fenolftalein",en:"0.1 N NaOH + phenolphthalein",acid:false,end:8.3,ml:0.01,um:1}];   // ml, um: volume (ml) and µmol of one drop of 0.1 N (MODEL)
 const charge=(pH,V,pl,net,SID)=>{ let z=Math.pow(10,-pH)-Math.pow(10,pH-14); if(pl) PLB.forEach(b=>{ z-=b.T/(1+Math.pow(10,b.pK-pH))/V*1e-3; }); return z+(SID+net)/V*1e-3; };
 const solvePH=(V,pl,net,SID)=>{ let lo=0,hi=14; for(let i=0;i<60;i++){ const m=(lo+hi)/2; if(charge(m,V,pl,net,SID)>0) lo=m; else hi=m; } return (lo+hi)/2; };
 const SID0=(()=>{ const V=10; let z=Math.pow(10,-7.4)-Math.pow(10,7.4-14); PLB.forEach(b=>{ z-=b.T/(1+Math.pow(10,b.pK-7.4))/V*1e-3; }); return -z*V*1e3; })();
@@ -821,7 +890,7 @@ M.tampon={
   controls:[
     {type:"toggle",id:"pl",label:{tr:"Tüpte plazma var",en:"Plasma in the tube"},value:false,help:{tr:"Kapalı: 10 ml saf su. Açık: 1 ml plazma + 9 ml saf su (%10 plazma).",en:"Off: 10 ml pure water. On: 1 ml plasma + 9 ml pure water (10% plasma)."}},
     {type:"preset",id:"rg",label:{tr:"Ayıraç",en:"Reagent"},value:0,options:REAG.map(x=>({label:{tr:x.tr,en:x.en}})),help:{tr:"Her tüpe 5 damla indikatör.",en:"5 drops of indicator in each tube."}},
-    {type:"button",id:"drop",label:{tr:"1 damla ekle",en:"Add 1 drop"},act:s=>{ if(s.d<40) s.d++; },help:{tr:"1 damla ≈ 0,05 ml (model).",en:"1 drop ≈ 0.05 ml (model)."}},
+    {type:"button",id:"drop",label:{tr:"1 damla ekle",en:"Add 1 drop"},act:s=>{ if(s.d<40) s.d++; },help:{tr:"1 damla ≈ 0,05 ml HCl ya da 0,01 ml NaOH (model).",en:"1 drop ≈ 0.05 ml of HCl or 0.01 ml of NaOH (model)."}},
     {type:"toggle",id:"auto",label:{tr:"Otomatik damlat",en:"Add drops automatically"},value:false,help:{tr:"Renk değişene kadar her 0,6 saniyede 1 damla.",en:"1 drop every 0.6 s until the color changes."}},
     {type:"button",id:"new",label:{tr:"Yeni tüp",en:"New tube"},act:s=>{ s.d=0; s.done=false; s.acc=0; },help:{tr:"Damla sayısını sıfırlar.",en:"Resets the drop count."}}
   ],
@@ -829,10 +898,10 @@ M.tampon={
     const k=(c.pl?1:0)+"|"+c.rg, R=REAG[c.rg];
     if(s.key!==k){ s.key=k; s.d=0; s.done=false; s.acc=0; }
     if(c.auto&&!s.done&&s.d<40){ s.acc+=dt; if(s.acc>=0.6){ s.acc=0; s.d++; } }
-    const V=10+0.05*s.d, net=(R.acid?-1:1)*DROP*s.d;
+    const V=10+R.ml*s.d, net=(R.acid?-1:1)*R.um*s.d;
     s.pH=solvePH(V,c.pl,net,c.pl?SID0:0);
     s.free=R.acid?Math.max(0,(Math.pow(10,-s.pH)-Math.pow(10,-7.4))*V*1e3):Math.max(0,(Math.pow(10,s.pH-14)-Math.pow(10,7.4-14))*V*1e3);
-    s.add=DROP*s.d; s.buf=Math.max(0,s.add-s.free);
+    s.add=R.um*s.d; s.buf=Math.max(0,s.add-s.free);
     const hit=R.acid?s.pH<=R.end:s.pH>=R.end;
     if(hit&&!s.done){ s.done=true; RES[k]=s.d; }
   },
@@ -845,19 +914,19 @@ M.tampon={
     {l:L("İndikatör","Indicator"),s:R.acid?L("metil oranj","methyl orange"):L("fenolftalein","phenolphthalein"),v:s.done?1:0,c:"--signal",fmt:()=>s.done?(R.acid?L("kırmızı","red"):L("pembe-eflatun","pink-purple")):L("değişmedi","no change"),small:true}
   ]];},
   fb:()=>null,
-  series:[{k:"pH",n:{tr:"pH",en:"pH"},c:"--h3",min:0,max:14,primary:true,axis:v=>dec(v,0),fmt:v=>dec(v,2),band:[3.1,8.3],bandLabel:{tr:"renk değişim eşikleri (model)",en:"color-change thresholds (model)"}}],
+  series:[{k:"pH",n:{tr:"pH",en:"pH"},c:"--h3",min:0,max:14,primary:true,axis:v=>dec(v,v%1?1:0),fmt:v=>dec(v,2),band:[3.1,8.3],bandLabel:{tr:"renk değişim eşikleri (model)",en:"color-change thresholds (model)"}}],
   chart:{win:30},
   now(s,c){
     const R=REAG[c.rg], o=[], wk=(0)+"|"+c.rg, pk=(1)+"|"+c.rg;
     if(s.d===0) o.push(L("“1 damla ekle”ye basın ya da “Otomatik damlat”ı açın.","Press “Add 1 drop” or switch on “Add drops automatically”."));
-    if(s.d>0&&c.pl&&s.add>0) o.push(tg("Tampon","Buffer")+L(`Eklenen ${Math.round(s.add)} µmol ${R.acid?"H⁺":"OH⁻"} iyonunun ${pct(s.add?s.buf/s.add:0)}'i tamponlarca bağlandı.`,`${pct(s.add?s.buf/s.add:0)} of the ${Math.round(s.add)} µmol of ${R.acid?"H⁺":"OH⁻"} added was bound by buffers.`));
+    if(s.d>0&&c.pl&&s.add>0) o.push(tg("Tampon","Buffer")+L(`Eklenen ${Math.round(s.add)} µmol ${R.acid?"H⁺":"OH⁻"} iyonunun ${pct(s.add?s.buf/s.add:0)}'${trI(s.add?s.buf/s.add:0)} tamponlarca bağlandı.`,`${pct(s.add?s.buf/s.add:0)} of the ${Math.round(s.add)} µmol of ${R.acid?"H⁺":"OH⁻"} added was bound by buffers.`));
     if(s.d>0&&!c.pl) o.push(tg("Saf su","Pure water")+L("Suda tampon yoktur: pH ilk damlalarda büyük ölçüde değişir.","Water has no buffer: pH changes a lot with the first drops."));
-    if(s.done) o.push(tg("Renk değişti","Color changed")+L(`${s.d} damlada renk değişti (pH ${dec(s.pH,1)}).`,`The color changed after ${s.d} drops (pH ${dec(s.pH,1)}).`));
-    if(RES[wk]!=null&&RES[pk]!=null) o.push(tg("Karşılaştırma","Comparison")+L(`Saf su ${RES[wk]} damla, %10 plazma ${RES[pk]} damla. Fark, plazmanın tampon gücünü gösterir.`,`Pure water ${RES[wk]} drops, 10% plasma ${RES[pk]} drops. The difference shows the buffer power of plasma.`));
+    if(s.done) o.push(tg("Renk değişti","Color changed")+L(`${s.d} damlada renk değişti (pH ${dec(s.pH,1)}).`,`The color changed after ${s.d} drop${s.d===1?"":"s"} (pH ${dec(s.pH,1)}).`));
+    if(RES[wk]!=null&&RES[pk]!=null) o.push(tg("Karşılaştırma","Comparison")+L(`Saf su ${RES[wk]} damla, %10 plazma ${RES[pk]} damla. `+"Fark, plazmanın tampon gücünü gösterir.",`Pure water ${RES[wk]} drop${RES[wk]===1?"":"s"}, 10% plasma ${RES[pk]} drop${RES[pk]===1?"":"s"}. `+"The difference shows the buffer power of plasma."));
     if(!R.acid&&c.pl) o.push(tg("Not","Note")+L("Bikarbonat asidi tamponlamada güçlüdür; baz eklenince H₂CO₃ ile tepkimeye girer ama plazmada H₂CO₃ azdır (model).","Bicarbonate is strong at buffering acid; added base reacts with H₂CO₃, but plasma has little H₂CO₃ (model)."));
     return o;
   },
-  visual:(s,c)=>blocks(B.bars({tr:"Renk değişimine kadar damla (sizin denemeleriniz)",en:"Drops to color change (your trials)"},[[{tr:"Su + HCl",en:"Water + HCl"},RES["0|0"]??0,20,"--h1",RES["0|0"]??"–"],[{tr:"Plazma + HCl",en:"Plasma + HCl"},RES["1|0"]??0,20,"--h5",RES["1|0"]??"–"],[{tr:"Su + NaOH",en:"Water + NaOH"},RES["0|1"]??0,20,"--h1",RES["0|1"]??"–"],[{tr:"Plazma + NaOH",en:"Plasma + NaOH"},RES["1|1"]??0,20,"--h5",RES["1|1"]??"–"]]),
+  visual:(s,c)=>blocks(B.bars({tr:"Renk değişimine kadar damla (sizin denemeleriniz)",en:"Drops to color change (your trials)"},[[{tr:"Su + HCl",en:"Water + HCl"},RES["0|0"]??0,20,"--h1",RES["0|0"]!=null?RES["0|0"]+"<br>"+RES["0|0"]*REAG[0].um+"&nbsp;µmol":"–"],[{tr:"Plazma + HCl",en:"Plasma + HCl"},RES["1|0"]??0,20,"--h5",RES["1|0"]!=null?RES["1|0"]+"<br>"+RES["1|0"]*REAG[0].um+"&nbsp;µmol":"–"],[{tr:"Su + NaOH",en:"Water + NaOH"},RES["0|1"]??0,20,"--h1",RES["0|1"]!=null?RES["0|1"]+"<br>"+RES["0|1"]*REAG[1].um+"&nbsp;µmol":"–"],[{tr:"Plazma + NaOH",en:"Plasma + NaOH"},RES["1|1"]??0,20,"--h5",RES["1|1"]!=null?RES["1|1"]+"<br>"+RES["1|1"]*REAG[1].um+"&nbsp;µmol":"–"]]),
     B.eq("H⁺ + HCO₃⁻ ⇌ H₂CO₃ ⇌ CO₂ + H₂O",L("Asit eklenince denge sağa kayar; H⁺ artışı sınırlı kalır.","When acid is added the reaction shifts to the right; the rise in H⁺ stays small."),{tr:"Kuvvetli asit (HCl), çok zayıf bir aside (H₂CO₃) dönüşür (Guyton s. 413).",en:"A strong acid (HCl) is changed into a very weak acid (H₂CO₃) (Guyton p. 413)."})),
   draw:{h:230,fn(g,W,H,s,c){
     const R=REAG[c.rg], tw=Math.min(80,W*0.2), tx=W*0.3-tw/2, ty=30, th=H-60;
@@ -868,13 +937,13 @@ M.tampon={
     g.fillStyle=css("--ink"); g.font=`700 13px ${css("--f-body")}`; g.textAlign="center"; g.fillText(c.pl?L("1 ml plazma + 9 ml su","1 ml plasma + 9 ml water"):L("10 ml saf su","10 ml pure water"),tx+tw/2,H-6);
     const bx=W*0.58; g.textAlign="left"; g.font=`700 34px ${css("--f-body")}`; g.fillText(String(s.d),bx,ty+46);
     g.font=`14px ${css("--f-body")}`; g.fillStyle=css("--muted"); g.fillText(L("damla","drops"),bx,ty+66); g.fillText("pH "+dec(s.pH,2),bx,ty+92);
-    g.fillText(R.acid?L("Kırmızı: pH ≤ 3,1","Red: pH ≤ 3.1")+LABT():L("Eflatun: pH ≥ 8,3","Pink: pH ≥ 8.3")+LABT(),bx,ty+116);
+    g.fillText(R.acid?L("Kırmızı: pH ≤ 3,1","Red: pH ≤ 3.1"):L("Eflatun: pH ≥ 8,3","Pink: pH ≥ 8.3"),bx,ty+116); g.fillText("(model)",bx,ty+134);
   }},
   daily:{tr:"Mide hücreleri çok asidik bir sıvı salgılar; kanda ise H⁺ derişimi çok düşük ve dar sınırlarda tutulur (Guyton s. 412).",en:"Stomach cells secrete a very acidic fluid, while in blood the H⁺ concentration is kept very low and within narrow limits (Guyton p. 412)."},
-  tasks:{tr:["Saf suya HCl damlatın. Metil oranj kaçıncı damlada kırmızıya döndü?","Aynı denemeyi %10 plazmayla yapın. Kaç damla gerekti?","NaOH ile su ve plazmayı karşılaştırın. Plazma asidi mi, bazı mı daha iyi tamponluyor?"],
-         en:["Add HCl to pure water. After how many drops did methyl orange turn red?","Repeat with 10% plasma. How many drops were needed?","Compare water and plasma with NaOH. Does plasma buffer acid or base better?"]},
-  note:()=>L(`<p><strong>Tampon</strong>, H⁺ iyonlarını geri dönüşümlü olarak bağlayan maddedir; H⁺'yi vücuttan atmaz, yalnızca bağlı tutar ve pH değişimini küçültür (Guyton s. 412). Bikarbonat tamponunda kuvvetli asit HCl, çok zayıf asit H₂CO₃'e dönüşür; H₂CO₃ CO₂ ve suya ayrışır (Guyton s. 413). Bikarbonat tampon sisteminin pK değeri 6,1'dir (Guyton s. 414).</p><p>Kanın başlıca tamponları plazma proteinleri, hemoglobin ve karbonik asit–bikarbonat sistemidir; hemoglobinin tampon kapasitesi plazma proteinlerinin yaklaşık 6 katıdır (Ganong Böl. 35, § Buffering in the Blood). Vücut sıvılarındaki kimyasal tamponlamanın %60–70'i hücre içindedir (Guyton s. 415).</p><p>Deneyde indikatörün renk değişimi için gereken damla sayısı, saf suya göre %10 plazmada plazmanın tampon gücünü gösterir. Metil oranj pH 3,1–4,4 arasında kırmızıdan turuncuya, fenolftalein pH 8,0–10,0 arasında renksizden pembe-eflatuna döner (pH aralığı: Henry's, Ek 1, Tablo A1.4, s. 1623.e4; renk: laboratuvar gözlemi).</p><p class="src">Model: 1 damla = 0,05 ml 0,1 N (5 µmol); 1 ml plazmadaki tampon grupları basitleştirilmiş sayılardır. İndikatörün rengi pH 3,1'e (metil oranj) ya da pH 8,3'e (fenolftalein) ulaşınca değişmiş sayılır; bu iki eşik modeldir.</p>`+SRC("Kaynak: Guyton ve Hall (15. baskı), Böl. 31, s. 412–415; Ganong (27. baskı), Böl. 35, § Buffering in the Blood; Henry's Clinical Diagnosis and Management by Laboratory Methods (24. baskı), Ek 1, s. 1623.e4.",""),
-             `<p>A <strong>buffer</strong> binds H⁺ ions reversibly; it does not remove H⁺ from the body but keeps it bound and makes the change in pH smaller (Guyton p. 412). In the bicarbonate buffer, the strong acid HCl is changed into the very weak acid H₂CO₃, which dissociates into CO₂ and water (Guyton p. 413). The pK of the bicarbonate buffer system is 6.1 (Guyton p. 414).</p><p>The main buffers of blood are the plasma proteins, hemoglobin, and the carbonic acid–bicarbonate system; hemoglobin has about 6 times the buffering capacity of the plasma proteins (Ganong ch. 35, § Buffering in the Blood). 60–70% of the chemical buffering of the body fluids is inside the cells (Guyton p. 415).</p><p>In the experiment, the number of drops needed for the indicator to change color in 10% plasma, compared with pure water, shows the buffer power of plasma. Methyl orange changes from red to orange between pH 3.1 and 4.4, and phenolphthalein from colorless to pink-purple between pH 8.0 and 10.0 (pH range: Henry's, appendix 1, table A1.4, p. 1623.e4; color: laboratory observation).</p><p class="src">Model: 1 drop = 0.05 ml of 0.1 N (5 µmol); the buffer groups in 1 ml of plasma are simplified numbers. The indicator counts as changed when the pH reaches 3.1 (methyl orange) or 8.3 (phenolphthalein); these two thresholds are part of the model.</p>`+SRC("","Source: Guyton and Hall (15th ed.), ch. 31, p. 412–415; Ganong (27th ed.), ch. 35, § Buffering in the Blood; Henry's Clinical Diagnosis and Management by Laboratory Methods (24th ed.), appendix 1, p. 1623.e4."))
+  tasks:{tr:["Saf suya HCl damlatın. Metil oranj kaçıncı damlada kırmızıya döndü?","Aynı denemeyi %10 plazmayla yapın. Kaç damla gerekti?","NaOH ile su ve plazmayı karşılaştırın. Plazmada renk değişimi için fazladan kaç µmol gerekti? Bu fazlalık asitte mi, bazda mı daha büyük?"],
+         en:["Add HCl to pure water. After how many drops did methyl orange turn red?","Repeat with 10% plasma. How many drops were needed?","Compare water and plasma with NaOH. How many extra µmol did plasma need for the color change? Is this extra amount larger for acid or for base?"]},
+  note:()=>L(`<p><strong>Tampon</strong>, H⁺ iyonlarını geri dönüşümlü olarak bağlayan maddedir; H⁺'yi vücuttan atmaz, yalnızca bağlı tutar ve pH değişimini küçültür (Guyton s. 412). Bikarbonat tamponunda kuvvetli asit HCl, çok zayıf asit H₂CO₃'e dönüşür; H₂CO₃ CO₂ ve suya ayrışır (Guyton s. 413). Bikarbonat tampon sisteminin pK değeri 6,1'dir (Guyton s. 414).</p><p>Kanın başlıca tamponları plazma proteinleri, hemoglobin ve karbonik asit–bikarbonat sistemidir; hemoglobinin tampon kapasitesi plazma proteinlerinin yaklaşık 6 katıdır (Ganong Böl. 35, § Buffering in the Blood). Vücut sıvılarındaki kimyasal tamponlamanın %60–70'i hücre içindedir (Guyton s. 415).</p><p>Deneyde indikatörün renk değişimi için gereken damla sayısı, saf suya göre %10 plazmada plazmanın tampon gücünü gösterir. Metil oranj pH 3,1–4,4 arasında kırmızıdan turuncuya, fenolftalein pH 8,0–10,0 arasında renksizden pembe-eflatuna döner (pH aralığı: Henry's, Ek 1, Tablo A1.4, s. 1623.e4; renk: laboratuvar gözlemi).</p><p class="src">Model: 1 damla HCl = 0,05 ml 0,1 N (5 µmol), 1 damla NaOH = 0,01 ml 0,1 N (1 µmol); asit ve baz sonuçlarını µmol olarak karşılaştırın; 1 ml plazmadaki tampon grupları basitleştirilmiş sayılardır. İndikatörün rengi pH 3,1'e (metil oranj) ya da pH 8,3'e (fenolftalein) ulaşınca değişmiş sayılır; bu iki eşik modeldir.</p>`+SRC("Kaynak: Guyton ve Hall (15. baskı), Böl. 31, s. 412–415; Ganong (27. baskı), Böl. 35, § Buffering in the Blood; Henry's Clinical Diagnosis and Management by Laboratory Methods (24. baskı), Ek 1, s. 1623.e4.",""),
+             `<p>A <strong>buffer</strong> binds H⁺ ions reversibly; it does not remove H⁺ from the body but keeps it bound and makes the change in pH smaller (Guyton p. 412). In the bicarbonate buffer, the strong acid HCl is changed into the very weak acid H₂CO₃, which dissociates into CO₂ and water (Guyton p. 413). The pK of the bicarbonate buffer system is 6.1 (Guyton p. 414).</p><p>The main buffers of blood are the plasma proteins, hemoglobin, and the carbonic acid–bicarbonate system; hemoglobin has about 6 times the buffering capacity of the plasma proteins (Ganong ch. 35, § Buffering in the Blood). 60–70% of the chemical buffering of the body fluids is inside the cells (Guyton p. 415).</p><p>In the experiment, the number of drops needed for the indicator to change color in 10% plasma, compared with pure water, shows the buffer power of plasma. Methyl orange changes from red to orange between pH 3.1 and 4.4, and phenolphthalein from colorless to pink-purple between pH 8.0 and 10.0 (pH range: Henry's, appendix 1, table A1.4, p. 1623.e4; color: laboratory observation).</p><p class="src">Model: 1 drop of HCl = 0.05 ml of 0.1 N (5 µmol), 1 drop of NaOH = 0.01 ml of 0.1 N (1 µmol); compare the acid and base results in µmol; the buffer groups in 1 ml of plasma are simplified numbers. The indicator counts as changed when the pH reaches 3.1 (methyl orange) or 8.3 (phenolphthalein); these two thresholds are part of the model.</p>`+SRC("","Source: Guyton and Hall (15th ed.), ch. 31, p. 412–415; Ganong (27th ed.), ch. 35, § Buffering in the Blood; Henry's Clinical Diagnosis and Management by Laboratory Methods (24th ed.), appendix 1, p. 1623.e4."))
 };
 
 /* M4 · pH DÜZENLENMESİ — buffers (seconds), lungs (3–12 min), kidneys (hours to days). 1 s = 5 model minutes. */
@@ -908,38 +977,40 @@ M.ph={
     s.pH=cl(s.pH,1.5,12.5);
   },
   rows:(s,c)=>[[
-    {l:L("Asit yükü","Acid load"),s:"mmol/L",v:cl(0.5+(s.acid-s.ren)/40,0,1),c:"--h2",fmt:()=>dec(s.acid-s.ren,1)},
+    {l:L("Asit yükü","Acid load"),s:"mmol/L",v:cl(0.5+(s.acid-s.ren)/40,0,1),c:"--h2",fmt:()=>dec(s.acid-s.ren,1).replace("-","−")},
     {l:L("Tamponlar","Buffers"),s:L("saniyeler","seconds"),v:c.buf?s.h/48:0,c:"--h5",fmt:()=>c.buf?"HCO₃⁻ "+dec(s.h,1):L("kapalı","off")},
     {l:L("Akciğer","Lungs"),s:L("3–12 dakika","3–12 minutes"),v:s.p/80,c:"--h1",fmt:()=>"Pco₂ "+dec(s.p,1)},
     {l:L("Böbrek","Kidneys"),s:L("saatler–günler","hours to days"),v:cl(0.5+s.ren/40,0,1),c:"--h3",fmt:()=>c.kid?(s.ren>=0?"+":"−")+dec(Math.abs(s.ren),1)+" HCO₃⁻":L("kapalı","off")}
   ],[
     {l:L("Arter kanı pH","Arterial pH"),s:L("normal 7,35–7,45","normal 7.35–7.45"),v:cl((s.pH-6.8)/1.2,0,1),c:"--signal",fmt:()=>dec(s.pH,2)}
   ]],
-  fb:(s,c)=>{const d=Math.abs(s.pH-7.4); return {kind:"neg",on:c.lung||c.kid,strength:cl(d*5,0,1),text:(c.lung||c.kid)?L("Negatif geri bildirim: pH sapınca solunum ve böbrek onu düzeltir.","Negative feedback: when pH deviates, the lungs and kidneys correct it."):L("Solunum ve böbrek yanıtı kapalı: sapma düzeltilmiyor.","Respiratory and kidney responses off: the deviation is not corrected.")};},
+  fb:(s,c)=>{const d=Math.abs(s.pH-7.4); return {kind:"neg",on:c.lung||c.kid,strength:cl(d*5,0,1),text:!c.buf&&(c.lung||c.kid)?L("Tamponlar kapalı: solunum pH'yı düzeltemez, böbrek ise çok yavaş düzeltir.","Buffers off: breathing cannot correct pH, and the kidneys correct it only very slowly."):(c.lung||c.kid)?L("Negatif geri bildirim: pH sapınca solunum ve böbrek onu düzeltir.","Negative feedback: when pH deviates, the lungs and kidneys correct it."):L("Solunum ve böbrek yanıtı kapalı: sapma düzeltilmiyor.","Respiratory and kidney responses off: the deviation is not corrected.")};},
   series:[
-    {k:"pH",n:{tr:"pH",en:"pH"},c:"--signal",min:6.8,max:7.8,primary:true,band:[7.35,7.45],bandLabel:{tr:"normal",en:"normal"},axis:v=>dec(v,1),fmt:v=>dec(v,2)},
+    {k:"pH",n:{tr:"pH",en:"pH"},c:"--signal",min:6.8,max:7.8,primary:true,band:[7.35,7.45],bandLabel:{tr:"normal",en:"normal"},axis:v=>dec(v,2),fmt:v=>dec(v,2)},
     {k:"h",n:{tr:"HCO₃⁻ (mmol/L)",en:"HCO₃⁻ (mmol/L)"},c:"--h5",min:0,max:48,fmt:v=>dec(v,1)},
     {k:"p",n:{tr:"Pco₂ (mm Hg)",en:"Pco₂ (mm Hg)"},c:"--h1",min:0,max:80,fmt:v=>dec(v,1)}
   ],
   now(s,c){
     const o=[], load=s.acid-s.ren;
-    if(Math.abs(s.acid)<0.01) o.push(L("pH 7,4. “Asit yükle” ya da “Baz yükle”ye basın.","pH 7.4. Press “Add acid” or “Add base”."));
+    if(Math.abs(s.acid)<0.01&&Math.abs(s.ren)<0.05) o.push(L("pH 7,4. “Asit yükle” ya da “Baz yükle”ye basın.","pH 7.4. Press “Add acid” or “Add base”."));
     if(load>0.5&&c.buf) o.push(tg("Tampon","Buffer")+L("Saniyeler içinde H⁺ + HCO₃⁻ → H₂CO₃ → CO₂ + H₂O. HCO₃⁻ azaldı, pH'daki düşüş sınırlı kaldı.","Within seconds H⁺ + HCO₃⁻ → H₂CO₃ → CO₂ + H₂O. HCO₃⁻ fell, and the fall in pH stayed small."));
     if(load>0.5&&!c.buf) o.push(tg("Tampon yok","No buffer")+L("Eklenen H⁺ serbest kaldı: pH çok düştü. Tamponlar olmasaydı küçük bir asit yükü bile yaşamla bağdaşmazdı.","The added H⁺ stayed free: pH fell steeply. Without buffers even a small acid load would not be compatible with life."));
+    if(load<-0.5&&c.buf) o.push(tg("Tampon","Buffer")+L("Saniyeler içinde OH⁻ + H₂CO₃ → HCO₃⁻ + H₂O. Harcanan H₂CO₃'ün yerine CO₂ + H₂O'dan yenisi oluşur. HCO₃⁻ arttı, pH'daki yükseliş sınırlı kaldı (Guyton s. 412–413).","Within seconds OH⁻ + H₂CO₃ → HCO₃⁻ + H₂O. New H₂CO₃ forms from CO₂ + H₂O to replace what was used. HCO₃⁻ rose, and the rise in pH stayed small (Guyton p. 412–413)."));
+    if(load<-0.5&&!c.buf) o.push(tg("Tampon yok","No buffer")+L("Eklenen OH⁻ serbest kaldı: pH çok yükseldi.","The added OH⁻ stayed free: pH rose steeply."));
     if(load>0.5&&!c.buf&&c.lung) o.push(tg("Solunum","Breathing")+L("Akciğerler yalnızca CO₂'yi atar. Eklenen asidin H⁺'si ancak HCO₃⁻ ile birleşip CO₂'ye dönüşürse akciğerden atılabilir; tampon kapalıyken solunum pH'yı düzeltemez (Guyton s. 414, 417).","The lungs remove only CO₂. The H⁺ of the added acid can leave through the lungs only after it combines with HCO₃⁻ and forms CO₂; with the buffers off, breathing cannot correct pH (Guyton p. 414, 417)."));
     if(load>0.5&&!c.buf&&c.kid) o.push(tg("Böbrek","Kidneys")+L("İdrar pH'sı en az 4,5 olabilir; bir litre idrarla yalnızca yaklaşık 0,03 mEq serbest H⁺ atılır. H⁺'nin çoğu idrardaki fosfat ve amonyak tamponlarına bağlanarak atılır (Guyton s. 420). Serbest H⁺ azaldıkça pH ancak çok yavaş yükselir.","Urine pH can fall only to about 4.5, so one liter of urine carries only about 0.03 mEq of free H⁺. Most H⁺ leaves bound to the phosphate and ammonia buffers of urine (Guyton p. 420). As free H⁺ falls, pH rises only very slowly."));
     if(c.lung&&Math.abs(s.p-40)>1) o.push(tg("Solunum","Breathing")+L(s.p<40?"Solunum hızlandı, CO₂ atıldı: Pco₂ düştü ve pH normale yaklaştı (3–12 dakika; %50–75 etkili).":"Solunum yavaşladı: Pco₂ yükseldi.",s.p<40?"Breathing increased and CO₂ was blown off: Pco₂ fell and pH moved toward normal (3–12 minutes; 50–75% effective).":"Breathing slowed: Pco₂ rose."));
     if(c.kid&&Math.abs(s.ren)>0.5) o.push(tg("Böbrek","Kidneys")+L(s.ren>0?"Böbrekler H⁺ salgılayıp yeni HCO₃⁻ yapıyor; saatler–günler içinde HCO₃⁻ ve Pco₂ normale döner.":"Böbrekler HCO₃⁻ atıyor.",s.ren>0?"The kidneys secrete H⁺ and make new HCO₃⁻; within hours to days HCO₃⁻ and Pco₂ return to normal.":"The kidneys excrete HCO₃⁻."));
     return o;
   },
-  visual:(s,c)=>blocks(!c.buf&&Math.abs(s.acid-s.ren)>0.5?B.eq(L("Tampon yok: pH = −log [H⁺]","No buffer: pH = −log [H⁺]"),L(`Serbest H⁺ ${dec(Math.abs(s.acid-s.ren),1)} mmol/L → pH ${dec(s.pH,2)}`,`Free H⁺ ${dec(Math.abs(s.acid-s.ren),1)} mmol/L → pH ${dec(s.pH,2)}`),{tr:"Henderson–Hasselbalch eşitliği yalnızca bikarbonat tamponu varken kullanılır (Guyton s. 414).",en:"The Henderson–Hasselbalch equation applies only when the bicarbonate buffer is present (Guyton p. 414)."}):B.eq("pH = 6,1 + log (HCO₃⁻ / 0,03 × Pco₂)".replace(/,/g,LANG==="en"?".":","),`6${LANG==="en"?".":","}1 + log (${dec(s.h,1)} / ${dec(0.03*s.p,2)}) = ${dec(s.pH,2)}`,{tr:"Henderson–Hasselbalch eşitliği (Guyton s. 414). Normal: HCO₃⁻ 24 mmol/L, Pco₂ 40 mm Hg → pH 7,4.",en:"Henderson–Hasselbalch equation (Guyton p. 414). Normal: HCO₃⁻ 24 mmol/L, Pco₂ 40 mm Hg → pH 7.4."}),
+  visual:(s,c)=>blocks(!c.buf&&Math.abs(s.acid-s.ren)>0.5?B.eq(s.acid>=s.ren?L("Tampon yok: pH = −log [H⁺] ([H⁺]: mol/L)","No buffer: pH = −log [H⁺] ([H⁺] in mol/L)"):L("Tampon yok: pH = 14 + log [OH⁻] ([OH⁻]: mol/L)","No buffer: pH = 14 + log [OH⁻] ([OH⁻] in mol/L)"),L(`Serbest ${s.acid>=s.ren?"H⁺":"OH⁻"} ${dec(Math.abs(s.acid-s.ren),1)} mmol/L → pH ${dec(s.pH,2)}`,`Free ${s.acid>=s.ren?"H⁺":"OH⁻"} ${dec(Math.abs(s.acid-s.ren),1)} mmol/L → pH ${dec(s.pH,2)}`),{tr:"Henderson–Hasselbalch eşitliği yalnızca bikarbonat tamponu varken kullanılır (Guyton s. 414).",en:"The Henderson–Hasselbalch equation applies only when the bicarbonate buffer is present (Guyton p. 414)."}):B.eq("pH = 6,1 + log (HCO₃⁻ / (0,03 × Pco₂))".replace(/,/g,LANG==="en"?".":","),`6${LANG==="en"?".":","}1 + log (${dec(s.h,1)} / ${dec(0.03*s.p,2)}) = ${dec(s.pH,2)}`,{tr:"Henderson–Hasselbalch eşitliği (Guyton s. 414). Normal: HCO₃⁻ 24 mmol/L, Pco₂ 40 mm Hg → pH 7,4.",en:"Henderson–Hasselbalch equation (Guyton p. 414). Normal: HCO₃⁻ 24 mmol/L, Pco₂ 40 mm Hg → pH 7.4."}),
     B.gauge(s.pH,{min:6.8,max:7.8,zones:[[7.35,"--h1"],[7.45,"--ok"],[7.8,"--signal"]],label:{tr:"pH",en:"pH"},fmt:v=>dec(v,2),sub:L("normal 7,35–7,45","normal 7.35–7.45")}),
     B.counter(Math.floor(s.tm/60)+L(" sa "," h ")+String(Math.floor(s.tm%60)).padStart(2,"0")+L(" dk"," min"),{tr:"Geçen süre (model)",en:"Time passed (model)"},{tr:"1 saniye = 5 dakika",en:"1 second = 5 minutes"})),
   daily:{tr:"Vücut her gün yaklaşık 80 mEq uçucu olmayan asit üretir; tamponlar, akciğerler ve böbrekler pH'yı birlikte korur (Guyton s. 417).",en:"The body produces about 80 mEq of nonvolatile acid each day; buffers, lungs, and kidneys protect pH together (Guyton p. 417)."},
   tasks:{tr:["“Asit yükle”ye basın. pH, HCO₃⁻ ve Pco₂ hangi sırayla değişti?","Tamponları kapatıp aynı yükü verin. pH ne kadar düştü?","Böbrek yanıtını kapatın. Solunum pH'yı tamamen normale getirebiliyor mu?"],
          en:["Press “Add acid”. In what order did pH, HCO₃⁻, and Pco₂ change?","Switch off the buffers and add the same load. How far did pH fall?","Switch off the kidney response. Can breathing bring pH fully back to normal?"]},
-  note:()=>L(`<p>H⁺ derişimindeki değişikliklere karşı üç savunma hattı vardır: (1) <strong>kimyasal tamponlar</strong> saniyeler içinde pH değişimini küçültür, H⁺'yi vücuttan atmaz; (2) <strong>solunum merkezi</strong> CO₂ atılımını değiştirir; bu yanıt 3–12 dakikada oluşur ve %50–75 etkilidir; (3) <strong>böbrekler</strong> asidik ya da alkali idrar çıkararak saatler–günler içinde en güçlü düzenlemeyi yapar (Guyton s. 412, 417). Arter kanı pH'sı 7,35–7,45 aralığındadır (Guyton 7,4; Ganong 7,35–7,45).</p><p><strong>Henderson–Hasselbalch:</strong> pH = 6,1 + log (HCO₃⁻ / 0,03 × Pco₂). Normal HCO₃⁻ 24 mmol/L ve Pco₂ 40 mm Hg ile pH 7,4'tür (Guyton s. 414). Amonyak ve fosfat tamponları böbrek tübül sıvısında çalışır (Guyton s. 420).</p><p class="src">Model: 1 saniye = 5 dakika; tampon yokken pH yalnızca yönü göstermek için hesaplanır.</p>`+SRC("Kaynak: Guyton ve Hall (15. baskı), Böl. 31, s. 412–420; Ganong (27. baskı), Böl. 1, Clinical Box 1–2.",""),
-             `<p>There are three lines of defense against changes in H⁺ concentration: (1) <strong>chemical buffers</strong> reduce the change in pH within seconds but do not remove H⁺ from the body; (2) the <strong>respiratory center</strong> changes CO₂ removal; this response occurs within 3–12 minutes and is 50–75% effective; (3) the <strong>kidneys</strong> excrete acidic or alkaline urine and are the most powerful regulators over hours to days (Guyton p. 412, 417). Arterial pH is 7.35–7.45 (Guyton 7.4; Ganong 7.35–7.45).</p><p><strong>Henderson–Hasselbalch:</strong> pH = 6.1 + log (HCO₃⁻ / 0.03 × Pco₂). With normal HCO₃⁻ 24 mmol/L and Pco₂ 40 mm Hg, pH is 7.4 (Guyton p. 414). The ammonia and phosphate buffers work in the renal tubular fluid (Guyton p. 420).</p><p class="src">Model: 1 second = 5 minutes; without buffers, pH is calculated only to show the direction.</p>`+SRC("","Source: Guyton and Hall (15th ed.), ch. 31, p. 412–420; Ganong (27th ed.), ch. 1, Clinical Box 1–2."))
+  note:()=>L(`<p>H⁺ derişimindeki değişikliklere karşı üç savunma hattı vardır: (1) <strong>kimyasal tamponlar</strong> saniyeler içinde pH değişimini küçültür, H⁺'yi vücuttan atmaz; (2) <strong>solunum merkezi</strong> CO₂ atılımını değiştirir; bu yanıt 3–12 dakikada oluşur ve %50–75 etkilidir; (3) <strong>böbrekler</strong> asidik ya da alkali idrar çıkararak saatler–günler içinde en güçlü düzenlemeyi yapar (Guyton s. 412, 417). Arter kanı pH'sı 7,35–7,45 aralığındadır (Guyton 7,4; Ganong 7,35–7,45).</p><p><strong>Henderson–Hasselbalch:</strong> pH = 6,1 + log (HCO₃⁻ / (0,03 × Pco₂)). Normal HCO₃⁻ 24 mmol/L ve Pco₂ 40 mm Hg ile pH 7,4'tür (Guyton s. 414). Amonyak ve fosfat tamponları böbrek tübül sıvısında çalışır (Guyton s. 420).</p><p class="src">Model: 1 saniye = 5 dakika; tampon yokken pH yalnızca yönü göstermek için hesaplanır.</p>`+SRC("Kaynak: Guyton ve Hall (15. baskı), Böl. 31, s. 412–420; Ganong (27. baskı), Böl. 1, Clinical Box 1–2.",""),
+             `<p>There are three lines of defense against changes in H⁺ concentration: (1) <strong>chemical buffers</strong> reduce the change in pH within seconds but do not remove H⁺ from the body; (2) the <strong>respiratory center</strong> changes CO₂ removal; this response occurs within 3–12 minutes and is 50–75% effective; (3) the <strong>kidneys</strong> excrete acidic or alkaline urine and are the most powerful regulators over hours to days (Guyton p. 412, 417). Arterial pH is 7.35–7.45 (Guyton 7.4; Ganong 7.35–7.45).</p><p><strong>Henderson–Hasselbalch:</strong> pH = 6.1 + log (HCO₃⁻ / (0.03 × Pco₂)). With normal HCO₃⁻ 24 mmol/L and Pco₂ 40 mm Hg, pH is 7.4 (Guyton p. 414). The ammonia and phosphate buffers work in the renal tubular fluid (Guyton p. 420).</p><p class="src">Model: 1 second = 5 minutes; without buffers, pH is calculated only to show the direction.</p>`+SRC("","Source: Guyton and Hall (15th ed.), ch. 31, p. 412–420; Ganong (27th ed.), ch. 1, Clinical Box 1–2."))
 };
 
 /* ---------------- TEST ----------------
@@ -971,11 +1042,11 @@ const QUIZ=[
   {type:"fill",pts:15,mod:"tampon",mods:["tampon","tampon","ph","ph","ph"],
    q:{tr:"Boşlukları listeden seçerek doldurun.",en:"Fill in the blanks by choosing from the lists."},
    segs:{tr:["Hücre dışı sıvıda en güçlü tampon sistemi "," sistemidir. Eritrosit içinde önemli bir tampon "," molekülüdür. Kimyasal tamponlar "," içinde, solunum sistemi "," içinde, böbrekler ise "," içinde etki eder."],
-         en:["The most powerful buffer system of the extracellular fluid is the "," system. An important buffer inside red cells is "," Chemical buffers act within "," the respiratory system within "," and the kidneys over ","."]},
+         en:["The most powerful buffer system of the extracellular fluid is the "," system. An important buffer inside red cells is ",". Chemical buffers act within ",", the respiratory system within ",", and the kidneys over ","."]},
    blanks:[{o:{tr:["bikarbonat","fosfat","amonyak"],en:["bicarbonate","phosphate","ammonia"]},a:0},
-           {o:{tr:["albümin","hemoglobin","glukoz"],en:["albumin.","hemoglobin.","glucose."]},a:1},
-           {o:{tr:["saatler","günler","saniyeler"],en:["hours,","days,","seconds,"]},a:2},
-           {o:{tr:["3–12 saat","3–12 dakika","3–12 gün"],en:["3–12 hours,","3–12 minutes,","3–12 days,"]},a:1},
+           {o:{tr:["albümin","hemoglobin","glukoz"],en:["albumin","hemoglobin","glucose"]},a:1},
+           {o:{tr:["saatler","günler","saniyeler"],en:["hours","days","seconds"]},a:2},
+           {o:{tr:["3–12 saat","3–12 dakika","3–12 gün"],en:["3–12 hours","3–12 minutes","3–12 days"]},a:1},
            {o:{tr:["dakikalar","saniyeler","saatler–günler"],en:["minutes","seconds","hours to days"]},a:2}],
    why:{tr:"Bikarbonat hücre dışı sıvının en güçlü tamponudur; hemoglobin eritrositte önemli bir tampondur. Tamponlar saniyeler, solunum 3–12 dakika, böbrekler saatler–günler içinde çalışır (Guyton s. 412, 415, 417).",en:"Bicarbonate is the most powerful extracellular buffer; hemoglobin is an important buffer in red cells. Buffers act within seconds, breathing within 3–12 minutes, and the kidneys over hours to days (Guyton p. 412, 415, 417)."}},
   {type:"order",pts:16,mod:"ph",
@@ -1018,7 +1089,27 @@ const QUIZ_MID=[
  ]}
 ];
 
-/* ---------------- TEST ENGINE 2026-11g ----------------
+/* ---------------- TEST ENGINE 2026-12b ----------------
+   2026-12b: chapter decks (rule 2.2 of 2026-12-13): delayed test (M1) with k items per deck, k = LATE_CAP ÷ decks
+             (at least 1; 2 decks: all items, as before), items chosen by the deck's late:[…] list, each part scaled to
+             100 when shortened; mission author check 1–3 per deck (N–3·N for N decks); mini-quiz limit 1–60 rounds.
+   2026-12a: mission author check counts 2–3 missions per deck: 2·N–3·N missions for N decks (was 2–3 per file).
+   2026-11r: mini-quiz round limit 1–30 rounds over all decks (was 1–10; Unit II needs about 26 rounds).
+   2026-11q: decks (rule 2.2): optional DECKS list; one pre-test and post-test per deck (#pre1, #post1 …, tabs <COURSE>-d1 …),
+             one mini-quiz numbering, delayed test over all decks (total = mean of the deck parts, tab <COURSE>-late).
+             Without DECKS the engine works as 2026-11p.
+   2026-11p: author check: a warning when a step of an order item repeats the question (the question gives that step away).
+             (2026-11o is the Apps Script fix of 2026-11-16; there is no engine 2026-11o.)
+   2026-11n: an open box redrawn by the TR | EN buttons shows its last reply at once (no blank list while it asks again).
+   2026-11m: TR | EN buttons inside the leaderboard (#board) and class summary (#summary) box (the box covers the page switch);
+             a switch redraws the open box at once (title, buttons, rows).
+   2026-11l: config name SURUM renamed VERSION (same values; Sheet column "Version" and ?ver= unchanged).
+   2026-11k: "Şimdi / Now" page (#now): one QR per lecture; the phone shows the next step (pre-test, mini-quiz round, post-test).
+             Delayed-test reminder (optional): calendar file / Google Calendar link (no data sent), or e-mail kept apart
+             from the results (Apps Script 2026-11k, tab "reminders": no code, no scores; deleted after sending).
+   2026-11j: pre-test class summary for the projector (#summary; Apps Script 2026-11j; no new Sheet column).
+   2026-11i: F1 remediation plan on the post-test key screen (no Sheet or Apps Script change; Apps Script 2026-11h).
+   2026-11h: M7 missions (fix the body, you are the organ); mini-quiz story rounds; streak bonus on the board.
    2026-11g: mini-quiz rounds (QUIZ_MID = list of rounds of 3 items; links #mid1… and #board1…; Q126–Q143).
    Any number of items, any order. Item types: mcq, tf, order, match, fill, open.
    Default test: 6 automatic items, 84 points (see QUIZ). Points rule: all item points + 2 per automatic item + 4 = 100.
@@ -1047,6 +1138,11 @@ const QT={
   totT:{tr:"Toplam",en:"Total"}, totItems:{tr:"sorular",en:"items"}, totConf:{tr:"güven",en:"confidence"}, totGift:{tr:"hediye",en:"gift"},
   sureWrong:{tr:"Emin olduğunuz hâlde yanlış: {list}. Bu soruların konularını tekrar edin.",en:"Sure but wrong: {list}. Review the topics of these questions."},
   topicsT:{tr:"Konulara göre sonucunuz",en:"Your result by topic"}, topicHint:{tr:"✓ iyi (en az %75) · ~ kısmen (%50–74) · ✗ tekrar edin (%50'nin altında)",en:"✓ good (75% or more) · ~ partly (50–74%) · ✗ review (below 50%)"},
+  // F1 remediation plan (post-test only; Adaptive guide p. 8 without the video step). Step 4 only when the delayed test is on.
+  remT:{tr:"Gözden Geçirme Planı",en:"Review plan"}, remFor:{tr:"Gözden Geçirilecek Konular:",en:"Topics to review:"},
+  remSteps:{tr:["Simülatörde konunun modülünü aç; “Bunu deneyin” görevlerini yeniden yap.","Modül notundaki kitap sayfalarından 1–2 temel cümleyi işaretle.","Kendi sözcüklerinle 3 kısa not kartı yaz (önde soru, arkada yanıt)."],
+            en:["Open the topic's module in the simulator; do the “Try this” tasks again.","Mark 1–2 key sentences in the book pages listed in the module note.","Write 3 short note cards in your own words (question on front, answer on back)."]},
+  remLate:{tr:"{n} gün sonra açılan gecikmeli testte kendini yokla.",en:"Test yourself in the delayed test, which opens after {n} days."},
   send:{tr:"Sonucumu eğitimciye gönder",en:"Send my result to the lecturer"},
   sent:{tr:"Gönderildi. Teşekkürler! Kodunuz: {a}",en:"Sent. Thank you! Your code: {a}"}, sending:{tr:"Gönderiliyor…",en:"Sending…"},
   sentBefore:{tr:"Bu test için sonucunuz gönderildi.",en:"Your result for this test has been sent."},
@@ -1066,10 +1162,28 @@ const QT={
   lockPre:{tr:"Doğru cevaplar son testten sonra açılacak.",en:"The correct answers will open after the post-test."},
   preClosed:{tr:"Son testi çözdüğünüz için ön test kapandı.",en:"The pre-test is closed because you have already taken the post-test."},
   midClosed:{tr:"Son testi çözdüğünüz için kısa sınav turları kapandı.",en:"The mini-quiz rounds are closed because you have already taken the post-test."},
+  nowT:{tr:"Şimdi ne yapacağım?",en:"What do I do now?"},
+  nowHint:{tr:"Eğitimcinin söylediği adımı açın. Önerilen adım en üstte.",en:"Open the step the lecturer names. The suggested step is at the top."},
+  nowNext:{tr:"▶ Sıradaki: {s}",en:"▶ Next: {s}"}, nowDone:{tr:"yapıldı",en:"done"}, nowLate:{tr:"{d} tarihinde açılır",en:"opens on {d}"}, nowLateN:{tr:"son testten {n} gün sonra açılır",en:"opens {n} days after the post-test"}, nowOpen:{tr:"açık",en:"open"},
+  nowAll:{tr:"Bu dersin bütün adımları tamamlandı. Teşekkürler!",en:"All steps of this lecture are done. Thank you!"},
+  nowWait:{tr:"Şimdilik yapılacak adım yok. Gecikmeli test {d} tarihinde açılır.",en:"Nothing to do for now. The delayed test opens on {d}."},
+  nowBoard:{tr:"Eğitimci: sıralama tablosu",en:"Lecturer: leaderboard"},
+  lrT:{tr:"Gecikmeli test hatırlatıcısı (isteğe bağlı)",en:"Delayed-test reminder (optional)"},
+  lrP:{tr:"Gecikmeli test {d} tarihinde açılır. Unutmamak için bir hatırlatıcı ekleyin.",en:"The delayed test opens on {d}. Add a reminder so you do not forget it."},
+  calIcs:{tr:"Takvime ekle",en:"Add to calendar"}, calG:{tr:"Google Takvim",en:"Google Calendar"},
+  calTitle:{tr:"Gecikmeli test: {t}",en:"Delayed test: {t}"},
+  calDesc:{tr:"Gecikmeli testi son testi çözdüğünüz cihaz ve tarayıcıda açın: {u}",en:"Open the delayed test on the same device and browser as your post-test: {u}"},
+  mailL:{tr:"Ya da e-posta ile hatırlatılsın:",en:"Or get an e-mail reminder:"},
+  mailConsent:{tr:"E-posta adresimin yalnızca bu hatırlatma için kullanılmasına, test sonuçlarımdan ayrı (kodum ve puanlarım olmadan) saklanmasına ve e-posta gönderildikten sonra silinmesine onay veriyorum.",en:"I agree that my e-mail address is used only for this reminder, is stored apart from my test results (without my code and scores) and is deleted after the e-mail is sent."},
+  mailBtn:{tr:"E-posta hatırlatması iste",en:"Request an e-mail reminder"},
+  mailBad:{tr:"Geçerli bir e-posta adresi yazın.",en:"Enter a valid e-mail address."},
+  mailNeed:{tr:"Önce onay kutusunu işaretleyin.",en:"Tick the consent box first."},
+  mailOK:{tr:"Kaydedildi. {d} tarihinde bir e-posta alacaksınız; adresiniz sonra silinir.",en:"Saved. You will get an e-mail on {d}; your address is deleted afterwards."},
+  mailDone:{tr:"E-posta hatırlatması istendi ({d}).",en:"E-mail reminder requested ({d})."},
   kT:{tr:"Kısa sınav",en:"Mini-quiz"}, kRound:{tr:"Tur {r}/{n}",en:"Round {r}/{n}"}, kList:{tr:"Kısa sınav turları",en:"Mini-quiz rounds"},
   kListHint:{tr:"Eğitimcinin gösterdiği turu açın (QR kod ya da aşağıdaki liste). Her tur 3 kısa sorudur.",en:"Open the round the lecturer shows (QR code or the list below). Each round has 3 short questions."},
   kAll:{tr:"‹ Tüm turlar",en:"‹ All rounds"}, kClosed:{tr:"kapalı",en:"closed"}, kPill:{tr:"{r}/{n} doğru ({k} tur)",en:"{r}/{n} right ({k} rounds)"},
-  kIntro:{tr:"{n} kısa soru. Her sorunun süresi var (10–30 saniye). Doğru ve hızlı cevap daha çok puan alır; grubun zorlandığı sorular daha çok puan verir. Süre telefonunuzda ölçülür; internet hızı puanınızı etkilemez. Puanlar herkes bitirince tahtada hesaplanır. Her tur bir kez çözülür.",en:"{n} short questions. Each question has a time limit (10–30 seconds). Right and fast answers earn more points; questions the group finds hard give more points. Time is measured on your phone, so your internet speed does not change your score. Points are calculated on the board when everyone has finished. Each round can be taken once."},
+  kIntro:{tr:"{n} kısa soru. Her sorunun süresi var (10–30 saniye). Doğru ve hızlı cevap daha çok puan alır; grubun zorlandığı sorular daha çok puan verir. Art arda doğru cevaplar seri bonusu kazandırır. Süre telefonunuzda ölçülür; internet hızı puanınızı etkilemez. Puanlar herkes bitirince tahtada hesaplanır. Her tur bir kez çözülür.",en:"{n} short questions. Each question has a time limit (10–30 seconds). Right and fast answers earn more points; questions the group finds hard give more points. Right answers in a row earn a streak bonus. Time is measured on your phone, so your internet speed does not change your score. Points are calculated on the board when everyone has finished. Each round can be taken once."},
   kStart:{tr:"Başla",en:"Start"}, kNext:{tr:"Sonraki soru",en:"Next question"}, kSee:{tr:"Sonucumu gör",en:"See my result"}, kSubmit:{tr:"Cevapla",en:"Answer"},
   kQ:{tr:"Soru {i}/{n}",en:"Question {i}/{n}"}, kSoFar:{tr:"{r}/{n} doğru",en:"{r}/{n} right"},
   kRight:{tr:"Doğru! ({s} sn)",en:"Correct! ({s} s)"}, kWrong:{tr:"Yanlış.",en:"Wrong."}, kTimeout:{tr:"Süre doldu.",en:"Time is up."},
@@ -1083,6 +1197,11 @@ const QT={
   lateWhen:{tr:"Gecikmeli test {d} tarihinde açılacak. Aynı sorular, ne kadarını hatırladığınızı gösterir.",en:"The delayed test will open on {d}. The same questions show how much you remember."},
   lateNoPost:{tr:"Gecikmeli test, son testten {n} gün sonra açılır.",en:"The delayed test opens {n} days after the post-test."},
   lateOpen:{tr:"Gecikmeli test açıldı.",en:"The delayed test is open."},
+  lateDeck:{tr:"Gecikmeli test, «{t}» son testinden {n} gün sonra açılır. Ünitenin bütün kısımlarından sorular sorulur.",en:"The delayed test opens {n} days after the post-test of “{t}”. It has items from every part of the unit."},
+  lateNoPostD:{tr:"Gecikmeli test, «{t}» son testinden {n} gün sonra açılır.",en:"The delayed test opens {n} days after the post-test of “{t}”."},
+  nowLateD:{tr:"«{t}» son testinden sonra",en:"after the post-test of “{t}”"},
+  nowWaitD:{tr:"Şimdilik yapılacak adım yok. Gecikmeli test, «{t}» son testinden sonra açılır.",en:"Nothing to do for now. The delayed test opens after the post-test of “{t}”."},
+  latePartsT:{tr:"bölümler:",en:"parts:"},
   lateDone:{tr:"Gecikmeli test tamamlandı ({z}).",en:"Delayed test completed ({z})."},
   wcount:{tr:"Kelime sayısı: {n} (puanlama için en az 10)",en:"Word count: {n} (at least 10 for scoring)"},
   noneAns:{tr:"Hiç cevap yok. Önce soruları cevaplayın.",en:"No answers yet. Answer the questions first."},
@@ -1110,27 +1229,47 @@ const MP=[{k:"learned",tr:"Bugün öğrendiğim en önemli şey:",en:"The most i
 const qt=(k,o)=>{let s=(QT[k][LANG]||QT[k].tr); if(o) for(const p in o) s=s.split("{"+p+"}").join(o[p]); return s;};
 const LU="ABCDEFGH", ll="abcdefgh", r2=v=>Math.round(v*100)/100, nf=v=>dec(r2(v),Number.isInteger(r2(v))?0:(Number.isInteger(r2(v)*10)?1:2));
 const MODES=["pre","mid","post","late"].filter(m=>TESTS[m]);
-/* mini-quiz rounds (2026-11g): a 2026-11f flat list of items is read as one round (checkMid reports it) */
-const ROUNDS=(Array.isArray(QUIZ_MID)&&QUIZ_MID.length&&QUIZ_MID[0]&&QUIZ_MID[0].type)?[{items:QUIZ_MID}]:(QUIZ_MID||[]).map(r=>({items:(r&&r.items)||[]}));
+/* decks (2026-11q): DK = the decks; without DECKS one deck made from QUIZ and QUIZ_MID (MULTI false: keys, links and tabs as 2026-11p) */
+const MULTI=Array.isArray(DECKS)&&DECKS.length>0;
+const DK=MULTI?DECKS.map(D=>({key:(D&&D.key)||"",title:(D&&D.title)||null,QUIZ:(D&&D.QUIZ)||[],QUIZ_MID:(D&&D.QUIZ_MID)||[],late:D&&D.late})):[{key:"",title:null,QUIZ,QUIZ_MID}];
+const ND=DK.length;
+let kd=0;   // deck shown on the test tab (0 … ND−1)
+const QZ=d=>DK[d].QUIZ;
+const sk=(m,d)=>MULTI&&(m==="pre"||m==="post")?m+(d+1):m;   // storage key: pre / post (one deck) or pre1, post1 … (decks)
+const deckName=d=>tx(DK[d].title)||String(d+1);
+/* delayed test with decks (2026-12b): k items per deck (LATE_CAP ÷ decks, at least 1, at most all), chosen by the deck's
+   late:[item numbers]; a missing or wrong list gives the first k items (checkLate names it in the console) */
+const LATEK=DK.map(D=>MULTI?Math.min(D.QUIZ.length,Math.max(1,Math.floor((typeof LATE_CAP==="number"&&LATE_CAP>0?LATE_CAP:12)/DK.length))):D.QUIZ.length);
+const lateOk=(D,k)=>Array.isArray(D.late)&&D.late.length===k&&new Set(D.late).size===k&&D.late.every(n=>Number.isInteger(n)&&n>=1&&n<=D.QUIZ.length);
+const LATEIDX=DK.map((D,d)=>{ const k=LATEK[d]; return k===D.QUIZ.length?D.QUIZ.map((_,i)=>i):lateOk(D,k)?D.late.slice().sort((a,b)=>a-b).map(n=>n-1):D.QUIZ.slice(0,k).map((_,i)=>i); });
+const LATESET=MULTI?DK.flatMap((D,d)=>LATEIDX[d].map(i=>D.QUIZ[i])):QUIZ;   // delayed test: k items of each deck, in deck order
+const LOFF=LATEIDX.map((_,d)=>LATEIDX.slice(0,d).reduce((a,x)=>a+x.length,0));
+const isLate=set=>MULTI&&set===LATESET;
+/* mini-quiz rounds (2026-11g): a 2026-11f flat list of items is read as one round (checkMid reports it); one numbering over the decks (2026-11q) */
+const isFlat=Q=>Array.isArray(Q)&&Q.length&&Q[0]&&Q[0].type;
+const ROUNDS=DK.flatMap((D,d)=>(isFlat(D.QUIZ_MID)?[{items:D.QUIZ_MID}]:(D.QUIZ_MID||[]).map(r=>({items:(r&&r.items)||[],story:(r&&r.story)||null}))).map(R=>Object.assign(R,{d})));   // story (2026-11h, T1): one line that ties the 3 items to one person or situation; d = deck
+const RS=()=>(ROUNDS[kr-1]||{}).story, rsHtml=()=>RS()?`<p class="kstory">${tx(RS())}</p>`:"";
 const NR=ROUNDS.length, MIDS=ROUNDS.flatMap(r=>r.items);
 let kr=1;   // round shown on the test tab (1…NR); 0 = list of rounds
 const mk=r=>"mid"+r, RQ=()=>(ROUNDS[kr-1]||{items:[]}).items;
-const setOf=m=>m==="mid"?RQ():QUIZ;
+const setOf=m=>m==="mid"?RQ():m==="late"?LATESET:QZ(kd);
+const setFor=(m,d)=>m==="late"?LATESET:QZ(d);
 const isAuto=q=>q.type!=="open";
-const HAS_OPEN=QUIZ.some(q=>!isAuto(q));
+const HAS_OPEN=DK.some(D=>D.QUIZ.some(q=>!isAuto(q)));
 const maxOf=set=>r2(set.filter(isAuto).reduce((a,q)=>a+q.pts,0));
 const nOf=q=>q.type==="mcq"?1:q.type==="match"?tx(q.left).length:q.type==="fill"?q.blanks.length:tx(q.o).length;
 let ST=store.get(KST); if(!ST||typeof ST!=="object") ST={};
 if("mid" in ST){ if(ST.mid&&!ST.mid1) ST.mid1=ST.mid; delete ST.mid; store.set(KST,ST); }   // a 2026-11f mini-quiz result counts as round 1 (stored once)
-["pre","post","late"].concat(ROUNDS.map((_,i)=>mk(i+1))).forEach(m=>{if(!(m in ST)) ST[m]=null;});
+const stKeys=()=>DK.flatMap((_,d)=>[sk("pre",d),sk("post",d)]).concat(["late"],ROUNDS.map((_,i)=>mk(i+1)));
+stKeys().forEach(m=>{if(!(m in ST)) ST[m]=null;});
 const saveST=()=>store.set(KST,ST);
-const curKey=()=>qmode==="mid"?mk(kr):qmode;
-const hashOf=()=>qmode==="mid"?(kr?mk(kr):"mini"):qmode;   // #mid1… for a round, #mini for the list of rounds
+const curKey=()=>qmode==="mid"?mk(kr):sk(qmode,kd);
+const hashOf=()=>qmode==="now"?"now":qmode==="mid"?(kr?mk(kr):"mini"):sk(qmode,kd);   // #mid1… for a round, #mini for the list of rounds
 const hashSync=()=>{ try{ if(location.hash.slice(1)!==hashOf()) history.replaceState(null,"","#"+hashOf()); }catch(e){} };
 let qmode=MODES[0], seq={}, warned=false, devMem=null;   // seq[i] = rows of order item i in the order they were tapped
 const ordAns=(q,i)=>{ const s=seq[i]||[]; return s.concat(tx(q.o).map((_,k)=>k).filter(k=>!s.includes(k))); };   // steps without a number go to the end
 UI.testP={tr:QT.testP_base.tr+(HAS_OPEN?QT.testP_open.tr:"")+(TESTS.mid?QT.testP_mid.tr:"")+(TESTS.late?QT.testP_late.tr.replace("{n}",LATE_DAYS):""),en:QT.testP_base.en+(HAS_OPEN?QT.testP_open.en:"")+(TESTS.mid?QT.testP_mid.en:"")+(TESTS.late?QT.testP_late.en.replace("{n}",LATE_DAYS):"")};
-UI.mode_pre=UI.pre; UI.mode_post=UI.post; UI.mode_mid={tr:"Kısa sınav",en:"Mini-quiz"}; UI.mode_late={tr:"Gecikmeli test",en:"Delayed test"};
+UI.mode_now={tr:"Şimdi",en:"Now"}; UI.mode_pre=UI.pre; UI.mode_post=UI.post; UI.mode_mid={tr:"Kısa sınav",en:"Mini-quiz"}; UI.mode_late={tr:"Gecikmeli test",en:"Delayed test"};
 function countWords(s){return (s||"").split(/[\s,;:.!?()\/\-–—>→←↑↓=+]+/).filter(w=>/\p{L}{2,}|\d/u.test(w)).length;}
 const CODE_RE=/^PHY-[A-Z2-9]{4}$/;
 function myCode(){ let c=store.get("sim-code")||devMem; const old=typeof c==="string"&&c.match(/^NF-([A-Z2-9]{4})$/); if(old){ c="PHY-"+old[1]; store.set("sim-code",c); }
@@ -1149,8 +1288,11 @@ function renderCodeBox(){
   const ps=$("#prog"); if(ps) ps.onchange=()=>{ store.set("sim-program",ps.value||null); if(qmode==="mid"&&kr&&!ST[mk(kr)]) renderQuiz(); else renderCodeBox(); };
 }
 /* ----- delayed test ----- */
-const lateAt=()=>ST.post?ST.post.t+LATE_DAYS*864e5:null;
-const lateOpen=()=>!!ST.post&&Date.now()>=lateAt();
+const posts=()=>DK.map((_,d)=>ST[sk("post",d)]).filter(Boolean);
+const lastPost=()=>ST[sk("post",ND-1)];   // the last deck's post-test (one deck: the post-test)
+const rClosed=r=>!!ST[sk("post",(ROUNDS[r-1]||{d:0}).d)];   // a deck's rounds close after that deck's post-test
+const lateAt=()=>{ const p=posts(); return p.length?Math.max(...p.map(x=>x.t))+LATE_DAYS*864e5:null; };   // 2026-11q: the latest post-test taken
+const lateOpen=()=>posts().length>0&&Date.now()>=lateAt();
 const fmtDate=ms=>new Date(ms).toLocaleDateString(LANG==="en"?"en-GB":"tr-TR",{day:"numeric",month:"long",year:"numeric"});
 /* ----- scoring ----- */
 function grade(set,raw){
@@ -1180,15 +1322,29 @@ const selfOf=(set,rec)=>set.map((q,i)=>q.type==="open"?r2((rec.self[i]||[]).filt
 const GIFT=4;
 const confOf=(q,s,c)=>CONFIDENCE&&isAuto(q)&&c===1?r2(2*s-4*(1-s)):0;
 const confPts=(set,rec)=>r2(set.reduce((a,q,i)=>a+(isAuto(q)?confOf(q,(rec.qs[i]||0)/q.pts,rec.raw.conf[i]):0),0));
-const totMax=set=>Math.min(100,r2(maxOf(set)+(CONFIDENCE?2*set.filter(isAuto).length:0)+GIFT));
-const totalOf=(set,rec)=>cl(r2(rec.auto+confPts(set,rec)+GIFT),0,100);
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+const totMax=set=>isLate(set)?r2(mean(DK.map(D=>totMax(D.QUIZ)))):Math.min(100,r2(maxOf(set)+(CONFIDENCE?2*set.filter(isAuto).length:0)+GIFT));
+const totalOf=(set,rec)=>isLate(set)?r2(mean(lateParts(rec).map(p=>p.tot))):cl(r2(rec.auto+confPts(set,rec)+GIFT),0,100);
+/* delayed test with decks (2026-11q): each deck part is scored as its own test (items + confidence + 4); total = mean of the parts.
+   2026-12b: a part with fewer items than its deck is scaled to 100 (share of its own maximum × 100); a full part is as before */
+function lateParts(rec){ return DK.map((D,d)=>{ const o=LOFF[d], n=LATEIDX[d].length, set=LATEIDX[d].map(i=>D.QUIZ[i]), qs=rec.qs.slice(o,o+n);
+  const r={qs, auto:r2(qs.reduce((a,b)=>a+(b||0),0)), raw:{ans:rec.raw.ans.slice(o,o+n), conf:rec.raw.conf.slice(o,o+n)}};
+  if(n===D.QUIZ.length) return {d, set:D.QUIZ, rec:r, tot:totalOf(D.QUIZ,r), max:totMax(D.QUIZ)};
+  const M=r2(maxOf(set)+(CONFIDENCE?2*set.filter(isAuto).length:0)+GIFT), raw=cl(r2(r.auto+confPts(set,r)+GIFT),0,M);
+  return {d, set, rec:r, tot:M>0?r2(100*raw/M):0, max:100}; }); }
 const sgn=v=>v>0?"+"+nf(v):v<0?"−"+nf(-v):"0";
 const totalStr=(set,rec)=>`${nf(totalOf(set,rec))}/${nf(totMax(set))}`;
 /* ----- rendering ----- */
+function modeList(){   // test-tab buttons; with decks: Now · Pre 1 · Kısa sınav · Post 1 · Pre 2 · Post 2 … · Delayed (2026-11q)
+  const L=MODES.length?[{m:"now"}]:[];
+  if(!MULTI) MODES.forEach(m=>L.push({m}));
+  else { DK.forEach((_,d)=>{ if(TESTS.pre) L.push({m:"pre",d}); if(d===0&&TESTS.mid) L.push({m:"mid"}); if(TESTS.post) L.push({m:"post",d}); }); if(TESTS.late) L.push({m:"late"}); }
+  return L;
+}
 function renderModes(){
   const box=$("#qmode"); if(!box) return;
-  box.innerHTML=MODES.map(m=>`<button type="button" data-m="${m}" aria-pressed="${m===qmode}">${t(UI["mode_"+m])}</button>`).join("");
-  box.querySelectorAll("button").forEach(b=>b.onclick=()=>{qmode=b.dataset.m; if(qmode==="mid") kr=NR===1?1:0; renderModes(); renderQuiz(); hashSync(); });
+  box.innerHTML=modeList().map(x=>`<button type="button" data-m="${x.m}"${x.d!=null?` data-d="${x.d}"`:""} aria-pressed="${x.m===qmode&&(x.d==null||x.d===kd)}">${x.d!=null?stepName(x.m,0,x.d):t(UI["mode_"+x.m])}</button>`).join("");
+  box.querySelectorAll("button").forEach(b=>b.onclick=()=>{qmode=b.dataset.m; if(b.dataset.d!=null) kd=+b.dataset.d; if(qmode==="mid") kr=NR===1?1:0; renderModes(); renderQuiz(); hashSync(); });
 }
 function itemHtml(q,i,done){
   const o=q.o?tx(q.o):[], id=`${qmode}-${i}`; let body="";
@@ -1207,7 +1363,7 @@ function itemHtml(q,i,done){
    After checking, the steps are shown in the student's order (right / wrong marks per row). */
 function renderOrder(i,locked){
   const q=setOf(qmode)[i], o=tx(q.o), box=document.getElementById("ord"+i); if(!box) return;
-  if(locked){ const r=ST[qmode].raw.ans[i];
+  if(locked){ const r=ST[curKey()].raw.ans[i];
     box.innerHTML=`<ol class="ord">${r.map((idx,pos)=>`<li class="ordrow" id="ordrow${i}_${pos}"><span class="tnum on">${pos+1}</span><span class="otext"><b>${LU[idx]})</b> ${o[idx]}</span></li>`).join("")}</ol>`; return; }
   const s=seq[i]||(seq[i]=[]);
   box.innerHTML=`<p class="ordhint">${qt("ordHint")}</p><div class="tapord" role="group" aria-label="${qt("type_order")}">`+
@@ -1215,27 +1371,31 @@ function renderOrder(i,locked){
     `</div><div class="ordbar"><button type="button" class="btn ghost" data-oclear="${i}" ${s.length?"":"disabled"}>${qt("ordClear")}</button></div>`;
 }
 function gateHtml(){
-  if(qmode==="pre"&&!ST.pre&&ST.post) return qt("preClosed");
-  if(qmode==="mid"&&kr&&!ST[mk(kr)]&&ST.post) return qt("midClosed");
-  if(qmode==="late"&&!ST.late&&!lateOpen()) return ST.post?qt("lateWhen",{d:fmtDate(lateAt())}):qt("lateNoPost",{n:LATE_DAYS});
+  if(qmode==="pre"&&!ST[sk("pre",kd)]&&ST[sk("post",kd)]) return qt("preClosed");
+  if(qmode==="mid"&&kr&&!ST[mk(kr)]&&rClosed(kr)) return qt("midClosed");
+  if(qmode==="late"&&!ST.late&&!lateOpen()) return lateAt()?lateWhenStr():qt(MULTI?"lateNoPostD":"lateNoPost",{n:LATE_DAYS,t:deckName(ND-1)});
   return "";
 }
+const deckBtn=d=>MULTI?` data-deck="${d}"`:"";
+/* with decks, before the last deck's post-test: "the delayed test opens after the last deck" (Q2-A of 2026-11-20) */
+const lateWhenStr=()=>MULTI&&!lastPost()?qt("lateDeck",{n:LATE_DAYS,t:deckName(ND-1)}):qt("lateWhen",{d:fmtDate(lateAt())});
 function noteHtml(){
-  const rec=ST[qmode];
-  if(qmode==="pre"&&rec&&!ST.post) return `${qt("toPost",{x:totalStr(QUIZ,rec)})} ${qt("lockPre")} <button class="btn ghost" type="button" data-go="test" data-mode="post">${qt("goPost")}</button>`;
-  if(qmode==="post"&&!rec) return (ST.pre?"":qt("noPre")+" ")+qt("oneTry");
-  if(qmode==="post"&&rec&&TESTS.late) return qt("postDone",{y:totalStr(QUIZ,rec)})+" "+(lateOpen()?qt("lateOpen"):qt("lateWhen",{d:fmtDate(lateAt())}));
+  const rec=ST[curKey()], pre=ST[sk("pre",kd)], post=ST[sk("post",kd)];
+  if(qmode==="pre"&&rec&&!post) return `${qt("toPost",{x:totalStr(QZ(kd),rec)})} ${qt("lockPre")} <button class="btn ghost" type="button" data-go="test" data-mode="post"${deckBtn(kd)}>${qt("goPost")}</button>`;
+  if(qmode==="post"&&!rec) return (pre?"":qt("noPre")+" ")+qt("oneTry");
+  if(qmode==="post"&&rec&&TESTS.late) return qt("postDone",{y:totalStr(QZ(kd),rec)})+" "+(lateOpen()?qt("lateOpen"):lateWhenStr());
   return rec?"":qt("oneTry");
 }
 function renderQuiz(){
-  clearInterval(kTick); if(qmode==="mid") return renderKahoot();
-  const set=setOf(qmode), rec=ST[qmode], done=!!rec, f=$("#quiz"); warned=false;
+  clearInterval(kTick); if(qmode==="now") return renderNow(); if(qmode==="mid") return renderKahoot();
+  const set=setOf(qmode), rec=ST[curKey()], done=!!rec, f=$("#quiz"); warned=false;
   const g=gateHtml(); if(g&&!done){ f.innerHTML=`<div class="q qnote">${g}</div>`; testNote(); renderCodeBox(); return; }
   set.forEach((q,i)=>{ if(q.type==="order") seq[i]=[]; });
   const note=noteHtml();
-  f.innerHTML=(note?`<div class="q qnote" id="qnote">${note}</div>`:"")+`<div class="q scorebox" id="qscorebox" role="note">${qt(CONFIDENCE?"scoreBox":"scoreBoxGift")}</div>`+set.map((q,i)=>itemHtml(q,i,done)).join("")+
+  const dh=MULTI&&qmode!=="late"?`<div class="q qnote deckhead"><b>${esc(deckName(kd))}</b></div>`:"";   // 2026-11q: deck title above the test
+  f.innerHTML=dh+(note?`<div class="q qnote" id="qnote">${note}</div>`:"")+`<div class="q scorebox" id="qscorebox" role="note">${qt(CONFIDENCE?"scoreBox":"scoreBoxGift")}</div>`+set.map((q,i)=>itemHtml(q,i,done)).join("")+
     `<div class="q"><div class="blankwarn" id="qwarn" role="alert" hidden></div><div class="score">${done?"":`<button class="btn" type="submit" id="qsubmit">${qt("check")}</button><button class="btn ghost" type="button" id="qclear">${qt("clear")}</button>`}<span id="qres"></span></div>`+
-    `<div class="topics" id="qtopics" hidden></div><div class="surewrong" id="qsure" hidden></div><div class="compare" id="qcmp" style="margin-top:12px"></div>`+
+    `<div class="topics" id="qtopics" hidden></div><div class="remplan" id="qrem" hidden></div><div class="latebox" id="qlate" hidden></div><div class="surewrong" id="qsure" hidden></div><div class="compare" id="qcmp" style="margin-top:12px"></div>`+
     `<div class="fbform" id="fbform" hidden></div><div class="sendbox" id="sendbox" hidden><button class="btn" type="button" id="qsend">${qt("send")}</button><span id="sendmsg" role="status"></span></div></div>`;
   set.forEach((q,i)=>{ if(q.type==="order") renderOrder(i,done); });
   if(done) showResult(set,rec); else $("#qclear").onclick=()=>renderQuiz();
@@ -1281,9 +1441,14 @@ function showResult(set,rec){
   // topic feedback (all modes)
   const tp=topics(set,rec), tb=$("#qtopics");
   if(tp.length){ tb.hidden=false; tb.innerHTML=`<b>${qt("topicsT")}</b><ul>${tp.map(x=>`<li><span class="tm ${x.mark==="✓"?"ok":x.mark==="~"?"mid":"bad"}">${x.mark}</span> ${x.label}</li>`).join("")}</ul><small>${qt("topicHint")}</small>`; }
+  // F1 remediation plan: post-test key screen, only topics marked ✗ or ~ (none → no block)
+  const weak=tp.filter(x=>x.mark!=="✓"), rb=$("#qrem");
+  if(qmode==="post"&&weak.length){ const steps=QT.remSteps[LANG].concat(TESTS.late?[qt("remLate",{n:LATE_DAYS})]:[]);
+    rb.hidden=false; rb.innerHTML=`<b>${qt("remT")}</b><p>${qt("remFor")} ${weak.map(x=>`<a href="#${x.m}" data-go="${x.m}"><span class="tm ${x.mark==="~"?"mid":"bad"}">${x.mark}</span>${x.label}</a>`).join(" · ")}</p><ol>${steps.map(x=>`<li>${x}</li>`).join("")}</ol>`; }
   // confidence: sure but wrong (keyed modes only; in the pre-test it would hint at the key)
   if(CONFIDENCE&&keyed){ const sw=set.map((q,i)=>isAuto(q)&&rec.raw.conf[i]===1&&rec.qs[i]<q.pts?i+1:null).filter(Boolean);
     if(sw.length){ const el=$("#qsure"); el.hidden=false; el.textContent=qt("sureWrong",{list:sw.join(", ")}); } }
+  if(qmode==="post") renderLateBox($("#qlate"));
   if(qmode==="post"&&(FEEDBACK||MINUTE)) renderFb(rec);
   updateTotal();
   $("#sendbox").hidden=false;
@@ -1297,27 +1462,99 @@ function renderFb(rec){
     (MINUTE?MP.map(x=>`<label class="mp" for="mp-${x.k}">${x[LANG]}</label><textarea id="mp-${x.k}" data-mp="${x.k}" rows="2" ${rec.sent?"readonly":""}>${(rec.mp[x.k]||"").replace(/</g,"&lt;")}</textarea>`).join(""):"");
 }
 function updateTotal(){
-  const rec=ST[qmode], el=$("#qres"); if(!rec||!el) return; const set=setOf(qmode);
-  const parts=[`${qt("totItems")} ${nf(rec.auto)}/${nf(maxOf(set))}`].concat(CONFIDENCE?[`${qt("totConf")} ${sgn(confPts(set,rec))}`]:[],[`${qt("totGift")} ${GIFT}`]);
+  const rec=ST[curKey()], el=$("#qres"); if(!rec||!el) return; const set=setOf(qmode);
+  const parts=[`${qt("totItems")} ${nf(rec.auto)}/${nf(maxOf(set))}`].concat(CONFIDENCE?[`${qt("totConf")} ${sgn(confPts(set,rec))}`]:[],[`${qt("totGift")} ${GIFT}`],
+    isLate(set)?[qt("latePartsT")+" "+lateParts(rec).map(p=>`${esc(deckName(p.d))}: ${nf(p.tot)}/${nf(p.max)}`).join(" · ")]:[]);   // 2026-11q: total = mean of the deck parts
   el.innerHTML=`<span class="big">${qt("totT")} ${totalStr(set,rec)}</span> <span class="tparts">${parts.join(" · ")}</span>`+(HAS_OPEN?` <span class="tnote">(${qt("autoNote")})</span>`:"");
   set.forEach((q,i)=>{ if(q.type!=="open"||qmode==="pre") return; const s=document.getElementById("self"+i); if(s) s.textContent=qt("selfPts",{x:nf(selfOf(set,rec)[i]),m:nf(q.pts)}); });
   const n=$("#qnote"); if(n) n.innerHTML=noteHtml();
   showCompare(); testNote();
+}
+/* ----- "Şimdi / Now" page (2026-11j): one QR per lecture opens #now; the next step is suggested, every step can be opened ----- */
+const stepName=(m,r,d)=>m==="mid"?(NR>1?`${t(UI.mode_mid)} ${r}`:t(UI.mode_mid)):t(UI["mode_"+m])+(MULTI&&(m==="pre"||m==="post")?" "+((d||0)+1):"");
+function nextStep(){   // with decks (2026-11q): deck 1 pre → its rounds → deck 1 post → deck 2 pre … → delayed
+  const run=store.get(KRUN); if(run&&MODES.includes("mid")) return {m:"mid",r:run.r||1};   // a started round first
+  for(let d=0;d<ND;d++){ const post=ST[sk("post",d)];
+    if(MODES.includes("pre")&&!ST[sk("pre",d)]&&!post) return {m:"pre",d};
+    if(MODES.includes("mid")&&!post) for(let r=1;r<=NR;r++) if(ROUNDS[r-1].d===d&&!ST[mk(r)]) return {m:"mid",r};
+    if(MODES.includes("post")&&!post) return {m:"post",d}; }
+  if(MODES.includes("late")&&!ST.late&&lateOpen()) return {m:"late"};
+  return null;
+}
+function nowStatus(m,d){
+  const rec=ST[sk(m,d)];
+  if(rec) return `<span class="tm ok">✓</span> ${qt("nowDone")} · ${totalStr(setFor(m,d),rec)}`;
+  if(m==="pre"&&ST[sk("post",d)]) return `<small>${qt("kClosed")}</small>`;
+  if(m==="late"&&!lateOpen()) return `<small>${lateAt()?(MULTI&&!lastPost()?qt("nowLateD",{t:esc(deckName(ND-1))}):qt("nowLate",{d:fmtDate(lateAt())})):qt(MULTI?"nowLateD":"nowLateN",{n:LATE_DAYS,t:esc(deckName(ND-1))})}</small>`;
+  return `<small>${qt("nowOpen")}</small>`;
+}
+function renderNow(){
+  const f=$("#quiz"), nx=nextStep(); renderCodeBox(); testNote();
+  const isNx=(m,r,d)=>nx&&nx.m===m&&(m!=="mid"||nx.r===r)&&(nx.d==null||nx.d===d);
+  const row=(m,d)=>{ if(m==="mid"){ const rs=ROUNDS.map((R,i)=>({R,r:i+1})).filter(x=>x.R.d===d); if(!rs.length) return "";
+      return `<li><span class="nowlab">${t(UI.mode_mid)}</span><span class="nowrounds">`+
+      rs.map(({r})=>{ const done=!!ST[mk(r)], cl=done?"done":rClosed(r)?"closed":isNx("mid",r)?"next":"";
+        return `<button type="button" class="btn ghost ${cl}" data-step="mid" data-r="${r}" aria-label="${stepName("mid",r)}${done?" ✓":""}">${r}${done?"✓":""}</button>`; }).join("")+`</span></li>`; }
+    return `<li><button type="button" class="btn ghost${isNx(m,0,d)?" next":""}" data-step="${m}"${MULTI&&m!=="late"?` data-d="${d}"`:""}>${stepName(m,0,d)}</button> ${nowStatus(m,d)}</li>`; };
+  const list=MULTI?DK.map((_,d)=>`<li class="nowdeck"><b>${esc(deckName(d))}</b></li>`+MODES.filter(m=>m!=="late").map(m=>row(m,d)).join("")).join("")+(MODES.includes("late")?row("late",0):"")
+    :MODES.map(m=>row(m,0)).join("");
+  f.innerHTML=`<div class="q nowpage"><h3 class="kh">${qt("nowT")}</h3><p>${qt("nowHint")}</p>`+
+    (nx?`<button type="button" class="btn nownext" data-step="${nx.m}" data-r="${nx.r||""}"${nx.d!=null&&MULTI?` data-d="${nx.d}"`:""}>${qt("nowNext",{s:stepName(nx.m,nx.r,nx.d)})}</button>`:`<p class="nowall">${TESTS.late&&posts().length&&!ST.late?(MULTI&&!lastPost()?qt("nowWaitD",{t:esc(deckName(ND-1))}):qt("nowWait",{d:fmtDate(lateAt())})):qt("nowAll")}</p>`)+
+    `<ul class="nowlist">${list}</ul>`+
+    `<div class="latebox" id="qlate" hidden></div>`+(MODES.includes("mid")?`<p class="nowlect"><a href="#board">${qt("nowBoard")}</a></p>`:"")+`</div><div class="compare" id="qcmp"></div>`;
+  renderLateBox($("#qlate"));
+  f.querySelectorAll("[data-step]").forEach(b=>b.onclick=()=>{ qmode=b.dataset.step; if(qmode==="mid") kr=+b.dataset.r||1; if(b.dataset.d) kd=+b.dataset.d; renderModes(); renderQuiz(); hashSync(); window.scrollTo({top:0}); });
+  showCompare();
+  const np=f.querySelector(".nowpage"); if(np&&np.scrollIntoView){ const go=()=>np.scrollIntoView({block:"start"}); requestAnimationFrame(go); setTimeout(go,250); }   // again after the browser restores an old scroll position on reload   // Q26-A: the "next" button is visible on a phone
+}
+/* ----- delayed-test reminder (2026-11j; Q28-C): calendar (nothing sent) or e-mail (Apps Script tab "reminders", apart from the results) ----- */
+const KREM=PFX+"-remreq";   // only the date of a requested e-mail is kept in the browser, never the address
+const pad2=n=>("0"+n).slice(-2), ymdC=d=>`${d.getFullYear()}${pad2(d.getMonth()+1)}${pad2(d.getDate())}`;
+const lateUrl=()=>location.href.split("#")[0]+"#late";
+const icsEsc=v=>String(v).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n");
+function icsText(){ const d=new Date(lateAt()), e=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1), now=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";
+  const ti=qt("calTitle",{t:document.title}), de=qt("calDesc",{u:lateUrl()});
+  return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Physiology simulators//TR","BEGIN:VEVENT","UID:"+Math.random().toString(36).slice(2)+"-late@sim","DTSTAMP:"+now,
+    "DTSTART;VALUE=DATE:"+ymdC(d),"DTEND;VALUE=DATE:"+ymdC(e),"SUMMARY:"+icsEsc(ti),"DESCRIPTION:"+icsEsc(de),"URL:"+lateUrl(),
+    "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+icsEsc(ti),"TRIGGER:PT9H","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n")+"\r\n"; }
+function gcalUrl(){ const d=new Date(lateAt()), e=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1);
+  return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(qt("calTitle",{t:document.title}))+"&dates="+ymdC(d)+"/"+ymdC(e)+"&details="+encodeURIComponent(qt("calDesc",{u:lateUrl()})); }
+function renderLateBox(el){
+  if(!el) return; if(!(TESTS.late&&lastPost()&&!ST.late&&!lateOpen())){ el.hidden=true; return; }   // 2026-11q (Q2-A): after the last deck's post-test only
+  const dd=fmtDate(lateAt()), req=store.get(KREM);
+  el.hidden=false;
+  el.innerHTML=`<b>${qt("lrT")}</b><p>${qt("lrP",{d:dd})}</p><div class="score">`+
+    `<a class="btn" id="calics" download="gecikmeli-test.ics" href="data:text/calendar;charset=utf-8,${encodeURIComponent(icsText())}">${qt("calIcs")}</a>`+
+    `<a class="btn ghost" id="calg" target="_blank" rel="noopener" href="${gcalUrl()}">${qt("calG")}</a></div>`+
+    (req?`<p class="mailok">${qt("mailDone",{d:dd})}</p>`:
+    `<div class="mailrem"><label for="remmail">${qt("mailL")}</label> <input id="remmail" type="email" maxlength="120" autocomplete="email" placeholder="ad@ornek.com">`+
+    `<label class="consent"><input type="checkbox" id="remok"> <span>${qt("mailConsent")}</span></label>`+
+    `<div class="score"><button class="btn ghost" type="button" id="remsend" ${SHEET_URL?"":"disabled"}>${qt("mailBtn")}</button><span id="remmsg" role="status">${SHEET_URL?"":`<span class="testmode">${qt("testMode")}</span>`}</span></div></div>`);
+  const b=el.querySelector("#remsend"); if(b) b.onclick=async()=>{
+    const v=(el.querySelector("#remmail").value||"").trim(), m=el.querySelector("#remmsg");
+    if(!/^[A-Za-z0-9][^\s@<>",;=]*@[^\s@<>",;=]+\.[A-Za-z]{2,}$/.test(v)||v.length>120){ m.textContent=qt("mailBad"); return; }
+    if(!el.querySelector("#remok").checked){ m.textContent=qt("mailNeed"); return; }
+    b.disabled=true; m.textContent=qt("sending");
+    try{ await fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({schema:"rem",course:COURSE,email:v,days:LATE_DAYS,lang:LANG})});   // no code, no scores
+      store.set(KREM,{d:ymdC(new Date(lateAt()))}); el.querySelector(".mailrem").outerHTML=`<p class="mailok">${qt("mailOK",{d:dd})}</p>`;
+    }catch(err){ b.disabled=false; m.textContent=qt("sendFail"); } };
 }
 function showCompare(){
   const el=$("#qcmp"); if(!el) return; let h="";
   ["pre","mid","post","late"].forEach(m=>{
     if(m==="mid"){ let r=0,n=0,k=0; ROUNDS.forEach((R,i)=>{ const x=ST[mk(i+1)]; if(x){ r+=x.auto; n+=R.items.length; k++; } });   // one pill for all rounds
       if(k) h+=`<span class="pill">${t(UI.mode_mid)}: ${qt("kPill",{r,n,k})}</span>`; return; }
-    if(ST[m]) h+=`<span class="pill">${t(UI["mode_"+m])}: ${totalStr(setOf(m),ST[m])}</span>`; });
-  if(ST.pre&&ST.post){const d=r2(totalOf(QUIZ,ST.post)-totalOf(QUIZ,ST.pre)); h+=`<span class="pill" style="color:var(--ok)">${d>=0?"+":""}${nf(d)} ${qt("pts")}</span>`;}
+    (m==="late"?[0]:DK.map((_,d)=>d)).forEach(d=>{ const x=ST[sk(m,d)]; if(x) h+=`<span class="pill">${stepName(m,0,d)}: ${totalStr(setFor(m,d),x)}</span>`; }); });
+  DK.forEach((_,k)=>{ const a=ST[sk("pre",k)], b=ST[sk("post",k)];   // gain per deck (2026-11q)
+    if(a&&b){const d=r2(totalOf(QZ(k),b)-totalOf(QZ(k),a)); h+=`<span class="pill" style="color:var(--ok)">${MULTI?(k+1)+": ":""}${d>=0?"+":""}${nf(d)} ${qt("pts")}</span>`;} });
   el.innerHTML=h;
 }
 function testNote(){
   const el=document.getElementById("testnote"); if(!el) return; let h="";
-  if(ST.late) h=qt("lateDone",{z:totalStr(QUIZ,ST.late)});
-  else if(ST.post) h=TESTS.late?(lateOpen()?`<span>${qt("lateOpen")}</span> <button class="btn" type="button" data-go="test" data-mode="late">${qt("goLate")}</button>`:qt("postDone",{y:totalStr(QUIZ,ST.post)})+" "+qt("lateWhen",{d:fmtDate(lateAt())})):qt("postDone",{y:totalStr(QUIZ,ST.post)});
-  else if(ST.pre) h=`<span>${qt("toPost",{x:totalStr(QUIZ,ST.pre)})}</span> <button class="btn" type="button" data-go="test" data-mode="post">${qt("goPost")}</button>`;
+  const pre=ST[sk("pre",kd)], post=ST[sk("post",kd)], pd=DK.map((_,d)=>d).filter(d=>ST[sk("post",d)]), py=pd.length?pd.includes(kd)?kd:pd[pd.length-1]:0;   // py: deck of the post-test named in the note
+  if(ST.late) h=qt("lateDone",{z:totalStr(LATESET,ST.late)});
+  else if(pre&&!post) h=`<span>${qt("toPost",{x:totalStr(QZ(kd),pre)})}</span> <button class="btn" type="button" data-go="test" data-mode="post"${deckBtn(kd)}>${qt("goPost")}</button>`;
+  else if(pd.length){ const y=totalStr(QZ(py),ST[sk("post",py)]); h=TESTS.late?(lateOpen()?`<span>${qt("lateOpen")}</span> <button class="btn" type="button" data-go="test" data-mode="late">${qt("goLate")}</button>`:qt("postDone",{y})+" "+lateWhenStr()):qt("postDone",{y}); }
   el.hidden=!h; el.innerHTML=h;
 }
 function readRaw(set){
@@ -1345,12 +1582,12 @@ function blankList(set,raw){
 const isEmpty=(set,raw)=>set.every((q,i)=>{ const r=raw.ans[i]; return q.type==="mcq"?r<0:q.type==="order"?!(seq[i]||[]).length:q.type==="open"?!countWords(r):r.every(v=>v===null); });
 function finish(set,raw){
   const qs=grade(set,raw);
-  ST[qmode]={raw, qs, auto:r2(qs.reduce((a,b)=>a+(b||0),0)), self:{}, fb:null, mp:null, sent:false, t:Date.now()};
+  ST[curKey()]={raw, qs, auto:r2(qs.reduce((a,b)=>a+(b||0),0)), self:{}, fb:null, mp:null, sent:false, t:Date.now()};
   saveST(); renderQuiz();
   const el=$("#qres"); if(el) el.scrollIntoView({block:"center",behavior:"smooth"});
 }
 $("#quiz").addEventListener("submit",e=>{
-  e.preventDefault(); if(qmode==="mid"||ST[qmode]) return; const set=setOf(qmode);
+  e.preventDefault(); if(qmode==="now"||qmode==="mid"||ST[curKey()]) return; const set=setOf(qmode);
   const r=readRaw(set), wbox=$("#qwarn");
   if(!progOK()){ wbox.hidden=false; wbox.textContent=qt("progNeed"); $("#rumuzbox").scrollIntoView({block:"center",behavior:"smooth"}); return; }
   if(isEmpty(set,r)){ wbox.hidden=false; wbox.textContent=qt("noneAns"); return; }
@@ -1364,24 +1601,25 @@ $("#quiz").addEventListener("submit",e=>{
   }
   finish(set,r);
 });
-$("#quiz").addEventListener("click",e=>{ if(qmode==="mid"||ST[qmode]) return;
+$("#quiz").addEventListener("click",e=>{ if(qmode==="now"||qmode==="mid"||ST[curKey()]) return;
   const c=e.target.closest("[data-oclear]");
   if(c){ const i=+c.dataset.oclear; seq[i]=[]; renderOrder(i,false); const f=document.querySelector(`#ord${i} [data-tap]`); if(f) f.focus(); return; }
   const b=e.target.closest("[data-tap]"); if(!b) return;
   const i=+b.dataset.q, k=+b.dataset.tap, s=seq[i]||(seq[i]=[]), at=s.indexOf(k);
   if(at>=0) s.splice(at,1); else s.push(k);          // a numbered step loses its number; later numbers move down
   renderOrder(i,false); const nb=document.querySelector(`#ord${i} [data-tap="${k}"]`); if(nb) nb.focus(); });
-$("#quiz").addEventListener("change",e=>{ const el=e.target, rec=ST[qmode]; if(!rec||rec.sent) return;
+$("#quiz").addEventListener("change",e=>{ const el=e.target, rec=ST[curKey()]; if(!rec||rec.sent) return;
   if(el.dataset.rb!==undefined){ const i=+el.dataset.q; rec.self[i]=rec.self[i]||[]; rec.self[i][+el.dataset.rb]=el.checked; saveST(); updateTotal(); }
   if(el.dataset.fb!==undefined){ rec.fb=rec.fb||{}; rec.fb[el.dataset.fb]=+el.value; saveST(); } });
 $("#quiz").addEventListener("input",e=>{ const el=e.target;
-  if(el.dataset.mp!==undefined){ const rec=ST[qmode]; if(rec&&!rec.sent){ rec.mp=rec.mp||{}; rec.mp[el.dataset.mp]=el.value.slice(0,1000); saveST(); } return; }
+  if(el.dataset.mp!==undefined){ const rec=ST[curKey()]; if(rec&&!rec.sent){ rec.mp=rec.mp||{}; rec.mp[el.dataset.mp]=el.value.slice(0,1000); saveST(); } return; }
   if(el.tagName!=="TEXTAREA"||el.dataset.q===undefined) return; const w=document.getElementById("wc"+el.dataset.q); if(w) w.textContent=qt("wcount",{n:countWords(el.value)}); warned=false; });
 /* ----- M6 mini-quiz (Kahoot style). The phone measures time (Date.now when the question appears), so a slow
    connection does not change the score. The phone shows right/wrong and time; the POINTS are calculated on the
    board (#board) when the group has answered (Q84-A):
      P = share of the round who answered right (time-out = wrong); S = 1 − time/limit
      right: 500 + 500 × (2 − P) × S      wrong: 0
+     streak bonus (2026-11h, Apps Script 2026-11h): 2nd right answer in a row +100, 3rd +200 (inside one round)
    One run per browser; progress is saved after every step, so a reload continues the same question with the
    time that is left. ----- */
 const KRUN=KST+"-mid", KLIM={tf:10,mcq:20,fill:20,match:30};
@@ -1408,7 +1646,7 @@ function kList(){   // list of rounds (the "Kısa sınav" button when there are 
   f.innerHTML=`<div class="q kq"><h3 class="kh">${qt("kList")}</h3><p>${qt("kListHint")}</p><ul class="klist kround">`+
     ROUNDS.map((R,i)=>{ const r=i+1, rec=ST[mk(r)];
       return `<li><button type="button" class="btn ghost" data-kr="${r}">${qt("kRound",{r,n:NR})}</button> `+
-        (rec?`<span class="tm ok">✓</span> ${qt("kSum",{r:rec.auto,n:R.items.length})}`:ST.post?`<small>${qt("kClosed")}</small>`:"")+`</li>`; }).join("")+`</ul></div>`;
+        (rec?`<span class="tm ok">✓</span> ${qt("kSum",{r:rec.auto,n:R.items.length})}`:rClosed(r)?`<small>${qt("kClosed")}</small>`:"")+`</li>`; }).join("")+`</ul></div>`;
   f.querySelectorAll("[data-kr]").forEach(b=>b.onclick=()=>{ kr=+b.dataset.kr; hashSync(); renderKahoot(); });
   showCompare();
 }
@@ -1420,7 +1658,7 @@ function renderKahoot(){
   const g=gateHtml(); if(g&&!rec){ f.innerHTML=`<div class="q qnote">${g}</div>${NR>1?`<div class="score">${kBack()}</div>`:""}`; kBackOn(); testNote(); renderCodeBox(); return; }
   renderCodeBox(); testNote();
   if(rec) return kDone();
-  if(!run){ f.innerHTML=`<div class="q kq"><h3 class="kh">${kHead()}</h3><p>${qt("kIntro",{n})}</p>`+
+  if(!run){ f.innerHTML=`<div class="q kq"><h3 class="kh">${kHead()}</h3>${rsHtml()}<p>${qt("kIntro",{n})}</p>`+
       `<div class="score"><button class="btn" type="button" id="kstart" ${progOK()?"":"disabled"}>${qt("kStart")}</button>${kBack()}${progOK()?"":`<span class="testmode">${qt("progNeed")}</span>`}</div></div>`;
     kBackOn(); $("#kstart").onclick=()=>{ store.set(KRUN,{r:kr,i:0,ans:[],ms:[],ok:[],ph:"q",t0:null}); renderKahoot(); }; return; }
   if(run.i>=n) return kFinish(run);
@@ -1437,7 +1675,7 @@ function kQuestion(run){
   if(q.type==="fill"){ const sg=tx(q.segs); body=`<p class="kstmt">${sg[0]}<span class="kblank">____</span>${sg[1]||""}</p><div class="kopts">${tx(q.blanks[0].o).map((x,k)=>`<button type="button" class="kopt" data-k="${k}">${x}</button>`).join("")}</div>`; }
   if(q.type==="match") body=`<div class="match">${tx(q.left).map((h,j)=>`<div class="mrow"><label for="ksel-${j}"><b>${j+1}.</b> ${h}</label><select id="ksel-${j}"><option value="">${qt("choose")}</option>${o.map((x,k)=>`<option value="${k}">${ll[k]}) ${x}</option>`).join("")}</select></div>`).join("")}</div><div class="score"><button class="btn" type="button" id="kgo">${qt("kSubmit")}</button></div>`;
   f.innerHTML=`<div class="q kq"><div class="khead"><span>${NR>1?qt("kRound",{r:kr,n:NR})+" · ":""}${qt("kQ",{i:run.i+1,n})} · ${kSec(q)} ${L("sn","s")}</span><span class="ktime" id="ktime"></span></div>`+
-    `<div class="kbar"><i id="kbar"></i></div><p class="kstem">${tx(q.q)}</p>${body}</div>`;
+    `<div class="kbar"><i id="kbar"></i></div>${rsHtml()}<p class="kstem">${tx(q.q)}</p>${body}</div>`;
   kFocus();
   f.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>kAnswer(q.type==="fill"?[+b.dataset.k]:+b.dataset.k));
   f.querySelectorAll("[data-tf]").forEach(b=>b.onclick=()=>kAnswer([b.dataset.tf==="1"]));
@@ -1488,9 +1726,10 @@ function kPayload(rec,alias){   // one row per student and round (Q134-A): Test 
   cols.push(["Item codes",itemCodes(set)],["Version",VERSION],["Language",LANG]);
   return {schema:2, course:COURSE+"-quiz", alias, test:mk(kr), cols};
 }
-function checkMid(){   // 2026-11g: 1–10 rounds, exactly 3 items per round (Q126-A, Q127-A, Q128-A)
-  if(Array.isArray(QUIZ_MID)&&QUIZ_MID.length&&QUIZ_MID[0]&&QUIZ_MID[0].type) console.error("QUIZ_MID: write rounds: [ {items:[3 items]}, {items:[…]}, … ] (engine 2026-11g); this flat list is read as one round");
-  if(NR<1||NR>10) console.error(`QUIZ_MID: use 1–10 rounds (this file has ${NR})`);
+function checkMid(){   // 2026-11g: exactly 3 items per round (Q126-A, Q127-A, Q128-A); 2026-11q: rounds of all decks; 2026-11r: 1–30 rounds (was 1–10); 2026-12b: 1–60 rounds
+  if(DK.some(D=>isFlat(D.QUIZ_MID))) console.error("QUIZ_MID: write rounds: [ {items:[3 items]}, {items:[…]}, … ] (engine 2026-11g); this flat list is read as one round");
+  if(NR<1||NR>60) console.error(`QUIZ_MID: use 1–60 rounds over all decks (this file has ${NR})`);
+  ROUNDS.forEach((R,ri)=>{ if(R.story&&(!R.story.tr||!R.story.en)) console.error(`QUIZ_MID round ${ri+1}: story needs tr and en`); });
   ROUNDS.forEach((R,ri)=>{
     if(R.items.length!==3) console.error(`QUIZ_MID round ${ri+1}: use exactly 3 items (this round has ${R.items.length})`);
     R.items.forEach((q,i)=>{ const err=m=>console.error(`QUIZ_MID round ${ri+1}, item ${i+1} (${q.type}): ${m}`); const L=x=>(tx(x)||[]).length;
@@ -1505,13 +1744,16 @@ function checkMid(){   // 2026-11g: 1–10 rounds, exactly 3 items per round (Q1
    every 5 s; only the rows of that round (Test = mid1, mid2 …; Apps Script 2026-11g). "Reset (new group)" restarts the time
    window of this round only (e.g. a second class section); the default window is the last 20 minutes (Q136–Q138, Q143-A). ----- */
 const BT={tr:{t:"Kısa sınav · Liderlik tablosu",tr_:"Kısa sınav {r}/{n} · Liderlik tablosu",prev:"‹ Önceki tur",next:"Sonraki tur ›",n:"{n} öğrenci gönderdi",none:"Henüz sonuç yok. Öğrenciler kısa sınavı bitirince burada görünür.",
-    reset:"Sıfırla (yeni grup)",close:"Kapat",q:"Soru {k}: {r}/{n} doğru",formula:"Doğru cevap = 500 + 500 × (2 − P) × hız · P = soruyu doğru yapanların oranı",off:"SHEET_URL boş: tablo yalnızca sonuç gönderen bir simülatörde çalışır.",err:"Bağlantı yok, tekrar deneniyor…",pts:"puan",upd:"Son güncelleme"},
+    reset:"Sıfırla (yeni grup)",close:"Kapat",q:"Soru {k}: {r}/{n} doğru",formula:"Doğru cevap = 500 + 500 × (2 − P) × hız · P = soruyu doğru yapanların oranı",streak:" · Seri bonusu: art arda 2. doğru +100, 3. doğru +200",off:"SHEET_URL boş: tablo yalnızca sonuç gönderen bir simülatörde çalışır.",err:"Bağlantı yok, tekrar deneniyor…",pts:"puan",upd:"Son güncelleme"},
   en:{t:"Mini-quiz · Leaderboard",tr_:"Mini-quiz {r}/{n} · Leaderboard",prev:"‹ Previous round",next:"Next round ›",n:"{n} students sent a result",none:"No results yet. Students appear here when they finish the mini-quiz.",
-    reset:"Reset (new group)",close:"Close",q:"Question {k}: {r}/{n} right",formula:"Right answer = 500 + 500 × (2 − P) × speed · P = share who got the question right",off:"SHEET_URL is empty: the board only works in a simulator that sends results.",err:"No connection, trying again…",pts:"points",upd:"Last update"}};
+    reset:"Reset (new group)",close:"Close",q:"Question {k}: {r}/{n} right",formula:"Right answer = 500 + 500 × (2 − P) × speed · P = share who got the question right",streak:" · Streak bonus: 2nd right in a row +100, 3rd +200",off:"SHEET_URL is empty: the board only works in a simulator that sends results.",err:"No connection, trying again…",pts:"points",upd:"Last update"}};
 let bTimer=null, bR=1;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const bt=(k,v)=>{ let s=BT[LANG][k]; if(v) Object.keys(v).forEach(x=>s=s.replace("{"+x+"}",v[x])); return s; };
 const bTitle=()=>NR>1?bt("tr_",{r:bR,n:NR}):bt("t");
+/* TR | EN inside the box (engine 2026-11m): the box covers the page's own switch */
+const bLangHTML=()=>`<span class="blang" role="group" aria-label="Language">${["tr","en"].map(l=>`<button class="btn ghost" type="button" data-bl="${l}" aria-pressed="${l===LANG}">${l.toUpperCase()}</button>`).join("")}</span>`;
+const bLangBind=el=>el.querySelectorAll("[data-bl]").forEach(b=>b.onclick=()=>{ if(b.dataset.bl!==LANG) setLang(b.dataset.bl); });
 function boardSince(){ const s=store.get(KST+"-board"+bR); return (s&&Date.now()-s<3*3600e3)?s:Date.now()-20*60e3; }   // default: the last 20 minutes
 function showBoard(r){
   bR=Math.min(Math.max(1,r||1),Math.max(1,NR));
@@ -1519,24 +1761,98 @@ function showBoard(r){
   let el=$("#board"); if(!el){ el=document.createElement("div"); el.id="board"; el.setAttribute("role","dialog"); document.body.appendChild(el); }
   el.setAttribute("aria-label",bTitle()); el.hidden=false; document.body.classList.add("boardon");
   const nav=NR>1?`<button class="btn ghost" type="button" id="bprev" ${bR>1?"":"disabled"}>${bt("prev")}</button><button class="btn" type="button" id="bnext" ${bR<NR?"":"disabled"}>${bt("next")}</button>`:"";
-  el.innerHTML=`<div class="bwrap"><div class="bhead"><h2>${bTitle()}</h2><div class="bbtn">${nav}<button class="btn ghost" type="button" id="breset">${bt("reset")}</button><button class="btn ghost" type="button" id="bclose">${bt("close")}</button></div></div>`+
-    `<p class="bcount" id="bcount"></p><ol class="blist" id="blist"></ol><p class="bitems" id="bitems"></p><p class="bnote">${bt("formula")}</p><p class="bnote" id="bnote" role="status"></p></div>`;
-  $("#breset").onclick=()=>{ store.set(KST+"-board"+bR,Date.now()); boardLoad(); };
+  el.innerHTML=`<div class="bwrap"><div class="bhead"><h2>${bTitle()}</h2><div class="bbtn">${bLangHTML()}${nav}<button class="btn ghost" type="button" id="breset">${bt("reset")}</button><button class="btn ghost" type="button" id="bclose">${bt("close")}</button></div></div>`+
+    ((ROUNDS[bR-1]||{}).story?`<p class="bstory">${tx(ROUNDS[bR-1].story)}</p>`:"")+
+    `<p class="bcount" id="bcount"></p><ol class="blist" id="blist"></ol><p class="bitems" id="bitems"></p><p class="bnote" id="bformula">${bt("formula")}</p><p class="bnote" id="bnote" role="status"></p></div>`;
+  bLangBind(el); $("#breset").onclick=()=>{ store.set(KST+"-board"+bR,Date.now()); boardLoad(); };
   if(NR>1){ $("#bprev").onclick=()=>showBoard(bR-1); $("#bnext").onclick=()=>showBoard(bR+1); }
   $("#bclose").onclick=()=>{ clearInterval(bTimer); el.hidden=true; document.body.classList.remove("boardon"); open("giris"); };
   clearInterval(bTimer);
   if(!SHEET_URL){ $("#bnote").textContent=bt("off"); return; }
+  if(bLast.board&&bLast.board.k===bKey()) boardDraw(bLast.board.d);   // 2026-11n: last reply at once
   boardLoad(); bTimer=setInterval(boardLoad,5000);
 }
+const bLast={board:null,sum:null};   // last reply of each box (engine 2026-11n); key = round + the stored "Reset" time ("d" = default window)
+const bKey=()=>bR+":"+(store.get(KST+"-board"+bR)||"d"), sKey=()=>sD+":"+String(store.get(sumK())||"d");
 function boardLoad(){
-  const u=SHEET_URL+(SHEET_URL.includes("?")?"&":"?")+"board="+encodeURIComponent(COURSE+"-quiz")+"&test="+mk(bR)+"&since="+boardSince()+"&n="+BOARD_TOP;
+  const u=SHEET_URL+(SHEET_URL.includes("?")?"&":"?")+"board="+encodeURIComponent(COURSE+"-quiz")+"&test="+mk(bR)+"&since="+boardSince()+"&n="+BOARD_TOP+"&streak=1";   // streak bonus (Apps Script 2026-11h; an older script ignores it)
+  const r0=bR, k0=bKey();
   fetch(u,{cache:"no-store"}).then(r=>r.json()).then(d=>{
     if(!d||!d.ok) throw new Error(d&&d.error||"bad");
-    $("#bcount").textContent=bt("n",{n:d.n});
+    bLast.board={k:k0,d}; if(r0===bR) boardDraw(d);
+  }).catch(()=>{ const n=$("#bnote"); if(n) n.textContent=bt("err"); });
+}
+function boardDraw(d){
+    if(!$("#bcount")) return;
+    $("#bcount").textContent=bt("n",{n:d.n}); $("#bformula").textContent=bt("formula")+(d.streak?bt("streak"):"");   // the bonus line only when the script gives the bonus
     $("#blist").innerHTML=d.top.length?d.top.map(r=>`<li class="r${Math.min(r.rank,4)}"><span class="brank">${r.rank}</span><span class="balias">${esc(r.alias)}</span><span class="bpts">${r.points} ${bt("pts")}</span></li>`).join(""):`<li class="bempty">${bt("none")}</li>`;
     $("#bitems").textContent=(d.items||[]).map(x=>bt("q",{k:x.k,r:x.right,n:x.n})).join(" · ");
     $("#bnote").textContent=bt("upd")+": "+new Date().toLocaleTimeString(LANG==="tr"?"tr-TR":"en-US");
-  }).catch(()=>{ const n=$("#bnote"); if(n) n.textContent=bt("err"); });
+}
+/* ----- pre-test class summary for the projector: #summary (engine 2026-11j; review_ai_in_education.md, pre-test focus
+   procedure; Q1-A to Q5-A of 2026-11-14). Reads the class totals of the pre-test (Apps Script 2026-11j, ?summary=…): rows of
+   this course with Test = pre, this Version, sent in the last 30 minutes ("Reset (new group)" restarts the window). Shows
+   nothing below 5 students. Topic % = item points weighted by the item's module (q.mod), same marks as the student feedback
+   (✓ 75% and above, ~ 50–74%, ✗ below 50%), weakest first. "Open module" opens the module at its prediction task. Uses the
+   leaderboard box and styles; it refreshes every 10 s. ----- */
+const ST_={tr:{t:"Ön test · Sınıf özeti",n:"{n} öğrenci ön testi gönderdi",few:"Sonuçlar en az {m} öğrenci gönderince görünür ({n}/{m}).",
+    items:"Sorular",q:"S",open:"Modülü aç ›",legend:"✓ %75 ve üzeri · ~ %50–74 · ✗ %50 altı",
+    hint:"✗ ve ~ konular: o modülün slaytlarında yavaşlayın; ✗ konularda tahmin görevini canlı yapın (yaklaşık 3 dk).",
+    off:"SHEET_URL boş: sınıf özeti yalnızca sonuç gönderen bir simülatörde çalışır.",none:"Bu sürümün sorularıyla eşleşen sonuç yok."},
+  en:{t:"Pre-test · Class summary",n:"{n} students sent the pre-test",few:"Results appear when at least {m} students have sent the pre-test ({n}/{m}).",
+    items:"Items",q:"Q",open:"Open module ›",legend:"✓ 75% and above · ~ 50–74% · ✗ below 50%",
+    hint:"✗ and ~ topics: slow down at that module's slides; for ✗ topics, run the prediction task live (about 3 min).",
+    off:"SHEET_URL is empty: the class summary only works in a simulator that sends results.",none:"No results match the items of this version."}};
+const SUM_MIN=5;
+const st_=(k,v)=>{ let s=ST_[LANG][k]; if(v) Object.keys(v).forEach(x=>s=s.split("{"+x+"}").join(v[x])); return s; };
+let sD=0;   // deck of the class summary (#summary1, #summary2 …; 2026-11q)
+const sumK=()=>KST+"-sum"+(MULTI?sD+1:"");
+function sumSince(){ const s=store.get(sumK()); return (s&&Date.now()-s<3*3600e3)?s:Date.now()-30*60e3; }   // default: the last 30 minutes
+function showSummary(n){
+  if(n) sD=Math.min(Math.max(n,1),ND)-1; const h="#summary"+(MULTI?sD+1:"");
+  try{ if(location.hash!==h) history.replaceState(null,"",h); }catch(e){}
+  let el=$("#board"); if(!el){ el=document.createElement("div"); el.id="board"; el.setAttribute("role","dialog"); document.body.appendChild(el); }
+  const ti=st_("t")+(MULTI?" · "+deckName(sD):"");
+  el.setAttribute("aria-label",ti); el.hidden=false; document.body.classList.add("boardon");
+  el.innerHTML=`<div class="bwrap csum"><div class="bhead"><h2>${esc(ti)}</h2><div class="bbtn">${bLangHTML()}<button class="btn ghost" type="button" id="breset">${bt("reset")}</button><button class="btn ghost" type="button" id="bclose">${bt("close")}</button></div></div>`+
+    `<p class="bcount" id="bcount"></p><ol class="blist slist" id="blist"></ol><p class="bitems" id="bitems"></p><p class="bnote" id="slegend">${st_("legend")}</p><p class="bnote" id="shint">${st_("hint")}</p><p class="bnote" id="bnote" role="status"></p></div>`;
+  bLangBind(el); $("#breset").onclick=()=>{ store.set(sumK(),Date.now()); sumLoad(); };
+  $("#bclose").onclick=()=>{ clearInterval(bTimer); el.hidden=true; document.body.classList.remove("boardon"); open("giris"); };
+  clearInterval(bTimer);
+  if(!SHEET_URL){ $("#bnote").textContent=st_("off"); return; }
+  if(bLast.sum&&bLast.sum.k===sKey()) sumDraw(bLast.sum.d);   // 2026-11n: last reply at once
+  sumLoad(); bTimer=setInterval(sumLoad,10000);
+}
+/* topic shares from the item shares of the reply; an item counts only when its number, type and points match this version */
+function sumTopics(items){
+  const T={}, used=[];
+  (items||[]).forEach(x=>{ const q=QZ(sD)[x.q-1]; if(!q||!isAuto(q)||q.type!==x.type||Math.abs(q.pts-x.pts)>1e-6) return;
+    const s=Math.min(Math.max(Number(x.share)||0,0),1); used.push({q:x.q,s});
+    if(!T[q.mod]) T[q.mod]={e:0,p:0}; T[q.mod].e+=s*q.pts; T[q.mod].p+=q.pts; });
+  const tops=Object.keys(T).map(m=>{ const pc=T[m].e/T[m].p; return {m, label:M[m]?t(M[m].tab):m, pc, mark:pc>=.75?"✓":pc>=.5?"~":"✗"}; }).sort((a,b)=>a.pc-b.pc);
+  return {tops, used};
+}
+function sumOpen(m){ clearInterval(bTimer); const el=$("#board"); if(el) el.hidden=true; document.body.classList.remove("boardon"); open(m);
+  const b=$("#m-predict"); if(b&&!b.hidden){ b.tabIndex=-1; b.scrollIntoView({block:"start"}); b.focus({preventScroll:true}); } }
+function sumLoad(){
+  const u=SHEET_URL+(SHEET_URL.includes("?")?"&":"?")+"summary="+encodeURIComponent(MULTI?COURSE+"-d"+(sD+1):COURSE)+"&test=pre&since="+sumSince()+"&ver="+encodeURIComponent(VERSION);
+  const k0=sKey();
+  fetch(u,{cache:"no-store"}).then(r=>r.json()).then(d=>{
+    if(!d||!d.ok) throw new Error(d&&d.error||"bad");
+    bLast.sum={k:k0,d}; sumDraw(d);
+  }).catch(()=>{ const e=$("#bnote"); if(e) e.textContent=bt("err"); });
+}
+function sumDraw(d){
+    if(!$("#bcount")||!$("#board .csum")) return;
+    const n=+d.n||0, min=Math.max(+d.min||0,SUM_MIN);
+    $("#bcount").textContent=st_("n",{n});
+    if(n<min){ $("#blist").innerHTML=`<li class="bempty">${st_("few",{n,m:min})}</li>`; $("#bitems").textContent=""; }
+    else { const {tops,used}=sumTopics(d.items);
+      $("#blist").innerHTML=tops.length?tops.map(x=>`<li class="s${x.mark==="✓"?"ok":x.mark==="~"?"mid":"bad"}"><span class="brank">${x.mark}</span><span class="slabel">${esc(x.label)}</span><span class="bpts">${pct(x.pc)}</span>`+
+        (x.mark!=="✓"&&M[x.m]?`<button class="btn ghost sopen" type="button" data-m="${esc(x.m)}">${st_("open")}</button>`:"<span></span>")+`</li>`).join(""):`<li class="bempty">${st_("none")}</li>`;
+      document.querySelectorAll("#blist .sopen").forEach(b=>b.onclick=()=>sumOpen(b.dataset.m));
+      $("#bitems").textContent=used.length?st_("items")+": "+used.map(x=>st_("q")+x.q+" "+pct(x.s)).join(" · "):""; }
+    $("#bnote").textContent=bt("upd")+": "+new Date().toLocaleTimeString(LANG==="tr"?"tr-TR":"en-US");
 }
 /* ----- M2 "predict first" (Q100-A, Q122-A, Q123-A). A module with predict:{q,set,a,why} shows a box above its controls:
    the student picks ↑ / ↓ / no change and presses "Lock" (one try). Lock applies the task's settings like a preset and runs
@@ -1573,10 +1889,175 @@ function m2Done(p){
 }
 const m2Answers=()=>M2_TASKS.map(k=>{ const r=M2[k]; return r&&r.p?{up:"U",down:"D",same:"S"}[r.p]:"-"; }).join("");
 const m2Right=()=>M2_TASKS.filter(k=>M2[k]&&M2[k].p===M[k].predict.a).length;
+/* ----- M7 missions (engine 2026-11h; CP1 S1–S6, Q3-A, Q4-A, Q5-B, Q7-A). A module with mission:{…} shows a box under the
+   prediction box. 0 points. MISSION_TRIES tries per mission and browser; a started try counts (also after a reload or when
+   the student leaves the module); the best stars are kept.
+   fix    start values (start), run warm s, locked controls (lock). The student moves the free controls until every goal
+          value stays in its zone for hold s. Moves = control changes (changes of the same control within 1.5 s are one
+          move). Stars: moves ≤ stars[0] → 3, ≤ stars[1] → 2, more → 1; limit s without success → 0.
+   organ  the student is one organ. Every `every` s the module stops; the student chooses ↑ / ↓ / no change for the
+          control `act` (step delta). Events change the body at t s; an event at a turn time comes before that choice.
+          Stars: share of the run time with all goals in zone ≥ stars[0] → 3, ≥ stars[1] → 2, ≥ stars[2] → 1, else 0.
+   Times are simulation seconds (pause stops the clock; speed 2×–4× runs it faster).
+   The post-test row sends "M7 stars" (best stars per mission in module order, x = not tried, e.g. 3-2-x) and "M7 tries"
+   (e.g. 1-3-0). #mission-<module key> opens the module and shows its mission box (for the projector or a QR code). ----- */
+const KM7=PFX+"-m7";
+const M7_TASKS=MISSIONS?ORDER.filter(k=>M[k]&&M[k].mission):[];
+let M7=store.get(KM7); if(!M7||typeof M7!=="object") M7={};
+let MR=null, m7Acc=0;   // MR = the try that is running (one at a time)
+const M7T={
+  fix:{tr:"Görev · Vücudu düzeltin",en:"Mission · Fix the body"}, organ:{tr:"Görev · Organ sizsiniz",en:"Mission · You are the organ"},
+  noPts:{tr:"(puan yok)",en:"(no points)"},
+  ruleFix:{tr:"{g} yeşil bölgeye getirin ve {h} saniye orada tutun. Süre: {l} saniye. Daha az hamle, daha çok yıldız (3★: en çok {s} hamle).",en:"Bring {g} into the green zone and keep it there for {h} seconds. Time: {l} seconds. Fewer moves, more stars (3★: {s} moves or fewer)."},
+  ruleOrgan:{tr:"Her {e} saniyede simülasyon durur ve {a} için seçim yaparsınız: ↑ artır, ↓ azalt ya da değiştirme. {n} seçim. {g} ne kadar uzun süre yeşil bölgede kalırsa o kadar çok yıldız (3★: sürenin en az %{s}'i).",en:"Every {e} seconds the simulation stops and you choose for {a}: ↑ raise, ↓ lower, or no change. {n} choices. The longer {g} stays in the green zone, the more stars (3★: at least {s}% of the time)."},
+  locked:{tr:"Kilitli kontroller görev boyunca değiştirilemez.",en:"Locked controls cannot be changed during the mission."},
+  tries:{tr:"Kalan deneme: {n}/{m}",en:"Tries left: {n}/{m}"}, best:{tr:"En iyi sonucunuz",en:"Your best result"},
+  start:{tr:"Göreve başla",en:"Start the mission"}, again:{tr:"Tekrar dene",en:"Try again"}, stop:{tr:"Görevi bırak",en:"Stop the mission"},
+  counts:{tr:"Başlattığınız deneme sayılır.",en:"A try counts once you start it."},
+  noTries:{tr:"Deneme hakkınız bitti.",en:"No tries left."},
+  time:{tr:"Süre",en:"Time"}, moves:{tr:"Hamle",en:"Moves"}, inZone:{tr:"Yeşil bölgede",en:"In the green zone"},
+  choice:{tr:"Seçim {i}/{n}",en:"Choice {i}/{n}"}, zoneShare:{tr:"Yeşil bölgede geçen süre: %{p}",en:"Time in the green zone: {p}%"},
+  ask:{tr:"{a} için seçiminiz:",en:"Your choice for {a}:"}, up:{tr:"↑ Artır",en:"↑ Raise"}, down:{tr:"↓ Azalt",en:"↓ Lower"}, same:{tr:"= Değiştirme",en:"= No change"},
+  won:{tr:"Görev tamamlandı!",en:"Mission complete!"}, timeout:{tr:"Süre doldu.",en:"Time is up."}, ended:{tr:"Görev bitti.",en:"Mission over."},
+  stopped:{tr:"Görevi bıraktınız. Bu deneme 0★ sayıldı.",en:"You stopped the mission. This try counts as 0★."},
+  resFix:{tr:"{m} hamle, {s} saniye.",en:"{m} moves, {s} seconds."},
+  zone:{tr:"yeşil bölge",en:"green zone"}, and:{tr:" ve ",en:" and "}, stars:{tr:"yıldız",en:"stars"}};
+const m7t=(k,o)=>{ let s=t(M7T[k]); if(o) for(const p in o) s=s.split("{"+p+"}").join(o[p]); return s; };
+const m7Def=X=>X.kind==="organ"?{every:10,turns:6,warm:10,stars:[0.8,0.6,0.4]}:{hold:5,limit:120,warm:20,stars:[3,6]};
+const m7Cfg=k=>Object.assign(m7Def(M[k].mission),M[k].mission);
+const m7Rec=k=>M7[k]||{tries:0,best:0,last:null};
+const m7Left=k=>Math.max(0,MISSION_TRIES-m7Rec(k).tries);
+const m7Star=n=>"★".repeat(n)+"☆".repeat(3-n);
+function m7Ser(m,g){ return m.series.find(x=>x.k===g.k); }
+function m7Name(m,g){ const s=m7Ser(m,g); return t(g.n)||(s?t(s.n):g.k); }
+function m7Fmt(m,g,v){ const s=m7Ser(m,g); return g.fmt?g.fmt(v):s&&s.fmt?s.fmt(v):s&&s.axis?s.axis(v):pct(v); }
+const m7In=(g,v)=>typeof v==="number"&&v>=g.lo&&v<=g.hi;
+const m7Goals=(m,X)=>X.goal.map(g=>`<b>${m7Name(m,g)}</b> (${m7Fmt(m,g,g.lo)}–${m7Fmt(m,g,g.hi)})`).join(m7t("and"));
+const m7Ctl=(m,id)=>m.controls.find(c=>c.id===id);
+function m7Locked(m,X){   // controls that cannot be moved during a try
+  const ids=new Set(X.lock||[]); m.controls.forEach(c=>{ if(c.type==="preset") ids.add(c.id); });
+  (X.events||[]).forEach(e=>Object.keys(e.set||{}).forEach(id=>ids.add(id))); if(X.kind==="organ") ids.add(X.act);
+  return ids; }
+function missionLockUI(){   // called by buildControls
+  if(!MR||MR.k!==cur) return; const m=M[cur], ids=m7Locked(m,MR.X);
+  ids.forEach(id=>{ const el=document.getElementById("c-"+id); if(!el) return; const box=el.closest(".ctl");
+    if(el.matches("[role=group]")) el.querySelectorAll("button").forEach(b=>b.disabled=true); else el.disabled=true;
+    if(box) box.classList.add("m7lock"); });
+}
+function missionMove(id){   // called by buildControls when the student changes a control
+  if(!MR||MR.k!==cur||MR.X.kind!=="fix"||MR.done) return;
+  const now=Date.now(); if(id===MR.lastId&&now-MR.lastAt<1500){ MR.lastAt=now; return; }
+  MR.moves++; MR.lastId=id; MR.lastAt=now; m7Live();
+}
+function missionStart(){
+  const k=cur, m=M[k], X=m7Cfg(k); if(!m7Left(k)||MR) return;
+  const r=m7Rec(k); r.tries++; r.last=0; M7[k]=r; store.set(KM7,M7);   // a started try counts
+  S=m.init(); C=ctlDefaults(m); Object.assign(C,X.start||{}); m.controls.forEach(c=>{ if(c.type==="preset") C[c.id]=-1; });
+  for(let i=0,n=Math.round((X.warm||0)/0.05);i<n;i++) m.step(S,0.05,C);
+  hist=[]; simT=0;
+  MR={k,X,t:0,moves:0,lastId:null,lastAt:0,inT:0,zT:0,turn:0,fired:[],news:null,wait:false,done:null,choices:[]};
+  m7Events(); if(X.kind==="organ") MR.wait=true;
+  if(paused){ paused=false; $("#b-pause").textContent=t(UI.pause); }
+  buildControls(m); uiTick(true); renderMission(); const b=$("#m-mission"); if(b){ b.tabIndex=-1; b.focus(); }
+}
+function m7Events(){   // apply the events whose time has come
+  let ch=false; (MR.X.events||[]).forEach((e,i)=>{ if(MR.fired[i]||MR.t<e.t-1e-9) return; MR.fired[i]=true; Object.assign(C,e.set||{}); MR.news=e.text; ch=true; });
+  return ch;
+}
+function missionTick(dt){   // called by the loop after the model steps (dt = simulation seconds)
+  if(!MR||MR.done||MR.wait||MR.k!==cur) return; const m=M[cur], X=MR.X;
+  MR.t+=dt; if(m7Events()){ buildControls(m); renderMission(); }
+  const inz=X.goal.every(g=>m7In(g,S[g.k]));
+  if(X.kind==="fix"){
+    MR.inT=inz?MR.inT+dt:0;
+    if(MR.inT>=X.hold) return missionEnd(MR.moves<=X.stars[0]?3:MR.moves<=X.stars[1]?2:1,"won");
+    if(MR.t>=X.limit) return missionEnd(0,"timeout");
+  } else {
+    if(inz) MR.zT+=dt;
+    if(MR.t>=(MR.turn)*X.every-1e-9){
+      if(MR.turn>=X.turns){ const sh=MR.zT/(X.turns*X.every); return missionEnd(sh>=X.stars[0]?3:sh>=X.stars[1]?2:sh>=X.stars[2]?1:0,"ended"); }
+      if(m7Events()) buildControls(m);
+      MR.wait=true; renderMission(); return;
+    }
+  }
+  m7Acc+=dt; if(m7Acc>0.2){ m7Acc=0; m7Live(); }
+}
+function missionChoose(a){
+  if(!MR||!MR.wait) return; const m=M[cur], X=MR.X, ctl=m7Ctl(m,X.act), d=X.delta||(ctl.max-ctl.min)/4;
+  const v=cl(C[X.act]+(a==="up"?d:a==="down"?-d:0),ctl.min,ctl.max); C[X.act]=Math.round(v/ctl.step)*ctl.step;
+  MR.choices.push(a); MR.turn++; MR.wait=false; buildControls(m); uiTick(true); renderMission();
+}
+function missionEnd(stars,why){
+  const k=MR.k, r=m7Rec(k); r.last=stars; r.best=Math.max(r.best||0,stars); M7[k]=r; store.set(KM7,M7);
+  MR.done={stars,why}; const res=MR; MR=null; m7Last=res;
+  if(cur===k){ buildControls(M[k]); renderMission(); const p=$("#m-mission .mres"); if(p){ p.tabIndex=-1; p.focus(); } }
+}
+let m7Last=null;   // the last finished try, shown in the box until the student leaves the module
+function missionStop(){ if(MR) missionEnd(0,"stopped"); }
+function missionLeave(){ if(MR) missionEnd(0,"stopped"); m7Last=null; }   // open() and reset() call this
+function m7Zones(m){ return MR&&MR.k===cur?MR.X.goal.map(g=>({s:m7Ser(m,g),lo:g.lo,hi:g.hi})).filter(z=>z.s):[]; }
+function m7Live(){
+  const el=$("#m7live"); if(!el||!MR) return; const m=M[MR.k], X=MR.X;
+  const chips=X.goal.map(g=>{ const v=S[g.k], ok=m7In(g,v); return `<span class="m7chip ${ok?"ok":"bad"}">${m7Name(m,g)}: ${m7Fmt(m,g,v)} ${ok?"✓":"✗"}</span>`; }).join(" ");
+  el.innerHTML=X.kind==="fix"
+    ?`<div>${m7t("time")}: ${Math.floor(MR.t)}/${X.limit} ${t(UI.sec)} · ${m7t("moves")}: ${MR.moves} · ${m7t("inZone")}: ${dec(Math.min(MR.inT,X.hold),1)}/${X.hold} ${t(UI.sec)}</div><div>${chips}</div>`
+    :`<div>${m7t("time")}: ${Math.floor(MR.t)}/${X.turns*X.every} ${t(UI.sec)} · ${m7t("zoneShare",{p:MR.t>0?Math.round(100*MR.zT/MR.t):0})}</div><div>${chips}</div>`;
+}
+function renderMission(){
+  const box=$("#m-mission"); if(!box) return; const m=M[cur]; const on=!!(m&&M7_TASKS.includes(cur));
+  box.hidden=!on; if(!on){ box.innerHTML=""; return; }
+  const X=m7Cfg(cur), r=m7Rec(cur), left=m7Left(cur), run=MR&&MR.k===cur?MR:null, fin=!run&&m7Last&&m7Last.k===cur?m7Last:null;
+  const ctl=X.kind==="organ"?m7Ctl(m,X.act):null;
+  const rule=X.kind==="fix"?m7t("ruleFix",{g:m7Goals(m,X),h:X.hold,l:X.limit,s:X.stars[0]})
+    :m7t("ruleOrgan",{e:X.every,a:`<b>${t(ctl.label)}</b>`,n:X.turns,g:m7Goals(m,X),s:Math.round(100*X.stars[0])});
+  let h=`<div class="phead"><b>${m7t(X.kind)}</b> <small>${m7t("noPts")}</small></div><p class="pq">${t(X.title)}</p><p class="m7story">${t(X.story)}</p>`;
+  if(run){
+    h+=`<p class="m7rule">${rule}</p>`+(run.news?`<p class="m7news" role="status">${t(run.news)}</p>`:"")+`<div class="m7live" id="m7live" aria-live="off"></div>`;
+    if(X.kind==="organ"&&run.wait) h+=`<div class="m7ask"><p>${m7t("choice",{i:run.turn+1,n:X.turns})} · ${m7t("ask",{a:t(ctl.label)})}</p><div class="pbtns">`+
+      ["up","down","same"].map(a=>`<button type="button" class="btn${a==="same"?" ghost":""}" data-m7="${a}">${m7t(a)}</button>`).join("")+`</div></div>`;
+    h+=`<div class="pbtns"><button type="button" class="btn ghost" id="m7stop">${m7t("stop")}</button></div><small class="pnote">${m7t("locked")}</small>`;
+  } else {
+    if(fin){ const d=fin.done;
+      h+=`<div class="mres" role="status"><p class="m7big">${d.why==="won"?m7t("won"):d.why==="timeout"?m7t("timeout"):d.why==="ended"?m7t("ended"):m7t("stopped")} <span class="m7stars" aria-label="${d.stars} ${m7t("stars")}">${m7Star(d.stars)}</span></p>`+
+        (X.kind==="fix"&&d.why==="won"?`<p>${m7t("resFix",{m:fin.moves,s:Math.round(fin.t)})}</p>`:"")+
+        (X.kind==="organ"&&d.why!=="stopped"?`<p>${m7t("zoneShare",{p:Math.round(100*fin.zT/(X.turns*X.every))})}</p>`:"")+
+        (d.why!=="stopped"?`<p class="pwhy">${t(X.why)}</p>`:"")+`</div>`; }
+    else h+=`<p class="m7rule">${rule}</p>`;
+    h+=`<p class="m7meta">${m7t("tries",{n:left,m:MISSION_TRIES})}`+(r.tries?` · ${m7t("best")}: <span class="m7stars" aria-label="${r.best||0} ${m7t("stars")}">${m7Star(r.best||0)}</span>`:"")+`</p>`;
+    h+=left?`<div class="pbtns"><button type="button" class="btn" id="m7start">${r.tries?m7t("again"):m7t("start")}</button></div><small class="pnote">${m7t("counts")}</small>`:`<p class="pnote">${m7t("noTries")}</p>`;
+  }
+  box.innerHTML=h; m7Live();
+  const st=$("#m7start"); if(st) st.onclick=missionStart;
+  const sp_=$("#m7stop"); if(sp_) sp_.onclick=missionStop;
+  box.querySelectorAll("[data-m7]").forEach(b=>b.onclick=()=>missionChoose(b.dataset.m7));
+}
+const m7StarsStr=()=>M7_TASKS.map(k=>{ const r=M7[k]; return r&&r.tries?String(r.best||0):"x"; }).join("-");
+const m7TriesStr=()=>M7_TASKS.map(k=>String((M7[k]&&M7[k].tries)||0)).join("-");
+function checkMission(){   // M7 author check (console)
+  M7_TASKS.forEach(k=>{ const m=M[k], X=m7Cfg(k), err=x=>console.error(`M.${k}.mission: ${x}`), ids=m.controls.map(c=>c.id), s0=m.init();
+    if(!["fix","organ"].includes(X.kind)) err('kind must be "fix" or "organ"');
+    ["title","story","why"].forEach(f=>{ if(!X[f]||!X[f].tr||!X[f].en) err(f+" needs tr and en"); });
+    Object.keys(X.start||{}).forEach(id=>{ if(!ids.includes(id)) err("start: unknown control id "+id); });
+    (X.lock||[]).forEach(id=>{ if(!ids.includes(id)) err("lock: unknown control id "+id); });
+    if(!Array.isArray(X.goal)||X.goal.length<1||X.goal.length>3) err("goal: 1–3 values");
+    (X.goal||[]).forEach(g=>{ if(!(g.k in s0)) err("goal: "+g.k+" is not a key of the state (init)"); if(!(g.lo<g.hi)) err("goal "+g.k+": lo must be below hi"); });
+    (X.events||[]).forEach((e,i)=>{ if(!(e.t>=0)) err(`events[${i}]: t missing`); if(!e.text||!e.text.tr||!e.text.en) err(`events[${i}]: text needs tr and en`);
+      Object.keys(e.set||{}).forEach(id=>{ if(!ids.includes(id)) err(`events[${i}]: unknown control id `+id); }); });
+    if(X.kind==="fix"){ if(!X.solve||typeof X.solve!=="object"||Array.isArray(X.solve)) err("fix: solve = {controlId:value,…}");
+      else Object.keys(X.solve).forEach(id=>{ if(!ids.includes(id)) err("solve: unknown control id "+id); if(m7Locked(m,X).has(id)) err("solve uses a locked control: "+id); });
+      if(!(X.stars[0]<X.stars[1])) err("fix: stars = [moves for 3★, moves for 2★]"); }
+    if(X.kind==="organ"){ const a=m7Ctl(m,X.act); if(!a||a.type!=="range") err("organ: act must be the id of a range control");
+      if(!Array.isArray(X.solve)||X.solve.length!==X.turns||X.solve.some(v=>!["up","down","same"].includes(v))) err(`organ: solve = ${X.turns} choices ("up", "down", "same")`);
+      if(!(X.stars[0]>X.stars[1]&&X.stars[1]>X.stars[2])) err("organ: stars = [share for 3★, 2★, 1★], falling"); } });
+  const nM=M7_TASKS.length, nD=DK.length, lo=nD, hi=3*nD;   // 2026-12b: 1–3 missions per deck (2026-12a: 2–3)
+  if(nM&&(nM<lo||nM>hi)) console.warn(`M7: the design is 1–3 missions per deck (one per main module); this file has ${nM} mission${nM>1?"s":""} for ${nD} deck${nD>1?"s":""} (expected ${lo}–${hi}).`);
+  if(!(MISSION_TRIES>=1)) console.error("MISSION_TRIES must be 1 or more");
+}
 /* ----- sending (schema 2: [column name, value] pairs; null = create the column, write nothing) -----
    Column order (engine 2026-11f): per item Q<n> <type> (<pts>), A<n>, K<n> parts (tf, match, fill, order), C<n> sure
    (open item: Q<n> open: lecturer, notes, self-check, words, answer) → Auto total (84) → Confidence points → Gift (4) →
    Total (100) → [Total incl. lecturer: only with an open item] → Topics → form answers → [M2 answers, M2 right] →
+   [M7 stars, M7 tries (2026-11h)] →
    Program → Item codes → Version → Language. */
 function answerStr(q,r){
   if(q.type==="mcq") return r>=0?LU[r]:"-";
@@ -1615,17 +2096,20 @@ function payloadOf(mode,rec,alias){
     } });
   cols.push([`Auto total (${nf(maxOf(set))})`,rec.auto]);
   if(CONFIDENCE) cols.push(["Confidence points",confPts(set,rec)]);
-  cols.push([`Gift (${GIFT})`,GIFT],[`Total (${nf(totMax(set))})`,totalOf(set,rec)]);
+  cols.push([`Gift (${GIFT})`,GIFT]);
+  if(isLate(set)) lateParts(rec).forEach(p=>cols.push([`Part ${DK[p.d].key||"d"+(p.d+1)} (${nf(p.max)})`,p.tot]));   // 2026-11q: deck parts of the delayed test
+  cols.push([`Total (${nf(totMax(set))})`,totalOf(set,rec)]);
   if(HAS_OPEN) cols.push([`Total incl. lecturer`,null]);   // lecturer columns only when the test has an open item
   cols.push(["Topics",topicStr(set,rec)]);
   // form columns are sent with every test (empty except after the post-test), so the column order stays fixed
-  const isPost=mode==="post";
+  const isPost=mode==="post", isLastPost=isPost&&kd===ND-1;   // 2026-11q (Q3-A): M2 and M7 with the last deck's post-test only
   if(FEEDBACK) FB.forEach(x=>cols.push([`Feedback: ${x.k} (1-5)`,isPost?((rec.fb||{})[x.k]??""):null]));
   if(MINUTE) MP.forEach(x=>cols.push([x.k==="learned"?"Learned most":"Still unclear",isPost?((rec.mp||{})[x.k]||""):null]));
-  if(M2_TASKS.length) cols.push(["M2 answers",isPost?m2Answers():null],["M2 right",isPost?m2Right():null]);   // sent with the post-test row
+  if(M2_TASKS.length) cols.push(["M2 answers",isLastPost?m2Answers():null],["M2 right",isLastPost?m2Right():null]);   // sent with the post-test row
+  if(M7_TASKS.length) cols.push(["M7 stars",isLastPost?m7StarsStr():null],["M7 tries",isLastPost?m7TriesStr():null]);   // engine 2026-11h, post-test row
   if(PROGRAMS.length>1) cols.push(["Program",prog()]);
   cols.push(["Item codes",itemCodes(set)],["Version",VERSION],["Language",LANG]);
-  return {schema:2, course:COURSE, alias, test:mode, cols};
+  return {schema:2, course:MULTI?(mode==="late"?COURSE+"-late":COURSE+"-d"+(kd+1)):COURSE, alias, test:mode, cols};   // 2026-11q: tabs <COURSE>-d1 … and <COURSE>-late
 }
 async function sendResult(){
   const rec=ST[curKey()]; if(!rec||rec.sent||!SHEET_URL) return;
@@ -1637,7 +2121,7 @@ async function sendResult(){
     document.querySelectorAll("[data-rb],[data-fb]").forEach(x=>x.disabled=true); document.querySelectorAll("[data-mp]").forEach(x=>x.readOnly=true);
   }catch(err){ btn.disabled=false; $("#sendmsg").textContent=qt("sendFail"); }
 }
-function resetCheck(){ if(location.hash!=="#test-sifirla") return; if(confirm(qt("resetQ"))){ ST={pre:null,post:null,late:null}; ROUNDS.forEach((_,i)=>{ ST[mk(i+1)]=null; }); saveST(); store.set(KRUN,null); kr=1; M2={}; store.set(KM2,null); qmode=MODES[0]; renderModes(); } try{history.replaceState(null,"","#test");}catch(e){} }
+function resetCheck(){ if(location.hash!=="#test-sifirla") return; if(confirm(qt("resetQ"))){ ST={}; stKeys().forEach(m=>{ ST[m]=null; }); saveST(); store.set(KRUN,null); kr=1; M2={}; store.set(KM2,null); M7={}; store.set(KM7,null); MR=null; m7Last=null; qmode=MODES[0]; renderModes(); } try{history.replaceState(null,"","#test");}catch(e){} }
 resetCheck(); window.addEventListener("hashchange",resetCheck);
 /* ----- format check for template authors: problems are listed in the browser console -----
    Rules (engine 2026-11f): all item points + 2 per automatic item (confidence) + 4 (gift) = 100;
@@ -1658,7 +2142,20 @@ function checkQuiz(set,name){
     if(q.type==="tf"&&(q.a.length!==L(q.o)||L(q.fix)!==L(q.o))) err("a and fix need one entry per statement");
     if(q.type==="fill"&&q.blanks.some(b=>!(b.a>=0&&b.a<L(b.o)))) err("a blank answer is out of range");
     if(q.type==="open"&&L(q.rubric)<2) err("rubric needs steps");
-    if(q.mods&&q.mods.some(m=>!M[m])) err("mods has an unknown module key"); });
+    if(q.mods&&q.mods.some(m=>!M[m])) err("mods has an unknown module key");
+    if(q.type==="order") checkOrderStem(q,i,name); });
+}
+/* 2026-11p: an order step must not repeat the question (handbook pp. 101, 112: no cue in the stem).
+   A step "repeats" the question when at least 2/3 of its words (3+ letters, first 4 letters compared, common words left out)
+   are in the question. Checked in tr and en; a warning only, because the test is a word match. */
+const ORD_STOP=new Set(["the","and","for","with","into","from","that","this","are","its","after","put","correct","order","events",
+  "bir","ile","için","olan","olanları","doğru","sıraya","koyun","olayları","olayı"]);
+const ordWords=t=>String(t||"").toLocaleLowerCase("tr").replace(/[^\p{L}\p{N}]+/gu," ").split(" ")
+  .filter(w=>w.length>=3&&!ORD_STOP.has(w)).map(w=>w.slice(0,4));
+function checkOrderStem(q,i,name){
+  ["tr","en"].forEach(lg=>{ const stem=new Set(ordWords(q.q&&q.q[lg])), rows=(q.o&&q.o[lg])||[];
+    rows.forEach((r,k)=>{ const w=ordWords(r); if(w.length<2) return; const hit=w.filter(x=>stem.has(x)).length;
+      if(hit*3>=w.length*2) console.warn(`${name}[${i}] (order, ${lg}): step "${r}" repeats the question; the question gives this step away. Start the steps after the event the question names, and keep the number of steps (points = 4 × (rows − 1)).`); }); });
 }
 function checkPredict(){   // M2 tasks: q and why in tr and en, a = up | down | same, set uses the module's control ids
   M2_TASKS.forEach(k=>{ const P=M[k].predict, err=x=>console.error(`M.${k}.predict: ${x}`), ids=M[k].controls.map(c=>c.id);
@@ -1667,7 +2164,21 @@ function checkPredict(){   // M2 tasks: q and why in tr and en, a = up | down | 
     Object.keys(P.set||{}).forEach(id=>{ if(!ids.includes(id)) err("set: unknown control id "+id); }); });
   if(M2_TASKS.length&&(M2_TASKS.length<2||M2_TASKS.length>3)) console.warn(`M2: the design is 2–3 prediction tasks per simulator (one per main module); this file has ${M2_TASKS.length}.`);
 }
-checkQuiz(QUIZ,"QUIZ"); if(TESTS.mid) checkMid(); checkPredict();
+function checkDecks(){   // 2026-11q: DECKS author check (console)
+  if(DECKS===null) return; if(!Array.isArray(DECKS)||!DECKS.length){ console.error("DECKS: use null (one deck) or a list of decks [{key, title:{tr,en}, QUIZ, QUIZ_MID}, …]"); return; }
+  const keys=new Set();
+  DECKS.forEach((D,i)=>{ const err=m=>console.error(`DECKS[${i}]: ${m}`);
+    if(!D||!/^[a-z0-9]{1,8}$/.test(D.key||"")) err('key: short name, lower case letters and digits (e.g. "d1")'); else if(keys.has(D.key)) err("key used twice: "+D.key); else keys.add(D.key);
+    if(!D||!D.title||!D.title.tr||!D.title.en) err("title needs tr and en");
+    if(!D||!Array.isArray(D.QUIZ)||!D.QUIZ.length) err("QUIZ: the deck's pre-test and post-test items (default 6 items)"); });
+}
+function checkLate(){   // 2026-12b: the deck's late list for the delayed test (console)
+  if(!MULTI||!TESTS.late) return;
+  DK.forEach((D,i)=>{ const k=LATEK[i], n=D.QUIZ.length; if(k===n) return;
+    if(D.late==null) console.warn(`DECKS[${i}].late: the delayed test uses ${k} of the deck's ${n} items; list them, e.g. late:[${D.QUIZ.slice(0,k).map((_,j)=>j+1).join(",")}] (now the first ${k} are used)`);
+    else if(!lateOk(D,k)) console.error(`DECKS[${i}].late: use exactly ${k} different item numbers from 1 to ${n} (LATE_CAP ${typeof LATE_CAP==="number"?LATE_CAP:12} ÷ ${ND} decks); now the first ${k} items are used`); });
+}
+checkDecks(); checkLate(); DK.forEach((D,i)=>checkQuiz(D.QUIZ,MULTI?`DECKS[${i}].QUIZ`:"QUIZ")); if(TESTS.mid) checkMid(); checkPredict(); checkMission();
 renderModes(); renderCodeBox(); testNote();
 
 /* ---------------- ÇERÇEVE / FRAME (normally unchanged) ---------------- */
@@ -1697,11 +2208,12 @@ function buildControls(m){
   }).join("");
   m.controls.forEach(k=>{
     const el=document.getElementById("c-"+k.id);
-    if(k.type==="range") el.addEventListener("input",()=>{C[k.id]=+el.value; const o=document.getElementById("o-"+k.id); if(o) o.textContent=k.show(C[k.id]); unPreset(m,k.id); uiTick(true);});
-    else if(k.type==="toggle") el.addEventListener("change",()=>{C[k.id]=el.checked; unPreset(m,k.id); uiTick(true);});
+    if(k.type==="range"){ el.addEventListener("input",()=>{C[k.id]=+el.value; const o=document.getElementById("o-"+k.id); if(o) o.textContent=k.show(C[k.id]); unPreset(m,k.id); uiTick(true);}); el.addEventListener("change",()=>missionMove(k.id)); }
+    else if(k.type==="toggle") el.addEventListener("change",()=>{C[k.id]=el.checked; unPreset(m,k.id); missionMove(k.id); uiTick(true);});
     else if(k.type==="preset") el.addEventListener("click",e=>{const b=e.target.closest("[data-pi]"); if(!b) return; const i=+b.dataset.pi, o=k.options[i]; C[k.id]=i; Object.assign(C,o.set||{}); if(o.act) o.act(S,C); buildControls(m); const nb=document.querySelector(`#c-${k.id} [data-pi="${i}"]`); if(nb) nb.focus(); uiTick(true);});
-    else el.addEventListener("click",()=>{k.act(S,C); uiTick(true);});
+    else el.addEventListener("click",()=>{k.act(S,C); missionMove(k.id); uiTick(true);});
   });
+  missionLockUI();   // M7: locked controls during a mission try
 }
 function modText(){
   const m=M[cur];
@@ -1712,13 +2224,18 @@ function modText(){
   $("#m-legend").innerHTML=m.series.map(s=>`<span><i style="background:var(${s.c})"></i>${t(s.n)}: <span class="v" id="lv-${s.k}">–</span></span>`).join("");
   $("#m-chartbox").hidden=!m.series.length;
   $("#m-drawbox").hidden=!m.draw; if(m.draw) $("#draw").style.height=(m.draw.h||260)+"px";
-  lastNowHTML=""; renderPredict();
+  lastNowHTML=""; renderPredict(); renderMission();
 }
 function open(key){
+  missionLeave();   // M7: leaving or reopening a module ends a running try (it counts as 0★)
+  const mm=/^mission-(.+)$/.exec(key); if(mm&&M[mm[1]]){ open(mm[1]); try{ history.replaceState(null,"","#"+key); }catch(e){} const b=$("#m-mission"); if(b&&!b.hidden){ b.tabIndex=-1; b.scrollIntoView({block:"start"}); b.focus({preventScroll:true}); } return; }   // #mission-<module>
+  const sm=/^summary(\d*)$/.exec(key); if(sm){ showSummary(sm[1]?+sm[1]:1); return; }   // pre-test class summary for the projector (engine 2026-11j); #summary1, #summary2 … per deck (2026-11q; #summary = deck 1)
   const bm=/^board(\d*)$/.exec(key); if(bm){ showBoard(bm[1]?+bm[1]:1); return; }   // leaderboard for the projector: #board1, #board2 … (#board = round 1)
   const km=/^mid(\d*)$/.exec(key);
   if(MODES.includes("mid")&&(km||key==="mini")){ qmode="mid"; kr=key==="mini"?(NR===1?1:0):km[1]?+km[1]:1; if(kr>NR) kr=0; renderModes(); key="test"; }   // #mid1, #mid2 … (#mid = round 1); #mini = list of rounds
-  else if(MODES.includes(key)){ qmode=key; renderModes(); key="test"; }   // QR links: #pre, #post, #late
+  else if(key==="now"&&MODES.length){ qmode="now"; renderModes(); key="test"; }   // #now: one QR per lecture (2026-11j)
+  else if(/^(pre|post)\d+$/.test(key)&&MODES.includes(key.slice(0,key.search(/\d/)))){ qmode=key.slice(0,key.search(/\d/)); kd=Math.min(Math.max(+key.slice(key.search(/\d/)),1),ND)-1; renderModes(); key="test"; }   // #pre1, #post1, #pre2 … (decks, 2026-11q)
+  else if(MODES.includes(key)){ qmode=key; if(key==="pre"||key==="post") kd=0; renderModes(); key="test"; }   // QR links: #pre, #post, #late (with decks: deck 1)
   if(!M[key]&&key!=="giris"&&key!=="test") key="giris";
   view=key;
   document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.go===key));
@@ -1729,11 +2246,12 @@ function open(key){
   if(!M[key]){ cur=null; return; }
   cur=key; modText(); reset();
 }
-function reset(){ const m=M[cur]; S=m.init(); C=ctlDefaults(m); hist=[]; simT=0; buildControls(m); for(let i=0;i<3;i++) m.step(S,0.05,C); uiTick(true); }
+function reset(){ if(MR){ missionLeave(); renderMission(); } const m=M[cur]; S=m.init(); C=ctlDefaults(m); hist=[]; simT=0; buildControls(m); for(let i=0;i<3;i++) m.step(S,0.05,C); uiTick(true); }
 function setLang(l){
   LANG=l; store.set(PFX+"-lang",l); staticText(); renderModes(); testNote();
   if(cur){ modText(); buildControls(M[cur]); uiTick(true); }
   if(view==="test") renderQuiz();
+  const bx=$("#board"); if(bx&&!bx.hidden){ if(bx.querySelector(".csum")) showSummary(); else showBoard(bR); }   // engine 2026-11m: an open leaderboard or class summary follows the language at once
 }
 
 function nodeHTML(n){
@@ -1765,6 +2283,7 @@ function drawChart(){
   const y=(s,v)=>padT+ph-(cl((v-s.min)/(s.max-s.min),0,1))*ph;
   const day=m.chart&&m.chart.day;
   if(day){ const xd=h=>padL+(h/24)*pw; ctx.fillStyle=grid; (m.chart.night||[]).forEach(([a,b])=>ctx.fillRect(xd(a),padT,xd(b)-xd(a),ph)); }
+  m7Zones(m).forEach(z=>{ const y1=y(z.s,z.hi), y0=y(z.s,z.lo); ctx.fillStyle=css("--ok"); ctx.globalAlpha=.16; ctx.fillRect(padL,y1,pw,y0-y1); ctx.globalAlpha=.9; ctx.strokeStyle=css("--ok"); ctx.lineWidth=1.5; ctx.setLineDash([6,4]); [y1,y0].forEach(yy=>{ ctx.beginPath(); ctx.moveTo(padL,yy); ctx.lineTo(padL+pw,yy); ctx.stroke(); }); ctx.setLineDash([]); ctx.globalAlpha=1; ctx.lineWidth=1; });   // M7 goal zone
   if(P.band){ ctx.fillStyle=band; const y1=y(P,P.band[1]), y0=y(P,P.band[0]); ctx.fillRect(padL,y1,pw,y0-y1); ctx.fillStyle=ink; ctx.textAlign="right"; ctx.fillText(t(P.bandLabel)||t(UI.normal),padL+pw-4,y1+13); }
   ctx.textAlign="right"; ctx.textBaseline="middle";
   for(let i=0;i<=4;i++){ const v=P.min+(P.max-P.min)*i/4, yy=y(P,v); ctx.strokeStyle=grid; ctx.beginPath(); ctx.moveTo(padL,yy); ctx.lineTo(padL+pw,yy); ctx.stroke(); const lab=P.axis?P.axis(v):""; if(lab!==""){ctx.fillStyle=ink; ctx.fillText(lab,padL-6,yy);} }
@@ -1781,7 +2300,7 @@ function drawChart(){
     return;
   }
   const WIN=winOf(m), stepL=WIN<=20?5:WIN<=40?10:15, t1=Math.max(simT,WIN), t0=t1-WIN, x=tt=>padL+((tt-t0)/WIN)*pw;
-  const every=pw<340?2:1;   // narrow screens: fewer time labels
+  const lw=ctx.measureText("−"+WIN+" "+t(UI.sec)).width, every=Math.max(pw<340?2:1,Math.ceil((lw*1.5+8)/(pw*stepL/WIN)));   // fewer time labels when they would touch
   for(let s=0,i=0;s<=WIN;s+=stepL,i++){ if(s!==WIN&&i%every) continue; ctx.textAlign=s===WIN?"right":(s===0?"left":"center"); ctx.fillText((s===WIN?t(UI.nowLbl):"−"+(WIN-s)+" "+t(UI.sec)),padL+(s/WIN)*pw,H-8); } ctx.textAlign="center";
   m.series.forEach(s=>{
     ctx.strokeStyle=css(s.c); ctx.lineWidth=s.primary?3:2; ctx.beginPath(); let st=false;
@@ -1797,9 +2316,9 @@ function drawPanel(){ if(!cur) return; const m=M[cur]; if(!m.draw) return; const
 /* ---------------- DÖNGÜ / LOOP ---------------- */
 function loop(ts){
   const dtReal=last?Math.min(0.1,(ts-last)/1000):0; last=ts;
-  if(cur&&!paused){
+  if(cur&&!paused&&!(MR&&MR.wait)){   // an organ mission waits for the student's choice
     const m=M[cur]; let dt=dtReal*speed; const n=Math.max(1,Math.ceil(dt/0.05));
-    for(let i=0;i<n;i++){ m.step(S,dt/n,C); simT+=dt/n; }
+    for(let i=0;i<n;i++){ m.step(S,dt/n,C); simT+=dt/n; if(MR){ missionTick(dt/n); if(!MR||MR.wait) break; } }
     if(!(m.chart&&m.chart.day)){ const p={t:simT}; m.series.forEach(s=>p[s.k]=S[s.k]); hist.push(p); const W=winOf(m); while(hist.length&&hist[0].t<simT-W-2) hist.shift(); }
     uiAcc+=dtReal; if(uiAcc>0.15){uiAcc=0; uiTick();}
   }
@@ -1810,7 +2329,7 @@ $("#b-pause").onclick=()=>{paused=!paused; $("#b-pause").textContent=paused?t(UI
 $("#b-reset").onclick=()=>reset();
 document.querySelectorAll("#speed button").forEach(b=>b.onclick=()=>{speed=+b.dataset.s; document.querySelectorAll("#speed button").forEach(x=>x.setAttribute("aria-pressed",x===b));});
 document.querySelectorAll("#lang button").forEach(b=>b.onclick=()=>setLang(b.dataset.l));
-document.addEventListener("click",e=>{const g=e.target.closest("[data-go]"); if(!g) return; e.preventDefault(); if(g.dataset.mode&&MODES.includes(g.dataset.mode)){qmode=g.dataset.mode; renderModes();} open(g.dataset.go); window.scrollTo({top:0});});
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]"); if(!g) return; e.preventDefault(); if(g.dataset.mode&&(MODES.includes(g.dataset.mode)||(g.dataset.mode==="now"&&MODES.length))){qmode=g.dataset.mode; if(g.dataset.deck) kd=+g.dataset.deck; renderModes();} open(g.dataset.go); window.scrollTo({top:0});});
 window.addEventListener("hashchange",()=>open(location.hash.slice(1)));
 staticText();
 open(location.hash.slice(1)||"giris");
