@@ -51,13 +51,13 @@ const out=[]; const ok=(c,m)=>out.push((c?'PASS ':'FAIL ')+m);
   ok(/3\/3 doğru/.test(await p.textContent('.kbig')),'round 2 result 3/3');
   ok(posts.length===2&&posts[1].test==='mid2'&&Object.fromEntries(posts[1].cols).Round===2&&Object.fromEntries(posts[1].cols)['Item codes'].split(' ').every(x=>/^ornek2:/.test(x)),'round 2 sent as Test "mid2", Round 2, its own item codes');
   await p.click('#qmode button[data-m="pre"]'); await p.waitForTimeout(200);
-  ok(/Mini quiz: 5\/6 doğru \(2 tur\)/.test(await p.textContent('#qcmp')),'test page: one compare pill for all rounds: 5/6 right (2 rounds)');
+  ok(/Kısa sınav: 5\/6 doğru \(2 tur\)/.test(await p.textContent('#qcmp')),'test page: one compare pill for all rounds: 5/6 right (2 rounds)');
   await p.goto(base+'#mid1'); await p.waitForTimeout(300);
   ok(/2\/3 doğru/.test(await p.textContent('.kbig'))&&posts.length===2,'#mid1 opens the round 1 result again; no new send');
   await p.goto(base+'#mid9'); await p.waitForTimeout(300);
   ok(await p.isVisible('.kround'),'#mid9 (no such round) shows the list of rounds');
   await p.click('#qmode button[data-m="pre"]'); await p.click('#qmode button[data-m="mid"]'); await p.waitForTimeout(200);
-  ok(await p.isVisible('.kround'),'the "Mini quiz" button opens the list of rounds');
+  ok(await p.isVisible('.kround'),'the "Kısa sınav" button opens the list of rounds');
   const sw=await p.evaluate(()=>document.documentElement.scrollWidth); ok(sw<=390,'no horizontal scroll at 390 px: '+sw);
   await p.screenshot({path:'k_list.png',fullPage:false});
   // ---- a started round must be finished first
