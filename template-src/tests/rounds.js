@@ -59,14 +59,14 @@ const rec=t=>({raw:{ans:[],conf:[]},qs:[],auto:50,self:{},fb:null,mp:null,sent:t
   ok(posts.length===1&&P.course==='template-quiz'&&P.test==='mid26'&&c.Round===26&&c['Mini-quiz right']===3,'round 26 sent once to tab template-quiz: Test "mid26", Round 26, 3/3 right');
   // ---- leaderboard #board26, #board13
   gets.length=0; await p.goto(base+'#board26'); await p.waitForTimeout(400);
-  ok(await p.isVisible('#board')&&last().get('test')==='mid26'&&/Mini quiz 26\/26/.test(await txt('#board h2'))&&hash()==='#board26','#board26: asks the script for Test "mid26", title "Mini quiz 26/26" (address #board26)');
+  ok(await p.isVisible('#board')&&last().get('test')==='mid26'&&/Kısa sınav 26\/26/.test(await txt('#board h2'))&&hash()==='#board26','#board26: asks the script for Test "mid26", title "Kısa sınav 26/26" (address #board26)');
   ok(!(await p.isDisabled('#bprev'))&&await p.isDisabled('#bnext'),'#board26 (last round): "previous" on, "next" off');
   ok(await noSide(),'#board26: no sideways scroll at 390 px');
   await p.screenshot({path:'rounds26_board.png'});
   await p.click('#bprev'); await p.waitForTimeout(300);
   ok(last().get('test')==='mid25'&&hash()==='#board25','"previous round" from 26 shows round 25 (Test "mid25", address #board25)');
   await p.goto(base+'#board13'); await p.waitForTimeout(300);
-  ok(last().get('test')==='mid13'&&/Mini quiz 13\/26/.test(await txt('#board h2')),'#board13 (first round of deck 2): Test "mid13", title "Mini quiz 13/26"');
+  ok(last().get('test')==='mid13'&&/Kısa sınav 13\/26/.test(await txt('#board h2')),'#board13 (first round of deck 2): Test "mid13", title "Kısa sınav 13/26"');
   await p.click('#bclose'); await p.waitForTimeout(200);
   // ---- a deck's rounds close after its post-test (with 26 rounds)
   await seed({pre1:rec(Date.now()),post1:rec(Date.now())});

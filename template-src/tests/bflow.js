@@ -11,7 +11,7 @@ const out=[]; const ok=(c,m)=>out.push((c?'PASS ':'FAIL ')+m);
   await p.goto(base+'#board'); await p.waitForTimeout(400);
   ok(await p.isVisible('#board'),'#board opens the leaderboard view');
   ok(gets.length>=1&&/board=template-quiz/.test(gets[0])&&/&n=5/.test(gets[0]),'asks the script for tab template-quiz, top 5');
-  ok(last().get('test')==='mid1'&&/Mini quiz 1\/2/.test(await p.textContent('#board h2'))&&new URL(p.url()).hash==='#board1','#board = round 1: asks for Test "mid1", title "Mini quiz 1/2", address #board1');
+  ok(last().get('test')==='mid1'&&/Kısa sınav 1\/2/.test(await p.textContent('#board h2'))&&new URL(p.url()).hash==='#board1','#board = round 1: asks for Test "mid1", title "Kısa sınav 1/2", address #board1');
   const s0=+last().get('since'); ok(Math.abs(s0-(T0-20*60e3))<5000,'default window: last 20 minutes');
   ok(/Henüz sonuç yok|No results yet/.test(await p.textContent('#blist')),'empty board message');
   ok(await p.isDisabled('#bprev')&&!(await p.isDisabled('#bnext')),'round 1: "previous" off, "next" on');
@@ -30,7 +30,7 @@ const out=[]; const ok=(c,m)=>out.push((c?'PASS ':'FAIL ')+m);
   await p.screenshot({path:'board.png'});
   // next round
   await p.click('#bnext'); await p.waitForTimeout(300);
-  ok(last().get('test')==='mid2'&&/Mini quiz 2\/2/.test(await p.textContent('#board h2'))&&new URL(p.url()).hash==='#board2','"Next round" shows round 2 (Test "mid2", address #board2)');
+  ok(last().get('test')==='mid2'&&/Kısa sınav 2\/2/.test(await p.textContent('#board h2'))&&new URL(p.url()).hash==='#board2','"Next round" shows round 2 (Test "mid2", address #board2)');
   ok(!(await p.isDisabled('#bprev'))&&await p.isDisabled('#bnext'),'last round: "previous" on, "next" off');
   const n1=gets.length; await p.click('#breset'); await p.waitForTimeout(300);
   const s1=+last().get('since'); ok(gets.length>n1&&s1>s0+19*60e3&&last().get('test')==='mid2'&&/yeni grup|new group/.test(await p.textContent('#breset')),'"Reset (new group)" starts the window of round 2 now');
@@ -45,11 +45,11 @@ const out=[]; const ok=(c,m)=>out.push((c?'PASS ':'FAIL ')+m);
   const k=gets.length; await p.clock.runFor(11000); await p.waitForTimeout(200); ok(gets.length===k,'polling stops after Close');
   reply={ok:true,n:0,top:[]};
   const q=await ctx.newPage(); await q.goto(base+'#board2'); await q.waitForTimeout(300);
-  ok(/test=mid2/.test(gets[gets.length-1])&&/Mini quiz 2\/2/.test(await q.textContent('#board h2')),'QR/link #board2 opens the round 2 board directly');
+  ok(/test=mid2/.test(gets[gets.length-1])&&/Kısa sınav 2\/2/.test(await q.textContent('#board h2')),'QR/link #board2 opens the round 2 board directly');
   await q.goto(base+'#board9'); await q.waitForTimeout(300);
-  ok(/Mini quiz 2\/2/.test(await q.textContent('#board h2'))&&new URL(q.url()).hash==='#board2','#board9 (no such round) shows the last round');
+  ok(/Kısa sınav 2\/2/.test(await q.textContent('#board h2'))&&new URL(q.url()).hash==='#board2','#board9 (no such round) shows the last round');
   if(one){ await q.goto(one+'#board'); await q.waitForTimeout(300);
-    ok(!(await q.$('#bnext'))&&!(await q.$('#bprev'))&&/^Mini quiz · Liderlik tablosu$/.test((await q.textContent('#board h2')).trim())&&/test=mid1/.test(gets[gets.length-1]),'one round: no round buttons, plain title, Test "mid1"'); }
+    ok(!(await q.$('#bnext'))&&!(await q.$('#bprev'))&&/^Kısa sınav · Liderlik tablosu$/.test((await q.textContent('#board h2')).trim())&&/test=mid1/.test(gets[gets.length-1]),'one round: no round buttons, plain title, Test "mid1"'); }
   const r=await ctx.newPage(); await r.goto(plain+'#board'); await r.waitForTimeout(300);
   ok(/SHEET_URL/.test(await r.textContent('#bnote')),'template without SHEET_URL: board explains why it is empty');
   ok(errs.length===0,'no script errors '+JSON.stringify(errs));
