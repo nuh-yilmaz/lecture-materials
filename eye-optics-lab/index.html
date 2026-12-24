@@ -844,10 +844,10 @@ M.perimetre={
    the target disappears, the second the angle where it returns; the second touch ends the run. A touch less than GOZ_GAP
    after the first is ignored (double tap). A run ends without a result when the student stops it, leaves the module or
    the page, or turns the phone so that the screen is too narrow.
-   Screen size: the length of a bank card in device pixels (key <PFX>-card), so the zoom of the browser does not change it.
+   Screen size: the short edge of a bank card in device pixels (key <PFX>-edge; it fits on a phone held upright, the long edge does not), so the zoom of the browser does not change it.
    Results: last three per eye, only in this browser (key <PFX>-spot); nothing is sent.
    ===================================================================== */
-const GOZ_A0=5, GOZ_A1=20, GOZ_V=1, GOZ_DIA=0.5, GOZ_CARD=8.56, GOZ_EDGE=1.0, GOZ_GAP=500, GOZ_KEEP=3;   // °, °, °/s, °, cm, cm (both sides together), ms, results per eye
+const GOZ_A0=5, GOZ_A1=20, GOZ_V=1, GOZ_DIA=0.5, GOZ_CARD=5.398, GOZ_EDGE=1.0, GOZ_GAP=500, GOZ_KEEP=3;   // °, °, °/s, °, cm, cm (both sides together), ms, results per eye
 const GOZ_S={
   run1:{tr:"Artıya bakmayı sürdürün. Hedef kaybolunca ekrana dokunun (bilgisayarda boşluk tuşu).",en:"Keep looking at the cross. When the target disappears, touch the screen (space bar on a computer)."},
   run2:{tr:"Hedef yeniden görününce bir daha dokunun.",en:"When the target reappears, touch again."},
@@ -855,13 +855,13 @@ const GOZ_S={
   nocard:{tr:"Önce banka kartıyla ekran ayarını yapın.",en:"First set the screen size with a bank card."},
   stopped:{tr:"Ölçüm durduruldu; sonuç saklanmadı.",en:"The measurement was stopped; no result was kept."},
   none:{tr:"Hedefin kaybolduğu ya da yeniden göründüğü an kaydedilmedi. Doğru gözü kapattığınızı, artıya baktığınızı ve uzaklığı denetleyip yeniden deneyin.",en:"The moment when the target disappeared or reappeared was not recorded. Check that you covered the correct eye and looked at the cross, check the distance, and try again."},
-  long:{tr:"Çizgi bu ekrana sığmıyor. Telefonu yan çevirin.",en:"The line does not fit on this screen. Turn the phone sideways."}
+  long:{tr:"Çizgi ekrana sığmıyor: ayar çok uzun. Kaydırıcıyı sola alın.",en:"The line does not fit on the screen: the setting is too long. Move the slider to the left."}
 };
-const gozReady=sol=>sol?L("Telefonu yan çevirin. Sağ gözünüzü kapatın, sol gözünüzle artı işaretine bakın.","Turn the phone sideways. Cover your right eye and look at the cross with your left eye.")
-  :L("Telefonu yan çevirin. Sol gözünüzü kapatın, sağ gözünüzle artı işaretine bakın.","Turn the phone sideways. Cover your left eye and look at the cross with your right eye.");
+const gozReady=sol=>sol?L("Telefonu yan çevirip masaya düz koyun. Sağ gözünüzü kapatın. Sol gözünüz artının tam üstünde olsun; artıya bakın.","Turn the phone sideways and lay it flat on the table. Cover your right eye. Keep your left eye directly above the cross and look at the cross.")
+  :L("Telefonu yan çevirip masaya düz koyun. Sol gözünüzü kapatın. Sağ gözünüz artının tam üstünde olsun; artıya bakın.","Turn the phone sideways and lay it flat on the table. Cover your left eye. Keep your right eye directly above the cross and look at the cross.");
 let gozRun=null;   // the measurement that is running
 const gozDpr=()=>window.devicePixelRatio||1;
-const gozCard=()=>{ const v=store.get(PFX+"-card"); return typeof v==="number"&&v>0?v/gozDpr():null; };   // card length in CSS pixels, null = not set
+const gozCard=()=>{ const v=store.get(PFX+"-edge"); return typeof v==="number"&&v>0?v/gozDpr():null; };   // short edge of the card in CSS pixels, null = not set
 const gozRes=()=>store.get(PFX+"-spot")||{};
 const gozNeed=D=>D*gozTan(GOZ_A1)+GOZ_EDGE;   // screen width needed (cm)
 function gozRoom(){   // free width of the screen (CSS pixels), without the camera notch and the scroll bar
@@ -907,7 +907,7 @@ document.addEventListener("pointerdown",e=>{ if(gozLive()&&!(e.button>0)&&!(e.ta
 document.addEventListener("visibilitychange",()=>{ if(document.hidden&&gozLive()) gozStop(); });
 window.addEventListener("blur",()=>{ if(gozLive()) gozStop(); });   // keys go elsewhere while the window has no focus
 function gozSync(s,c){   // the card line under its slider, the saved card length, and the buttons
-  if(s.kart===null) s.kart=c.kart; else if(s.kart!==c.kart){ s.kart=c.kart; store.set(PFX+"-card",c.kart*gozDpr()); if(s.msg==="nocard") s.msg=""; }
+  if(s.kart===null) s.kart=c.kart; else if(s.kart!==c.kart){ s.kart=c.kart; store.set(PFX+"-edge",c.kart*gozDpr()); if(s.msg==="nocard") s.msg=""; }
   if(s.sol!==c.sol||s.uzak!==c.uzak){ s.sol=c.sol; s.uzak=c.uzak; s.msg=""; s.done=false; }
   const el=document.getElementById("c-kart"); if(!el) return;
   let q=document.getElementById("gozline"); if(!q){ q=document.createElement("div"); q.id="gozline"; q.innerHTML="<i></i><p></p>"; el.nextElementSibling.insertAdjacentElement("afterend",q); }
@@ -925,11 +925,11 @@ M.kornokta={
   card:{tr:"Banka kartıyla ekran ayarı, iki göz için ayrı ölçüm, kör noktanın açısı ve ekrandaki uzaklığı.",en:"Screen size set with a bank card, a separate measurement for each eye, the angle of the blind spot and its distance on the screen."},
   init:()=>({msg:"",done:false,kart:null,sol:false,uzak:30}),
   controls:[
-    {type:"range",id:"kart",label:{tr:"Ekran ayarı",en:"Screen size"},min:240,max:640,step:1,get value(){ const v=gozCard(); return v?cl(Math.round(v),240,640):window.matchMedia("(pointer:coarse)").matches?510:360; },show:v=>v+" px",ends:[{tr:"Kısa",en:"Short"},{tr:"Uzun",en:"Long"}],
-     help:{tr:"Bir banka kartının uzun kenarını ekrandaki çizgiye koyun; çizgiyi kartla aynı uzunluğa getirin. Ayar bu tarayıcıda saklanır.",en:"Place the long edge of a bank card on the line on the screen and make the line as long as the card. The setting is kept in this browser."}},
+    {type:"range",id:"kart",label:{tr:"Ekran ayarı",en:"Screen size"},min:140,max:420,step:1,get value(){ const v=gozCard(); return v?cl(Math.round(v),140,420):window.matchMedia("(pointer:coarse)").matches?300:225; },show:v=>v+" px",ends:[{tr:"Kısa",en:"Short"},{tr:"Uzun",en:"Long"}],
+     help:{tr:"Bir banka kartının ya da aynı boydaki öğrenci kartının kısa kenarını ekrandaki çizgiye koyun; çizgiyi bu kenarla aynı uzunluğa getirin. Ayar bu tarayıcıda saklanır.",en:"Place the short edge of a bank card, or of a student card of the same size, on the line on the screen and make the line as long as this edge. The setting is kept in this browser."}},
     {type:"toggle",id:"sol",label:{tr:"Sol göz",en:"Left eye"},value:false,help:{tr:"Kapalıyken sağ göz ölçülür. Diğer gözünüzü elinizle örtün, bastırmayın.",en:"When this is off, the right eye is measured. Cover the other eye with your hand; do not press on it."}},
-    {type:"range",id:"uzak",label:{tr:"Gözün ekrana uzaklığı",en:"Distance from the eye to the screen"},min:20,max:60,step:5,value:30,show:v=>v+" cm",ends:[{tr:"20 cm",en:"20 cm"},{tr:"60 cm",en:"60 cm"}],
-     help:{tr:"Cetvelle ölçün ve ölçüm bitene kadar değiştirmeyin.",en:"Measure it with a ruler and do not change it until the measurement ends."}},
+    {type:"range",id:"uzak",label:{tr:"Gözün ekrana uzaklığı",en:"Distance from the eye to the screen"},min:20,max:60,step:1,value:30,show:v=>v+" cm",ends:[{tr:"20 cm",en:"20 cm"},{tr:"60 cm",en:"60 cm"}],
+     help:{tr:"Telefonu yan çevirip masaya düz koyun; eğik durursa sonuç bozulur. Cetvel gerekmez: A4 kâğıdı ekranın yanında dik tutun, uzun kenarı yaklaşık 30 cm'dir. Gözünüzü bu yüksekliğe getirip kâğıdı çekin. A4 yoksa kartın uzun kenarını masadan yukarı doğru üç kez uç uca ekleyin: yaklaşık 26 cm. Kaydırıcıyı 26 cm'ye getirin. Dirseklerinizi masaya koyun ve başınızı oynatmayın.",en:"Turn the phone sideways and lay it flat on the table; if it is tilted, the result is wrong. No ruler is needed: hold an A4 sheet upright beside the screen; its long edge is about 30 cm. Bring your eye to this height and take the sheet away. Without an A4 sheet, measure three lengths of the long edge of the card, end to end, upward from the table: about 26 cm. Set the slider to 26 cm. Rest your elbows on the table and keep your head still."}},
     {type:"button",id:"basla",label:{tr:"Başla",en:"Start"},act:(s,c)=>gozStart(s,c),
      help:{tr:"Hedef artının 5° yanından başlayıp dışa doğru saniyede 1° hızla gider; ölçüm 15 saniye sürer.",en:"The target starts 5° beside the cross and moves outward at 1° per second; the measurement takes 15 seconds."}},
     {type:"button",id:"sil",label:{tr:"Sonuçları sil",en:"Delete results"},act:s=>{ store.set(PFX+"-spot",null); s.done=false; s.msg=""; },
@@ -949,9 +949,11 @@ M.kornokta={
   now(s,c){
     const r=gozLast(c.sol), o=[];
     if(s.msg) o.push(tg("Durum","Status")+t(GOZ_S[s.msg]));
+    if(s.done) o.push(tg("Bitti","Finished")+L("Başka ölçüm yapmayacaksanız telefonu masadan kaldırın.","If you will not measure again, take the phone off the table."));
     if(r){ const m=gozMid(r);
       o.push(tg("Sonucunuz","Your result")+L(`${c.sol?"Sol":"Sağ"} göz: ${dec(r.a)}°'de kayboldu, ${dec(r.b)}°'de yeniden göründü. Ortası ${dec(m)}°, ekranda merkezden ${dec(gozX(r.D,m))} cm. Kitap değeri yaklaşık 15°.`,`${c.sol?"Left":"Right"} eye: it disappeared at ${dec(r.a)}° and reappeared at ${dec(r.b)}°. The middle is ${dec(m)}°, ${dec(gozX(r.D,m))} cm from the center on the screen. The book value is about 15°.`));
-      o.push(tg("Gecikme","Delay")+L("Kaybolmayı fark edip dokunmanız zaman alır. Hedef bu sırada dışa gitmeyi sürdürür; bu yüzden ölçülen yer biraz dışa kayar.","It takes time to notice the change and touch the screen. Meanwhile the target keeps moving outward, so the measured place shifts slightly outward.")); }
+      o.push(tg("Gecikme","Delay")+L("Kaybolmayı fark edip dokunmanız zaman alır. Hedef bu sırada dışa gitmeyi sürdürür; bu yüzden ölçülen yer biraz dışa kayar.","It takes time to notice the change and touch the screen. Meanwhile the target keeps moving outward, so the measured place shifts slightly outward."));
+      const f=d=>dec(Math.atan(gozX(r.D,m)/(r.D+d))*180/Math.PI); o.push(tg("Uzaklık hatası","Distance error")+L(`Gözünüz ${r.D} cm yerine ${r.D-3} cm uzaktaysa gerçek açı ${f(-3)}°, ${r.D+3} cm uzaktaysa ${f(3)}° olur.`,`If your eye was ${r.D-3} cm away instead of ${r.D} cm, the true angle is ${f(-3)}°; if it was ${r.D+3} cm away, ${f(3)}°.`)); }
     o.push(tg("Neden","Reason")+L("Hedefin görüntüsü optik diske düştüğünde hedef görünmez: diskte çubuk ve koni yoktur.","When the image of the target falls on the optic disc, the target is not seen: the disc has no rods or cones."));
     o.push(tg("Yer","Place")+L("Kör nokta görme alanında temporal taraftadır; optik disk ise retinanın nazal yarısındadır. Hedef bu yüzden sağ göz için sağa, sol göz için sola gider.","The blind spot is on the temporal side of the visual field; the optic disc is in the nasal half of the retina. The target therefore moves to the right for the right eye and to the left for the left eye."));
     o.push(tg("Uzaklık","Distance")+L(`Açı aynı kalır, ekrandaki uzaklık değişir: ${c.uzak} cm'de 15°, ${dec(gozX(c.uzak,15))} cm'ye karşılık gelir.`,`The angle stays the same and the distance on the screen changes: at ${c.uzak} cm, 15° corresponds to ${dec(gozX(c.uzak,15))} cm.`));
@@ -978,23 +980,23 @@ M.kornokta={
     const m=s.done?gozLast(c.sol):null, card=gozCard(), D=c.uzak, dn=c.sol?-1:1;
     if(m){ gozTxt(g,(c.sol?L("Sol göz","Left eye"):L("Sağ göz","Right eye"))+" · "+L("kör noktanın ortası","middle of the blind spot"),W/2,34,{s:15,a:"center",c:"--muted"}); gozTxt(g,dec(gozMid(m))+"°",W/2,82,{s:42,b:true,a:"center",c:"--ok"}); }
     else gozWrap(g,s.msg?t(GOZ_S[s.msg]):!card?t(GOZ_S.nocard):gozRoom().w<gozNeed(D)*card/GOZ_CARD?t(GOZ_S.narrow):gozReady(c.sol),W/2,58,W-32,{s:16,b:true,a:"center"});
-    /* top view: eye, screen and the 15° line (to scale) */
-    const q=Math.min((W-120)/60,5.2), ex=(W-60*q)/2-14, ey=218-dn*30, sx=ex+D*q, y15=ey+dn*gozX(D,15)*q;
-    gozLine(g,[[sx,ey-dn*14],[sx,ey+dn*92]],"--navy",4);
-    gozLine(g,[[ex,ey],[sx,ey]],"--muted",1.5,[5,5]); gozLine(g,[[ex,ey],[sx,y15]],"--signal",2);
-    gozDot(g,ex,ey,9,"--surface","--ink",2); gozDot(g,ex+6,ey,3.5,"--ink");
-    gozLine(g,[[sx-5,ey],[sx+5,ey]],"--ink",3); gozLine(g,[[sx,ey-5],[sx,ey+5]],"--ink",3); gozDot(g,sx,y15,5,"--signal");
-    gozTxt(g,D+" cm",(ex+sx)/2,ey-dn*10+(dn<0?12:0),{s:13,a:"center"}); gozTxt(g,"15°",ex+46,ey+dn*28+(dn<0?4:6),{s:13,c:"--signal",b:true,a:"center"});
-    gozTxt(g,dec(gozX(D,15))+" cm",sx+10,(ey+y15)/2+5,{s:13,b:true});
-    gozTxt(g,L("Üstten görünüm: göz ve ekran","Top view: eye and screen"),12,H-10,{s:12,c:"--muted"});
+    /* side view: the eye above the phone, which lies flat, and the 15° line (to scale) */
+    const q=2.6, ys=H-46, ey=ys-D*q, ex=W/2-dn*22, x15=ex+dn*gozX(D,15)*q;
+    gozLine(g,[[ex-dn*30,ys],[ex+dn*74,ys]],"--navy",5);
+    gozLine(g,[[ex,ey],[ex,ys]],"--muted",1.5,[5,5]); gozLine(g,[[ex,ey],[x15,ys]],"--signal",2);
+    gozDot(g,ex,ey,9,"--surface","--ink",2); gozDot(g,ex,ey+6,3.5,"--ink");
+    gozLine(g,[[ex,ys-9],[ex,ys+5]],"--ink",3); gozDot(g,x15,ys,5,"--signal");
+    gozTxt(g,D+" cm",ex-dn*10,(ey+ys)/2+4,{s:13,a:c.sol?"left":"right"}); gozTxt(g,"15°",(ex+x15)/2+dn*(D<30?16:12),(ey+ys)/2+2,{s:13,c:"--signal",b:true,a:c.sol?"right":"left"});
+    gozTxt(g,dec(gozX(D,15))+" cm",(ex+x15)/2,ys+20,{s:13,b:true,a:"center"});
+    gozTxt(g,L("Yandan görünüm: göz ve masadaki telefon","Side view: the eye and the phone on the table"),12,H-8,{s:12,c:"--muted"});
   }},
   daily:{tr:"İki göz açıkken kör noktayı fark etmezsiniz: bir gözün kör noktasına düşen yer, öbür gözün nazal görme alanındadır ve o gözle görülür (çıkarım).",en:"With both eyes open you do not notice the blind spot: the place that falls on the blind spot of one eye is in the nasal visual field of the other eye and is seen with that eye (inference)."},
-  tasks:{tr:["Ekran ayarını yapın, uzaklığı 30 cm'ye getirin ve sağ gözünüzü ölçün.","Sol gözünüzü ölçün. Hedef neden bu kez sola gidiyor?","Aynı gözü üç kez ölçün. Sonuçlar birbirine ne kadar yakın? Farkın nedeni ne olabilir?","Uzaklığı 25 cm yapıp yeniden ölçün. Açı mı değişti, ekrandaki uzaklık mı?"],
-         en:["Set the screen size, set the distance to 30 cm and measure your right eye.","Measure your left eye. Why does the target move to the left this time?","Measure the same eye three times. How close are the results to each other? What could explain the difference?","Set the distance to 25 cm and measure again. Did the angle change, or the distance on the screen?"]},
-  note:()=>L(`<p>Bu modül gerçek bir ölçüm yapar; sonuçlar yalnız bu tarayıcıda kalır ve tanı için kullanılmaz. Hedef 5°'den 20°'ye kadar saniyede 1° gider; çapı 0,5°'dir (simülatörün ayarı). Merkeze yakın kinetik perimetride önerilen hız 1–2°/s'dir.</p><p>Kör nokta merkezin yaklaşık 15° temporalindedir; yatay çizginin yaklaşık 2° üstünden 4° altına uzanır.</p><p>Ekran ayarında banka kartının uzun kenarı 85,6 mm alınır (ISO/IEC 7810, ID-1). Laboratuvarda kör nokta perimetrede bulunur; bu modül ek bir ölçümdür.</p>`+
-      SRC("Kaynak: Guyton ve Hall, Böl. 52, § Fields of Vision; Perimetry; Adler, Böl. 35, § The psychophysical basis for perimetry and visual field testing, § The physiologic basis for perimetry, § Kinetic perimetry; ISO/IEC 7810 (kart boyutu).",""),
-     `<p>This module makes a real measurement; the results stay only in this browser and are not used for diagnosis. The target moves from 5° to 20° at 1° per second; its diameter is 0.5° (settings of the simulator). The speed recommended for kinetic perimetry near the center is 1–2°/s.</p><p>The blind spot is about 15° temporal to the center; it extends from about 2° above to 4° below the horizontal line.</p><p>For the screen size, the long edge of a bank card is taken as 85.6 mm (ISO/IEC 7810, ID-1). In the laboratory the blind spot is found on the perimeter; this module is an additional measurement.</p>`+
-      SRC("","Sources: Guyton and Hall, ch. 52, § Fields of Vision; Perimetry; Adler, ch. 35, § The psychophysical basis for perimetry and visual field testing, § The physiologic basis for perimetry, § Kinetic perimetry; ISO/IEC 7810 (card size)."))
+  tasks:{tr:["Ekran ayarını yapın, uzaklığı A4 kâğıdın uzun kenarıyla 30 cm'ye getirin ve sağ gözünüzü ölçün.","Sol gözünüzü ölçün. Hedef neden bu kez sola gidiyor?","Aynı gözü üç kez ölçün. Sonuçlar birbirine ne kadar yakın? Farkın nedeni ne olabilir?","Uzaklığı 21 cm yapıp (A4 kâğıdın kısa kenarı) yeniden ölçün. Açı mı değişti, ekrandaki uzaklık mı?"],
+         en:["Set the screen size, set the distance to 30 cm with the long edge of an A4 sheet and measure your right eye.","Measure your left eye. Why does the target move to the left this time?","Measure the same eye three times. How close are the results to each other? What could explain the difference?","Set the distance to 21 cm (the short edge of an A4 sheet) and measure again. Did the angle change, or the distance on the screen?"]},
+  note:()=>L(`<p>Bu modül gerçek bir ölçüm yapar; sonuçlar yalnız bu tarayıcıda kalır ve tanı için kullanılmaz. Hedef 5°'den 20°'ye kadar saniyede 1° gider; çapı 0,5°'dir (simülatörün ayarı). Merkeze yakın kinetik perimetride önerilen hız 1–2°/s'dir.</p><p>Kör nokta merkezin yaklaşık 15° temporalindedir; yatay çizginin yaklaşık 2° üstünden 4° altına uzanır.</p><p>Ekran ayarında banka kartının kısa kenarı 53,98 mm, uzun kenarı 85,60 mm alınır (ISO/IEC 7810, ID-1). A4 kâğıt 21,0 × 29,7 cm'dir (ISO 216). Laboratuvarda kör nokta perimetrede bulunur; bu modül ek bir ölçümdür.</p>`+
+      SRC("Kaynak: Guyton ve Hall, Böl. 52, § Fields of Vision; Perimetry; Adler, Böl. 35, § The psychophysical basis for perimetry and visual field testing, § The physiologic basis for perimetry, § Kinetic perimetry; ISO/IEC 7810 (kart boyutu); ISO 216 (kâğıt boyutu).",""),
+     `<p>This module makes a real measurement; the results stay only in this browser and are not used for diagnosis. The target moves from 5° to 20° at 1° per second; its diameter is 0.5° (settings of the simulator). The speed recommended for kinetic perimetry near the center is 1–2°/s.</p><p>The blind spot is about 15° temporal to the center; it extends from about 2° above to 4° below the horizontal line.</p><p>For the screen size, the short edge of a bank card is taken as 53.98 mm and the long edge as 85.60 mm (ISO/IEC 7810, ID-1). An A4 sheet measures 21.0 × 29.7 cm (ISO 216). In the laboratory the blind spot is found on the perimeter; this module is an additional measurement.</p>`+
+      SRC("","Sources: Guyton and Hall, ch. 52, § Fields of Vision; Perimetry; Adler, ch. 35, § The psychophysical basis for perimetry and visual field testing, § The physiologic basis for perimetry, § Kinetic perimetry; ISO/IEC 7810 (card size); ISO 216 (paper size)."))
 };
 
 /* =====================================================================
@@ -1004,10 +1006,11 @@ M.kornokta={
    a blur circle). Field = 2 × arctan(pupil / (2 × distance)). Over GOZ_NEAR only the red reflex is seen.
    The equation panel shows the lens needed, so it is hidden during the mission and after a stopped try.
    ===================================================================== */
-const GOZ_NEAR=5, GOZ_DISC={x:15,y:1,r:3}, GOZ_PX=20;   // cm; degrees; pixels per degree of the fundus picture
+const GOZ_NEAR=5, GOZ_SHOW=8, GOZ_DISC={x:15,y:1,r:3}, GOZ_PX=20;   // cm; degrees; pixels per degree of the fundus picture
 const gozNeedD=c=>c.hasta+c.siz;
 const gozField=c=>2*Math.atan(c.pupil/(20*c.uzaklik))*180/Math.PI;   // pupil in mm, distance in cm
 const gozOff=c=>Math.hypot(c.yan-GOZ_DISC.x,c.dik-GOZ_DISC.y);
+const gozCm=v=>(v%1?dec(v):v)+" cm";
 const gozClose=c=>c.uzaklik<=GOZ_NEAR;
 const gozSharp=c=>c.mercek===gozNeedD(c);
 const gozDiscIn=c=>gozClose(c)&&gozOff(c)<=gozField(c)/2+GOZ_DISC.r-1;   // at least 1° of the disc in view
@@ -1049,28 +1052,31 @@ function gozFundus(){   // the sharp fundus, painted once
   rad(0,0,.34,[[0,"rgba(255,236,190,.95)"],[1,"rgba(255,220,160,0)"]]);   // light reflex of the fovea
   return gozFund=cv;
 }
-function gozEyeView(g,X,Y,R,c){   // view near the eye: the fundus through the pupil, with blur
-  const dpr=gozDpr(), key=[c.uzaklik,c.pupil,c.yan,c.dik,c.mercek-gozNeedD(c),R.toFixed(1),dpr].join(); let v=gozView;
-  if(v.key!==key){
-    const F=gozFundus(), k=F.width/(GOZ_FB.x1-GOZ_FB.x0), h=gozField(c)/2, sc=R/7.61, r=h*sc, cv=v.cv||document.createElement("canvas"), n=Math.ceil(2*r*dpr); cv.width=cv.height=n; const q=cv.getContext("2d");   // sc = screen pixels per degree; 7.61° = the largest half field
-    const e=Math.abs(c.mercek-gozNeedD(c)), br=Math.min(e*.3,2.6), avg=(g2,N,rad,put)=>{ for(let i=0;i<N;i++){ const a=i*2.39996, d=rad*Math.sqrt(i/N); g2.globalAlpha=1/(i+1); put(d*Math.cos(a),d*Math.sin(a)); } g2.globalAlpha=1; };   // average over a circle (°)
-    q.imageSmoothingQuality="high";
-    if(!e) q.drawImage(F,(c.yan-h-GOZ_FB.x0)*k,(GOZ_FB.y1-c.dik-h)*k,2*h*k,2*h*k,0,0,n,n);
-    else { const w=h+br, z=n/(2*h), b=document.createElement("canvas"); b.width=b.height=Math.ceil(2*w*z);   // blur in two steps: small circle, then the blur circle
-      avg(b.getContext("2d"),16,br*.3,(x,y)=>b.getContext("2d").drawImage(F,(c.yan+x-w-GOZ_FB.x0)*k,(GOZ_FB.y1-c.dik-y-w)*k,2*w*k,2*w*k,0,0,b.width,b.height)); avg(q,24,br,(x,y)=>q.drawImage(b,(x-br)*z,(y-br)*z)); } gozView=v={key,cv,r};
-  }
-  g.beginPath(); g.arc(X,Y,R+12,0,7); g.fillStyle="#120A08"; g.fill();
-  g.save(); g.beginPath(); g.arc(X,Y,v.r,0,7); g.clip(); g.drawImage(v.cv,X-v.r,Y-v.r,2*v.r,2*v.r);
-  const s=g.createRadialGradient(X,Y,v.r*.72,X,Y,v.r); s.addColorStop(0,"rgba(18,10,8,0)"); s.addColorStop(1,"rgba(18,10,8,.6)"); g.fillStyle=s; g.fillRect(X-v.r,Y-v.r,2*v.r,2*v.r); g.restore();
+function gozPupil(c,R){   // radius of the pupil on the screen: from the field up to 5 cm, then smaller without a step (30 cm: 0.38 × the size at 5 cm)
+  const f=gozField({pupil:c.pupil,uzaklik:Math.min(c.uzaklik,GOZ_NEAR)})/2*R/7.61; return c.uzaklik>GOZ_NEAR?f*Math.pow(GOZ_NEAR/c.uzaklik,.543):f;   // 7.61° = the largest half field
 }
-function gozFarView(g,X,Y,R,c){   // view from more than 5 cm: the eye with the red reflex; iris 12 mm
-  const ir=Math.min(R*.8,R*.34*Math.sqrt(30/c.uzaklik)), pr=ir*c.pupil/12;
+function gozFundView(c,R,r){   // the fundus through the pupil, with blur
+  const dpr=gozDpr(), key=[c.uzaklik,c.pupil,c.yan,c.dik,c.mercek-gozNeedD(c),R.toFixed(1),dpr].join(); let v=gozView; if(v.key===key) return v.cv;
+  const F=gozFundus(), k=F.width/(GOZ_FB.x1-GOZ_FB.x0), h=gozField(c)/2, cv=v.cv||document.createElement("canvas"), n=Math.ceil(2*r*dpr); cv.width=cv.height=n; const q=cv.getContext("2d");
+  const e=Math.abs(c.mercek-gozNeedD(c)), br=Math.min(e*.3,2.6), avg=(g2,N,rad,put)=>{ for(let i=0;i<N;i++){ const a=i*2.39996, d=rad*Math.sqrt(i/N); g2.globalAlpha=1/(i+1); put(d*Math.cos(a),d*Math.sin(a)); } g2.globalAlpha=1; };   // average over a circle (°)
+  q.imageSmoothingQuality="high";
+  if(!e) q.drawImage(F,(c.yan-h-GOZ_FB.x0)*k,(GOZ_FB.y1-c.dik-h)*k,2*h*k,2*h*k,0,0,n,n);
+  else { const w=h+br, z=n/(2*h), b=document.createElement("canvas"); b.width=b.height=Math.ceil(2*w*z);   // blur in two steps: small circle, then the blur circle
+    avg(b.getContext("2d"),16,br*.3,(x,y)=>b.getContext("2d").drawImage(F,(c.yan+x-w-GOZ_FB.x0)*k,(GOZ_FB.y1-c.dik-y-w)*k,2*w*k,2*w*k,0,0,b.width,b.height)); avg(q,24,br,(x,y)=>q.drawImage(b,(x-br)*z,(y-br)*z)); }
+  gozView={key,cv}; return cv;
+}
+function gozEyeView(g,X,Y,R,c){   // the eye at every distance: it grows as the ophthalmoscope comes closer; from 8 to 5 cm the red reflex changes into the fundus
+  const u=c.uzaklik, pr=gozPupil(c,R), ir=pr*12/c.pupil, w=cl((GOZ_SHOW-u)/(GOZ_SHOW-GOZ_NEAR),0,1), dk=cl((GOZ_SHOW-u)/(GOZ_SHOW-3),0,1);   // iris 12 mm
   g.save(); g.beginPath(); g.arc(X,Y,R+12,0,7); g.clip(); g.fillStyle="#C99A7C"; g.fillRect(X-R-12,Y-R-12,2*R+24,2*R+24);
-  g.beginPath(); g.moveTo(X-ir*2.3,Y+ir*.12); g.quadraticCurveTo(X,Y-ir*1.75,X+ir*2.3,Y+ir*.12); g.quadraticCurveTo(X,Y+ir*1.75,X-ir*2.3,Y+ir*.12); g.closePath(); g.fillStyle="#F4F0EA"; g.fill(); g.strokeStyle="#6B4632"; g.lineWidth=3; g.stroke(); g.clip();
+  g.save(); g.beginPath(); g.moveTo(X-ir*2.3,Y+ir*.12); g.quadraticCurveTo(X,Y-ir*1.75,X+ir*2.3,Y+ir*.12); g.quadraticCurveTo(X,Y+ir*1.75,X-ir*2.3,Y+ir*.12); g.closePath(); g.fillStyle="#F4F0EA"; g.fill(); g.strokeStyle="#6B4632"; g.lineWidth=3; g.stroke(); g.clip();
   g.beginPath(); g.arc(X,Y,ir,0,7); g.fillStyle="#7A5230"; g.fill(); g.strokeStyle="#4A2F1A"; g.lineWidth=2; g.stroke();
-  for(let i=0;i<72;i++){ const a=i*Math.PI/36; g.strokeStyle="rgba(50,30,14,.45)"; g.lineWidth=1; g.beginPath(); g.moveTo(X+Math.cos(a)*(pr+2),Y+Math.sin(a)*(pr+2)); g.lineTo(X+Math.cos(a)*ir*.95,Y+Math.sin(a)*ir*.95); g.stroke(); }
-  const q=g.createRadialGradient(X,Y,0,X,Y,pr); [[0,"#FFB26B"],[.55,"#F26A2E"],[1,"#C23A17"]].forEach(([o,k])=>q.addColorStop(o,k)); g.beginPath(); g.arc(X,Y,pr,0,7); g.fillStyle=q; g.fill();
-  g.beginPath(); g.arc(X-pr*.25,Y-pr*.25,Math.max(1.5,pr*.12),0,7); g.fillStyle="#FFFFFF"; g.fill(); g.restore();
+  for(let i=0;i<72;i++){ const a=i*Math.PI/36; g.strokeStyle="rgba(50,30,14,.45)"; g.lineWidth=1; g.beginPath(); g.moveTo(X+Math.cos(a)*(pr+2),Y+Math.sin(a)*(pr+2)); g.lineTo(X+Math.cos(a)*ir*.95,Y+Math.sin(a)*ir*.95); g.stroke(); } g.restore();
+  if(dk){ g.globalAlpha=.9*dk; g.fillStyle="#120A08"; g.fillRect(X-R-12,Y-R-12,2*R+24,2*R+24); g.globalAlpha=1; }   // the surroundings get darker: only the pupil is lit and looked at
+  g.beginPath(); g.arc(X,Y,pr,0,7); g.clip();
+  const q=g.createRadialGradient(X,Y,0,X,Y,pr); [[0,"#FFB26B"],[.55,"#F26A2E"],[1,"#C23A17"]].forEach(([o,k])=>q.addColorStop(o,k)); g.fillStyle=q; g.fillRect(X-pr,Y-pr,2*pr,2*pr);
+  if(w){ g.globalAlpha=w; g.drawImage(gozFundView(c,R,pr),X-pr,Y-pr,2*pr,2*pr); const s=g.createRadialGradient(X,Y,pr*.72,X,Y,pr); s.addColorStop(0,"rgba(18,10,8,0)"); s.addColorStop(1,"rgba(18,10,8,.6)"); g.fillStyle=s; g.fillRect(X-pr,Y-pr,2*pr,2*pr); }
+  if(w<1){ g.globalAlpha=1-w; g.beginPath(); g.arc(X-pr*.25,Y-pr*.25,Math.max(1.5,pr*.12),0,7); g.fillStyle="#FFFFFF"; g.fill(); }
+  g.restore();
 }
 const gozRunM=()=>!!MR&&MR.k==="oftalmoskop";
 const gozHideEq=()=>gozRunM()||(!!m7Last&&m7Last.k==="oftalmoskop"&&m7Last.done.why==="stopped");
@@ -1082,7 +1088,7 @@ M.oftalmoskop={
   card:{tr:"Mercek diski, iki kişinin kırma kusuru, pupilla genişliği, uzaklık ve bakış açısı.",en:"Lens wheel, refractive errors of both people, pupil size, distance and viewing angle."},
   init:()=>({odak:99,disk:99}),
   controls:[
-    {type:"range",id:"uzaklik",label:{tr:"Oftalmoskobun göze uzaklığı",en:"Distance of the ophthalmoscope from the eye"},min:3,max:30,step:1,value:30,show:v=>v+" cm",ends:[{tr:"3 cm",en:"3 cm"},{tr:"30 cm",en:"30 cm"}],
+    {type:"range",id:"uzaklik",label:{tr:"Oftalmoskobun göze uzaklığı",en:"Distance of the ophthalmoscope from the eye"},min:3,max:30,step:.5,value:30,show:v=>gozCm(v),ends:[{tr:"3 cm",en:"3 cm"},{tr:"30 cm",en:"30 cm"}],
      help:{tr:"30 cm'den başlayın, sonra yaklaşın.",en:"Start at 30 cm, then move closer."}},
     {type:"range",id:"mercek",label:{tr:"Oftalmoskobun merceği",en:"Lens of the ophthalmoscope"},min:-12,max:12,step:1,value:0,show:v=>gozSgn(v)+" D",ends:[{tr:"−12 (kırmızı)",en:"−12 (red)"},{tr:"+12 (siyah)",en:"+12 (black)"}],
      help:{tr:"Eksi mercekler kırmızı, artı mercekler siyah sayılıdır.",en:"Minus lenses have red numbers, plus lenses black numbers."}},
@@ -1100,13 +1106,13 @@ M.oftalmoskop={
     title:{tr:"Optik diski bulun ve netleştirin",en:"Find the optic disc and bring it into focus"},
     story:{tr:"Burak'ın sağ gözü −5 D miyop, sizin gözünüz +2 D hipermetrop. Oftalmoskop 30 cm uzakta, mercek 0'da. Göze yaklaşın, görüntüyü netleştirin ve optik diski görüşünüzün ortasına getirin.",en:"Burak's right eye is −5 D myopic and your eye is +2 D hyperopic. The ophthalmoscope is 30 cm away and the lens is at 0. Move close to the eye, bring the image into focus and bring the optic disc to the center of your view."},
     start:{uzaklik:30,mercek:0,yan:5,dik:0,pupil:4,hasta:-5,siz:2}, lock:["hasta","siz","pupil"], hold:5, limit:120, warm:1, stars:[4,7],
-    goal:[{k:"odak",lo:-0.5,hi:0.5,n:{tr:"Netlik",en:"Focus"},fmt:v=>v===-0.5?L("disk kenarı","disc edge"):v===0.5?L("damarlar net","vessels sharp"):v===99?L("henüz görülmüyor","not seen yet"):v===0?L("net","sharp"):L("bulanık","blurred")},
-          {k:"disk",lo:0,hi:3,n:{tr:"Diskin görüş merkezine uzaklığı",en:"Distance of the disc from the center of the view"},fmt:v=>v===99?L("henüz görülmüyor","not seen yet"):(v%1?dec(v):v)+"°"}],
+    goal:[{k:"odak",lo:-0.5,hi:0.5,n:{tr:"Netlik",en:"Focus"},fmt:v=>v===-0.5?L("disk kenarı","disc edge"):v===0.5?L("damarlar net","vessels sharp"):v===99?L("daha yaklaşın","move closer"):v===0?L("net","sharp"):L("bulanık","blurred")},
+          {k:"disk",lo:0,hi:3,n:{tr:"Diskin görüş merkezine uzaklığı",en:"Distance of the disc from the center of the view"},fmt:v=>v===99?L("daha yaklaşın","move closer"):(v%1?dec(v):v)+"°"}],
     solve:{uzaklik:3,mercek:-3,yan:15},
     why:{tr:"Burak'ın miyopisi için −5 D, sizin hipermetropiniz için +2 D gerekir; tek merceğin gücü bunların toplamıdır: −5 + 2 = −3 D (model). Göze yaklaşık 3–5 cm'ye gelince önce bir damar görülür. Damarlar optik diskte birleşir; disk foveanın nazal tarafındadır.",en:"Burak's myopia needs −5 D and your hyperopia needs +2 D; the power of the single lens is their sum: −5 + 2 = −3 D (model). At about 3–5 cm from the eye, a vessel is seen first. The vessels meet at the optic disc; the disc is on the nasal side of the fovea."}},
   step(s,dt,c){ const n=gozClose(c); s.odak=n?Math.abs(c.mercek-gozNeedD(c)):99; s.disk=n?gozOff(c):99; },
   rows:(s,c)=>[[
-    {l:L("Oftalmoskop","Ophthalmoscope"),s:L("göze uzaklığı","distance from the eye"),v:0,c:"--h1",fmt:()=>c.uzaklik+" cm",small:true},
+    {l:L("Oftalmoskop","Ophthalmoscope"),s:L("göze uzaklığı","distance from the eye"),v:0,c:"--h1",fmt:()=>gozCm(c.uzaklik),small:true},
     {l:L("Mercek","Lens"),s:c.mercek<0?L("kırmızı sayılı","red number"):c.mercek>0?L("siyah sayılı","black number"):L("sıfır","zero"),v:0,c:"--h5",fmt:()=>gozSgn(c.mercek)+" D",small:true},
     {l:L("Görülen alan","Field of view"),s:L("göz dibinde, model","on the fundus, model"),v:0,c:"--h4",fmt:()=>gozClose(c)?dec(gozField(c))+"°":"–",small:true},
     {l:L("Görüntü","Image"),s:!gozClose(c)?L("pupillada","in the pupil"):gozSharp(c)?L("net","sharp"):L("bulanık","blurred"),v:0,c:gozClose(c)&&gozSharp(c)?"--ok":"--signal",fmt:()=>!gozClose(c)?L("kırmızı refle","red reflex"):gozDiscIn(c)?L("optik disk","optic disc"):gozFovIn(c)?L("makula","macula"):gozVesIn(c)?L("damar","vessel"):L("retina","retina"),small:true}]],
@@ -1114,7 +1120,8 @@ M.oftalmoskop={
   series:[],
   now(s,c){
     const n=gozClose(c), d=gozDiscIn(c), o=[];
-    if(!n) o.push(tg("Kırmızı refle","Red reflex")+L("Pupilla kırmızı parlıyor: ışık retinaya ulaşıyor. Ayrıntı görmek için 3–5 cm'ye yaklaşın.","The pupil glows red: the light reaches the retina. Move to 3–5 cm to see details."));
+    if(!n&&c.uzaklik<GOZ_SHOW) o.push(tg("Yaklaşma","Moving closer")+L("Göz dibi belirmeye başlıyor. Ayrıntı görmek için 3–5 cm'ye yaklaşın.","The fundus begins to appear. Move to 3–5 cm to see details."));
+    else if(!n) o.push(tg("Kırmızı refle","Red reflex")+L("Pupilla kırmızı parlıyor: ışık retinaya ulaşıyor. Ayrıntı görmek için 3–5 cm'ye yaklaşın.","The pupil glows red: the light reaches the retina. Move to 3–5 cm to see details."));
     if(n&&!gozSharp(c)) o.push(tg("Netlik","Focus")+L("Görüntü bulanık. Mercek halkasını netleşene kadar çevirin. Miyopi eksi, hipermetropi artı mercek ister; sizin kusurunuz da hesaba katılır.","The image is blurred. Turn the lens wheel until it is sharp. Myopia needs a minus lens and hyperopia a plus lens; your own refractive error also counts."));
     if(n&&gozSharp(c)) o.push(tg("Netlik","Focus")+L("Görüntü net: mercek iki kişinin miyopisini ya da hipermetropisini de karşılıyor. Mercekler astigmatizmayı gidermez.","The image is sharp: the lens compensates for the myopia or hyperopia of both people. The lenses do not correct astigmatism."));
     if(!d&&gozVesIn(c)) o.push(tg("Damar","Vessel")+L("Bir damar görülüyor. Damarı, dallarının birleştiği yöne doğru izleyin: optik diske ulaşırsınız.","A vessel is in view. Follow it in the direction in which its branches join: you will reach the optic disc."));
@@ -1127,8 +1134,8 @@ M.oftalmoskop={
   visual(s,c){ return gozHideEq()?"":blocks(B.eq(L("gereken mercek = incelenen gözün kusuru + sizin kusurunuz (model)","lens needed = error of the examined eye + your own error (model)"),`${gozSgn(c.hasta)} ${c.siz<0?"−":"+"} ${Math.abs(c.siz)} = ${gozSgn(gozNeedD(c))} D`)); },
   draw:{h:330,fn(g,W,H,s,c){
     if(W<80||H<80) return; const R=Math.min(W/2-20,H/2-22), X=W/2, Y=H/2;
-    if(gozClose(c)) gozEyeView(g,X,Y,R,c); else gozFarView(g,X,Y,R,c);
-    if(!gozRunM()) gozTxt(g,L("Sağ göz","Right eye"),8,16,{s:13,b:true}); gozTxt(g,c.uzaklik+" cm",W-8,16,{s:13,a:"right",c:"--muted"}); gozTxt(g,gozSgn(c.mercek)+" D",W-8,33,{s:13,a:"right",c:"--muted"});
+    gozEyeView(g,X,Y,R,c);
+    if(!gozRunM()) gozTxt(g,L("Sağ göz","Right eye"),8,16,{s:13,b:true}); gozTxt(g,gozCm(c.uzaklik),W-8,16,{s:13,a:"right",c:"--muted"}); gozTxt(g,gozSgn(c.mercek)+" D",W-8,33,{s:13,a:"right",c:"--muted"});
     gozTxt(g,"temporal",8,H-6,{s:12,c:"--muted"}); gozTxt(g,L("nazal","nasal"),W-8,H-6,{s:12,c:"--muted",a:"right"});
     if(gozRunM()){ M.oftalmoskop.mission.goal.forEach((q,i)=>{ const v=s[q.k], z=m7In(q,v); gozTxt(g,(i?L("Diske: ","To disc: ")+(v===99?"–":q.fmt(v)):t(q.n))+(z?" ✓":" ✗"),8,16+i*17,{s:12,b:true,c:z?"--ok":"--signal"}); }); }   // the mission box is out of view on a phone
   }},
