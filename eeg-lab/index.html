@@ -607,7 +607,7 @@ body.boardon{overflow:hidden}
 /* ---------------- AYARLAR / CONFIG ---------------- */
 const COURSE="eeg-lab";   // Sheet tab name (English, lower case): tabs eeg-lab, eeg-lab-quiz
 const PFX="eeg";           // browser storage prefix, 2–5 letters, unique per simulator
-const VERSION="eeg-2026-12-26a";    // version sent with each result; change it when the test changes
+const VERSION="eeg-2026-12-26b";    // version sent with each result; change it when the test changes
 const SHEET_URL="";        // Apps Script web app URL (…/exec); "" = results are not sent (while building)
 const ORDER=["elektrot","alfa","ortalama","uyarilma"];   // module keys, in tab order
 /* assessment switches (true = on) */
@@ -1812,6 +1812,7 @@ function eegAverage(c,reps){ const y=Array(EEG_N+1).fill(0); let k=0; for(let r=
 let eegAvg={key:""};
 function eegAvgOf(c){ const key=[c.tekrar,c.kirp,c.ayikla,c.zaman===1].join(); if(eegAvg.key!==key) eegAvg={key,y:eegAverage(c),last:eegOne(c,c.tekrar-1)}; return eegAvg; }
 const eegScale=c=>c.kirp&&!c.ayikla?50:15, eegOutside=c=>eegAvgOf(c).y.some(v=>Math.abs(v)>eegScale(c));   // scale of the average (± µV); does the curve pass it?
+const eegScaleLast=o=>o.bad?200:60;   // scale of the last repetition (± µV): with a blink, without
 const eegShown=()=>eegOpen("ortalama")||eegMis();
 const EEG_M3=EEG_TXT.ortalama;
 M.ortalama={...eegMod("ortalama"),
@@ -1838,7 +1839,7 @@ M.ortalama={...eegMod("ortalama"),
       eegText(g,title,x0,y0+12,{s:14,b:true}); [-1,0,1].forEach(q=>{ const yy=Y(q*sc); eegSeg(g,x0,yy,x0+w,yy,q?"--grid":"--line"); eegText(g,(q>0?"+":"")+eegMin(q*sc),x0-5,yy,{s:11,a:"right",v:"middle",c:"--muted"}); });
       for(let m=0;m<=250;m+=50) eegSeg(g,X(m),top,X(m),top+hh,"--grid");
       g.save(); if(cut){ g.beginPath(); g.rect(x0-2,top,w+4,hh); g.clip(); } eegCurve(g,EEG_N,i=>X(2*i),i=>Y(y[i]),color,color==="--h3"?3:1.8); g.restore(); };
-    panel(0,p1,a.last.y,a.last.bad?200:50,"--h1");
+    panel(0,p1,a.last.y,eegScaleLast(a.last),"--h1");
     if(a.last.out){ eegSeg(g,x0,18,x0+w,18+hh,"--signal",2.5); eegSeg(g,x0,18+hh,x0+w,18,"--signal",2.5); eegText(g,t(D.rejected),x0+w-2,12,{s:14,b:true,a:"right",c:"--signal"}); }
     const y2=hh+26, f2=y2+18+low, sc=eegScale(c), pk=EEG_PEAK[c.zaman===1?1:0]; panel(y2,p2,a.y,sc,"--h3",true);
     if(eegOutside(c)){ const room=low?w:w-wide(p2,14,true)-12; eegText(g,msg,low?x0:x0+w-2,low?y2+29:y2+12,{s:eegFit(g,msg,room,{s:13}),a:low?"left":"right"}); }
