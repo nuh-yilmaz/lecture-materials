@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Nervous system practical: reaction time (version rt-2026-12-14a). Standalone page: no build step, no pre/post test; results go to the Sheet tab nervous_system.
+<!-- Nervous system practical: reaction time (version rt-2026-12-26a). Standalone page: no build step, no pre/post test; results go to the Sheet tab nervous_system.
      Tasks: 1-, 2- and 4-box reaction time (Hick's law prediction of the 4-box time from the student's own 1- and 2-box medians)
      and the train-tunnel task (coincidence anticipation, "tahmini reaksiyon zamanı"). Settings: see CONFIG at the top of the script. -->
 <html lang="tr"><head>
@@ -238,7 +238,7 @@ nav.tabs button.locked{color:var(--muted);border-style:dashed;cursor:not-allowed
 <script>
 "use strict";
 /* ===== CONFIG ===== */
-const VERSION="rt-2026-12-14a";
+const VERSION="rt-2026-12-26a";
 const PFX="rt";                     // browser storage prefix
 const BOX_TRIALS=20;                // counted trials per box task (correct + wrong key + no response)
 const FORE_MIN=1000, FORE_MAX=3000; // ms, random wait before the box appears
@@ -329,6 +329,8 @@ const T={
   sendP:{tr:"Sonuçların, adın olmadan yalnızca bu kodla, her görevden sonra otomatik gönderilir ve sınıf grafiğinde görünür.",en:"Your results are sent automatically after each task, without your name, only with this code, and appear in the class chart."},
   myCode:{tr:"Kodun",en:"Your code"},
   sentAt:{tr:"Gönderildi ({t}).",en:"Sent ({t})."}, sending:{tr:"Gönderiliyor…",en:"Sending…"},
+  sendWait:{tr:"Sonuçların sırada bekliyor ve kendiliğinden gönderilecek. Lütfen bu sayfayı kapatma.",en:"Your results are waiting in line and will be sent automatically. Please keep this page open."},
+  sendOff:{tr:"İnternet bağlantısı yok. Bağlantı gelince sonuçların kendiliğinden gönderilecek. Lütfen bu sayfayı kapatma.",en:"No internet connection. Your results will be sent automatically when the connection is back. Please keep this page open."},
   sendFail:{tr:"Gönderilemedi. İnternet bağlantını kontrol edip yeniden dene.",en:"Could not send. Check your internet connection and try again."},
   noSheet:{tr:"Bu sayfada sınıf gönderimi kapalı.",en:"Sending to class is off on this page."},
   qrAlt:{tr:"QR kod: öğrenci sayfasının adresi",en:"QR code: address of the student page"},
@@ -540,20 +542,42 @@ function payload(){
     ["Tunnel log",tr&&tr.trials?tr.trials.map(x=>[x.n,x.speed,x.out,x.ms==null?"":x.ms].join(":")).join(" | "):null]);
   return {schema:2,course:COURSE,alias:myCode(),test:"rt",cols};
 }
-/* automatic sending (no button): after every finished task and after a stopped run; one row per student, updated each time */
-let SENDING=false, SEND_AGAIN=false;
-async function sendClass(){
+/* automatic sending (no button): after every finished task and after a stopped run; one row per student, updated each time.
+   rt-2026-12-26a: the page reads the reply of the script; "sent" only after {ok:true}. Otherwise it sends again by itself after a random,
+   growing wait, for 10 minutes; then the button "Try again" comes. Results that wait (PFX-wait) are sent after a reload, or when the
+   connection or the student is back. Each try sends the newest results. Nothing is sent while a task runs, so the measurement is not disturbed. */
+let SENDING=false, SEND_AGAIN=false, WAITING=false;
+const SEND_FOR=600e3, SEND_FIRST=2e3, SEND_MAX=30e3, SEND_CUT=45e3, SEND_SPREAD=4e3;   // ms: how long the page tries; first and longest wait between two tries (each × 0.5–1.5); one request; random start after a reload
+async function postRow(row){   // true only when the script says that the row is in the Sheet
+  const c=new AbortController(), cut=setTimeout(()=>c.abort(),SEND_CUT);
+  try{ return (await (await fetch(SHEET_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(row),signal:c.signal})).json()).ok===true; }
+  catch(err){ return false; }   // no connection, or Google's error page (the browser does not let the page read it)
+  finally{ clearTimeout(cut); }
+}
+function sendText(){ const sent=store.get(PFX+"-sent");
+  return SENDING?t(!WAITING?"sending":navigator.onLine===false?"sendOff":"sendWait"):store.get(PFX+"-sendfail")?t("sendFail"):sent&&!store.get(PFX+"-wait")?fill(t("autoSent"),{t:sent}):""; }
+function showSend(){ const e=$("#sendMsg"); if(e) e.textContent=sendText(); }
+async function sendClass(wait=0){
   if(!SHEET_URL) return;
   if(SENDING){ SEND_AGAIN=true; return; }
-  SENDING=true; store.set(PFX+"-sendfail",false);
-  try{
-    await fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload())});
-    store.set(PFX+"-sent",new Date().toTimeString().slice(0,5));
-  }catch(e){ store.set(PFX+"-sendfail",true); }
-  SENDING=false;
-  if(SEND_AGAIN){ SEND_AGAIN=false; return sendClass(); }
+  SENDING=true; store.set(PFX+"-wait",true); store.set(PFX+"-sendfail",false); showSend();
+  const pause=ms=>new Promise(z=>setTimeout(z,ms)); let ok=false, left=SEND_FOR, next=SEND_FIRST;
+  for(;;){
+    if(wait) await pause(wait);
+    while(run) await pause(500);
+    SEND_AGAIN=false; const t0=Date.now(); ok=await postRow(payload());
+    if(ok&&!SEND_AGAIN) break;
+    if(ok){ wait=0; left=SEND_FOR; next=SEND_FIRST; WAITING=false; showSend(); continue; }   // a task ended meanwhile: its results go too
+    wait=next*(.5+Math.random()); next=Math.min(SEND_MAX,next*2); left-=wait+Math.min(SEND_CUT,Date.now()-t0);   // the time when the phone sleeps does not count
+    if(left<=0) break;
+    WAITING=true; showSend();
+  }
+  SENDING=false; WAITING=false;
+  if(ok){ store.del(PFX+"-wait"); store.set(PFX+"-sent",new Date().toTimeString().slice(0,5)); } else store.set(PFX+"-sendfail",true);
   if(TAB==="results"&&!run) renderResults();
 }
+/* results that wait and are not on their way: after a reload, when the connection is back, when the student comes back to the page (not on the projector) */
+function resumeSending(){ if((store.get(PFX+"-wait")||store.get(PFX+"-sendfail"))&&!SENDING&&Object.keys(R).length&&location.hash!=="#sinif") sendClass(SEND_SPREAD*Math.random()); }
 function extraVs1(k){   // median difference to the 1-box task; only when both were done with the same method
   if(k==="box1"||!R[k]||!R.box1) return null;
   const a=median(R.box1.rts), b=median(R[k].rts);
@@ -862,8 +886,8 @@ function renderResults(){
   if(R.tunnel){const s=tunStats(R.tunnel);h+=sumGrid([[r0(s.mae)+" ms",t("mae")],[sgn(s.ce)+" ms",t("ce")],[r0(s.ve)+" ms",t("ve")],[s.n+"/"+(R.tunnel.trials?R.tunnel.trials.length:s.n+R.tunnel.miss),t("timed")],[R.tunnel.early,t("early")],[R.tunnel.miss,t("miss")]])+tunTableHTML(R.tunnel)+tunCompareHTML(R.tunnel);}
   else h+=`<p class="empty">${t("notDone")}</p>`;
   h+=`</div>`;
-  const sent=store.get(PFX+"-sent"), fail=store.get(PFX+"-sendfail");
-  h+=`<div class="card"><h2>${t("sendTitle")}</h2>`+(!SHEET_URL?`<p class="empty">${t("noSheet")}</p>`:`<p>${t("sendP")}</p><div class="sendbox"><span>${t("myCode")}: <span class="code">${myCode()}</span></span><span id="sendMsg" role="status">${SENDING?t("sending"):fail?t("sendFail"):sent?fill(t("autoSent"),{t:sent}):""}</span>${fail&&!SENDING?`<button class="btn" type="button" id="retryBtn">${t("retry")}</button>`:""}</div>${allDone()&&sent&&!fail?`<div class="donebox">${t("sendDone")}</div>`:""}`)+`</div>`;
+  const sent=store.get(PFX+"-sent")&&!store.get(PFX+"-wait"), fail=store.get(PFX+"-sendfail");
+  h+=`<div class="card"><h2>${t("sendTitle")}</h2>`+(!SHEET_URL?`<p class="empty">${t("noSheet")}</p>`:`<p>${t("sendP")}</p><div class="sendbox"><span>${t("myCode")}: <span class="code">${myCode()}</span></span><span id="sendMsg" role="status">${sendText()}</span>${fail&&!SENDING?`<button class="btn" type="button" id="retryBtn">${t("retry")}</button>`:""}</div>${allDone()&&sent&&!fail?`<div class="donebox">${t("sendDone")}</div>`:""}`)+`</div>`;
   body.innerHTML=h;
   if($("#retryBtn")) $("#retryBtn").onclick=()=>{sendClass(); renderResults();};
 }
@@ -991,6 +1015,6 @@ let HZ=null;
 staticText();
 showTab("intro");
 route();
-if(store.get(PFX+"-sendfail")&&Object.keys(R).length&&location.hash!=="#sinif") sendClass();
+resumeSending(); window.addEventListener("online",resumeSending); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) resumeSending(); });
 </script>
 </body></html>

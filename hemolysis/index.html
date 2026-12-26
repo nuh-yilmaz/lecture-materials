@@ -477,7 +477,7 @@ body.boardon{overflow:hidden}
 "use strict";
 /* =====================================================================
    HEMOLİZ VE TAMPONLAMA SİMÜLATÖRÜ / HEMOLYSIS AND BUFFERING SIMULATOR
-   Test engine 2026-12b · modules: tonisite, frajilite, tampon, ph
+   Test engine 2026-12c · modules: tonisite, frajilite, tampon, ph
    Reset the tests in a browser: open the page with #test-sifirla.
    ---------------------------------------------------------------------
    MODULE FORMAT                                     (* = optional)
@@ -1089,7 +1089,11 @@ const QUIZ_MID=[
  ]}
 ];
 
-/* ---------------- TEST ENGINE 2026-12b ----------------
+/* ---------------- TEST ENGINE 2026-12c ----------------
+   2026-12c: a full hall sends together: the page reads the reply of the script; "Sent" only after {ok:true}. Otherwise it sends
+             again by itself after a random, growing wait, for 10 minutes; then the send button opens. A result that waits stays in
+             the browser and is sent after a reload, or when the connection or the student is back. Several tabs share the results. Mini-quiz rounds start with a short random wait. Best with Apps Script
+             2026-12c (one write for all waiting results); works with 2026-12a. (There is no Apps Script 2026-12b.)
    2026-12b: chapter decks (rule 2.2 of 2026-12-13): delayed test (M1) with k items per deck, k = LATE_CAP ÷ decks
              (at least 1; 2 decks: all items, as before), items chosen by the deck's late:[…] list, each part scaled to
              100 when shortened; mission author check 1–3 per deck (N–3·N for N decks); mini-quiz limit 1–60 rounds.
@@ -1146,6 +1150,8 @@ const QT={
   send:{tr:"Sonucumu eğitimciye gönder",en:"Send my result to the lecturer"},
   sent:{tr:"Gönderildi. Teşekkürler! Kodunuz: {a}",en:"Sent. Thank you! Your code: {a}"}, sending:{tr:"Gönderiliyor…",en:"Sending…"},
   sentBefore:{tr:"Bu test için sonucunuz gönderildi.",en:"Your result for this test has been sent."},
+  sendWait:{tr:"Sonucunuz sırada bekliyor ve kendiliğinden gönderilecek. Lütfen bu sayfayı kapatmayın.",en:"Your result is waiting in line and will be sent automatically. Please keep this page open."},
+  sendOff:{tr:"İnternet bağlantısı yok. Bağlantı gelince sonucunuz kendiliğinden gönderilecek. Lütfen bu sayfayı kapatmayın.",en:"No internet connection. Your result will be sent automatically when the connection is back. Please keep this page open."},
   sendFail:{tr:"Gönderilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.",en:"Could not send. Check your internet connection and try again."},
   sendHint:{tr:"Gönderdikten sonra değiştirilemez.",en:"You cannot change it after sending."},
   sendHintOpen:{tr:"Önce açık uçlu sorudaki kendi kontrolünüzü yapın.",en:"First complete the self-check of the open-ended question."},
@@ -1262,7 +1268,14 @@ let ST=store.get(KST); if(!ST||typeof ST!=="object") ST={};
 if("mid" in ST){ if(ST.mid&&!ST.mid1) ST.mid1=ST.mid; delete ST.mid; store.set(KST,ST); }   // a 2026-11f mini-quiz result counts as round 1 (stored once)
 const stKeys=()=>DK.flatMap((_,d)=>[sk("pre",d),sk("post",d)]).concat(["late"],ROUNDS.map((_,i)=>mk(i+1)));
 stKeys().forEach(m=>{if(!(m in ST)) ST[m]=null;});
-const saveST=()=>store.set(KST,ST);
+/* Each QR code opens a new tab, and every tab holds all results. Before it writes, a tab takes over what another tab has added,
+   sent or left waiting, so an old tab never deletes a result (2026-12c). */
+function saveST(){
+  const old=store.get(KST)||{};
+  stKeys().forEach(k=>{ const a=ST[k], b=old[k]; if(!b) return;
+    if(!a) ST[k]=b; else if(a.t===b.t&&!a.sent&&(b.sent||(b.out&&!a.out))){ delete a.out; Object.assign(a,b); } });
+  store.set(KST,ST);
+}
 const curKey=()=>qmode==="mid"?mk(kr):sk(qmode,kd);
 const hashOf=()=>qmode==="now"?"now":qmode==="mid"?(kr?mk(kr):"mini"):sk(qmode,kd);   // #mid1… for a round, #mini for the list of rounds
 const hashSync=()=>{ try{ if(location.hash.slice(1)!==hashOf()) history.replaceState(null,"","#"+hashOf()); }catch(e){} };
@@ -1454,7 +1467,8 @@ function showResult(set,rec){
   $("#sendbox").hidden=false;
   if(!SHEET_URL){ $("#qsend").disabled=true; $("#sendmsg").innerHTML=`<span class="testmode">${qt("testMode")}</span>`; }
   else { if(rec.sent){ $("#qsend").disabled=true; $("#sendmsg").textContent=qt("sentBefore")+(rec.alias?" ("+rec.alias+")":""); }
-    else if(SENDING.has(rec)){ sendLock(true); $("#sendmsg").textContent=qt("sending"); }
+    else if(SENDING.has(rec)){ sendLock(true); sendNote(rec); }
+    else if(rec.out) $("#sendmsg").textContent=qt("sendFail");   // 10 minutes without success
     else if(keyed) $("#sendmsg").textContent=[HAS_OPEN?qt("sendHintOpen"):"",qmode==="post"&&(FEEDBACK||MINUTE)?qt("sendHintForm"):"",qt("sendHint")].filter(Boolean).join(" "); }
 }
 function renderFb(rec){
@@ -1536,9 +1550,9 @@ function renderLateBox(el){
     if(!/^[A-Za-z0-9][^\s@<>",;=]*@[^\s@<>",;=]+\.[A-Za-z]{2,}$/.test(v)||v.length>120){ m.textContent=qt("mailBad"); return; }
     if(!el.querySelector("#remok").checked){ m.textContent=qt("mailNeed"); return; }
     b.disabled=true; m.textContent=qt("sending");
-    try{ await fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({schema:"rem",course:COURSE,email:v,days:LATE_DAYS,lang:LANG})});   // no code, no scores
-      store.set(KREM,{d:ymdC(new Date(lateAt()))}); el.querySelector(".mailrem").outerHTML=`<p class="mailok">${qt("mailOK",{d:dd})}</p>`;
-    }catch(err){ b.disabled=false; m.textContent=qt("sendFail"); } };
+    let ok=false;   // 2026-12c: "saved" only after {ok:true}; 5 tries in about half a minute
+    for(let n=0;n<5&&!ok;n++){ if(n) await new Promise(z=>setTimeout(z,SEND_FIRST*2**(n-1)*(.5+Math.random()))); ok=await postRow({schema:"rem",course:COURSE,email:v,days:LATE_DAYS,lang:LANG}); }   // no code, no scores
+    if(ok){ store.set(KREM,{d:ymdC(new Date(lateAt()))}); el.querySelector(".mailrem").outerHTML=`<p class="mailok">${qt("mailOK",{d:dd})}</p>`; } else { b.disabled=false; m.textContent=qt("sendFail"); } };
 }
 function showCompare(){
   const el=$("#qcmp"); if(!el) return; let h="";
@@ -1610,10 +1624,10 @@ $("#quiz").addEventListener("click",e=>{ if(qmode==="now"||qmode==="mid"||ST[cur
   if(at>=0) s.splice(at,1); else s.push(k);          // a numbered step loses its number; later numbers move down
   renderOrder(i,false); const nb=document.querySelector(`#ord${i} [data-tap="${k}"]`); if(nb) nb.focus(); });
 $("#quiz").addEventListener("change",e=>{ const el=e.target, rec=ST[curKey()]; if(!rec||rec.sent) return;
-  if(el.dataset.rb!==undefined){ const i=+el.dataset.q; rec.self[i]=rec.self[i]||[]; rec.self[i][+el.dataset.rb]=el.checked; saveST(); updateTotal(); }
-  if(el.dataset.fb!==undefined){ rec.fb=rec.fb||{}; rec.fb[el.dataset.fb]=+el.value; saveST(); } });
+  if(el.dataset.rb!==undefined){ const i=+el.dataset.q; rec.self[i]=rec.self[i]||[]; rec.self[i][+el.dataset.rb]=el.checked; saveForm(rec); updateTotal(); }
+  if(el.dataset.fb!==undefined){ rec.fb=rec.fb||{}; rec.fb[el.dataset.fb]=+el.value; saveForm(rec); } });
 $("#quiz").addEventListener("input",e=>{ const el=e.target;
-  if(el.dataset.mp!==undefined){ const rec=ST[curKey()]; if(rec&&!rec.sent){ rec.mp=rec.mp||{}; rec.mp[el.dataset.mp]=el.value.slice(0,1000); saveST(); } return; }
+  if(el.dataset.mp!==undefined){ const rec=ST[curKey()]; if(rec&&!rec.sent){ rec.mp=rec.mp||{}; rec.mp[el.dataset.mp]=el.value.slice(0,1000); saveForm(rec); } return; }
   if(el.tagName!=="TEXTAREA"||el.dataset.q===undefined) return; const w=document.getElementById("wc"+el.dataset.q); if(w) w.textContent=qt("wcount",{n:countWords(el.value)}); warned=false; });
 /* ----- M6 mini-quiz (Kahoot style). The phone measures time (Date.now when the question appears), so a slow
    connection does not change the score. The phone shows right/wrong and time; the POINTS are calculated on the
@@ -1715,7 +1729,8 @@ function kDone(){
   $("#qsend").onclick=sendResult; kBackOn();
   if(!SHEET_URL){ $("#qsend").disabled=true; $("#sendmsg").innerHTML=`<span class="testmode">${qt("testMode")}</span>`; }
   else if(rec.sent){ $("#qsend").hidden=true; $("#sendmsg").textContent=qt("sentBefore")+(rec.alias?" ("+rec.alias+")":""); }
-  else if(SENDING.has(rec)){ sendLock(true); $("#sendmsg").textContent=qt("sending"); }
+  else if(SENDING.has(rec)){ sendLock(true); sendNote(rec); }
+  else if(rec.out) $("#sendmsg").textContent=qt("sendFail");
   else if(!rec.tried){ rec.tried=true; saveST(); sendResult(); }
   showCompare();
 }
@@ -1908,7 +1923,7 @@ const M7_TASKS=MISSIONS?ORDER.filter(k=>M[k]&&M[k].mission):[];
 let M7=store.get(KM7); if(!M7||typeof M7!=="object") M7={};
 let MR=null, m7Acc=0;   // MR = the try that is running (one at a time)
 const M7T={
-  fix:{tr:"Görev · Vücudu düzeltin",en:"Mission · Fix the body"}, organ:{tr:"Görev · Organ sizsiniz",en:"Mission · You are the organ"},
+  fix:{tr:"Görev · Sorunu giderin",en:"Mission · Fix the problem"}, organ:{tr:"Görev · Organ sizsiniz",en:"Mission · You are the organ"},
   noPts:{tr:"(puan yok)",en:"(no points)"},
   ruleFix:{tr:"{g} yeşil bölgeye getirin ve {h} saniye orada tutun. Süre: {l} saniye. Daha az hamle, daha çok yıldız (3★: en çok {s} hamle).",en:"Bring {g} into the green zone and keep it there for {h} seconds. Time: {l} seconds. Fewer moves, more stars (3★: {s} moves or fewer)."},
   ruleOrgan:{tr:"Her {e} saniyede simülasyon durur ve {a} için seçim yaparsınız: ↑ artır, ↓ azalt ya da değiştirme. {n} seçim. {g} ne kadar uzun süre yeşil bölgede kalırsa o kadar çok yıldız (3★: sürenin en az %{s}'i).",en:"Every {e} seconds the simulation stops and you choose for {a}: ↑ raise, ↓ lower, or no change. {n} choices. The longer {g} stays in the green zone, the more stars (3★: at least {s}% of the time)."},
@@ -2113,23 +2128,44 @@ function payloadOf(mode,rec,alias){
   cols.push(["Item codes",itemCodes(set)],["Version",VERSION],["Language",LANG]);
   return {schema:2, course:MULTI?(mode==="late"?COURSE+"-late":COURSE+"-d"+(kd+1)):COURSE, alias, test:mode, cols};   // 2026-11q: tabs <COURSE>-d1 … and <COURSE>-late
 }
-const SENDING=new WeakSet();   // 2026-12-24: results on their way to the Sheet (one request per result, also when the screen is drawn again)
+/* 2026-12c: rec.out = the row as it is sent. It is kept in the browser from the first press of "send" (mini-quiz: from the end of
+   the round) until the script answers {ok:true}, so a reload goes on sending. */
+const SENDING=new WeakSet(), WAITING=new WeakSet();   // results on their way (one request per result, also when the screen is drawn again); WAITING: at least one try was not accepted
+const SEND_FOR=600e3, SEND_FIRST=2e3, SEND_MAX=30e3, SEND_CUT=45e3, SEND_SPREAD=4e3;   // ms: how long the page tries; first and longest wait between two tries (each × 0.5–1.5); one request; random start of a mini-quiz round
 function sendLock(on){   // send button and feedback form: closed while sending, open again when sending fails
   $("#qsend").disabled=on; document.querySelectorAll("[data-rb],[data-fb]").forEach(x=>x.disabled=on); document.querySelectorAll("[data-mp]").forEach(x=>x.readOnly=on);
 }
-async function sendResult(){
+const sendNote=rec=>{ $("#sendmsg").textContent=qt(!WAITING.has(rec)?"sending":navigator.onLine===false?"sendOff":"sendWait"); };
+const saveForm=rec=>{ if(rec.out) rec.out=payloadOf(qmode,rec,rec.out.alias); saveST(); };   // the form was changed after 10 minutes without success: a later try sends the new form
+function sendResult(){
   const rec=ST[curKey()]; if(!rec||rec.sent||SENDING.has(rec)||!SHEET_URL) return;
-  const alias=myCode(), payload=payloadOf(qmode,rec,alias);
-  const here=()=>ST[curKey()]===rec&&!!$("#sendmsg");   // 2026-12-24: the reply can come after the student has left this result; then the screen is not touched
-  SENDING.add(rec); sendLock(true); $("#sendmsg").textContent=qt("sending");
-  try{
-    await fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
-    rec.sent=true; rec.alias=alias; saveST();
-  }catch(err){ SENDING.delete(rec); if(here()){ sendLock(false); $("#sendmsg").textContent=qt("sendFail"); } return; }
-  SENDING.delete(rec); if(!here()) return;
-  sendLock(true); $("#sendmsg").textContent=qt("sent",{a:alias}); if(qmode==="mid") $("#qsend").hidden=true;
+  saveST(); if(rec.sent){ renderQuiz(); return; }   // another tab has sent it
+  rec.out=payloadOf(qmode,rec,myCode()); saveST(); deliver(rec,qmode==="mid"?SEND_SPREAD*Math.random():0);
 }
-function resetCheck(){ if(location.hash!=="#test-sifirla") return; if(confirm(qt("resetQ"))){ ST={}; stKeys().forEach(m=>{ ST[m]=null; }); saveST(); store.set(KRUN,null); kr=1; M2={}; store.set(KM2,null); M7={}; store.set(KM7,null); MR=null; m7Last=null; qmode=MODES[0]; renderModes(); } try{history.replaceState(null,"","#test");}catch(e){} }
+async function postRow(row){   // true only when the script says that the row is in the Sheet
+  const c=new AbortController(), cut=setTimeout(()=>c.abort(),SEND_CUT);
+  try{ return (await (await fetch(SHEET_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(row),signal:c.signal})).json()).ok===true; }
+  catch(err){ return false; }   // no connection, or Google's error page (the browser does not let the page read it)
+  finally{ clearTimeout(cut); }
+}
+/* The same result in the browser's memory now. Each QR code opens a new tab, so another tab may have sent it or have newer results:
+   deliver() looks here before each try and writes only this result back. */
+function kept(rec){ const all=store.get(KST)||{}, key=Object.keys(ST).find(k=>ST[k]===rec), r=all[key]; return r&&r.t===rec.t?{all,key,r}:null; }
+async function deliver(rec,wait){
+  const here=()=>ST[curKey()]===rec&&!!$("#sendmsg"); let ok=false, left=SEND_FOR;   // here: the student can leave this result while it is sent; then the screen is not touched
+  SENDING.add(rec); if(here()){ sendLock(true); sendNote(rec); }
+  for(let next=SEND_FIRST;;next=Math.min(SEND_MAX,next*2)){
+    if(wait) await new Promise(z=>setTimeout(z,wait));
+    if(!Object.values(ST).includes(rec)) return;   // the tests were reset
+    const t=Date.now(), k=kept(rec); if(k&&k.r.out) rec.out=k.r.out; ok=k&&k.r.sent?true:await postRow(rec.out); wait=next*(.5+Math.random()); left-=wait+Math.min(SEND_CUT,Date.now()-t);   // the time when the phone sleeps does not count
+    if(ok||left<=0) break; WAITING.add(rec); if(here()) sendNote(rec);
+  }
+  SENDING.delete(rec); WAITING.delete(rec);
+  if(ok){ rec.sent=true; rec.alias=rec.out.alias; delete rec.out; const k=kept(rec); if(k){ k.all[k.key]=rec; store.set(KST,k.all); } }
+  if(!here()) return;
+  sendLock(ok); $("#sendmsg").textContent=ok?qt("sent",{a:rec.alias}):qt("sendFail"); if(ok&&qmode==="mid") $("#qsend").hidden=true;
+}
+function resetCheck(){ if(location.hash!=="#test-sifirla") return; if(confirm(qt("resetQ"))){ ST={}; stKeys().forEach(m=>{ ST[m]=null; }); store.set(KST,ST); store.set(KRUN,null); kr=1; M2={}; store.set(KM2,null); M7={}; store.set(KM7,null); MR=null; m7Last=null; qmode=MODES[0]; renderModes(); } try{history.replaceState(null,"","#test");}catch(e){} }
 resetCheck(); window.addEventListener("hashchange",resetCheck);
 /* ----- format check for template authors: problems are listed in the browser console -----
    Rules (engine 2026-11f): all item points + 2 per automatic item (confidence) + 4 (gift) = 100;
@@ -2186,6 +2222,9 @@ function checkLate(){   // 2026-12b: the deck's late list for the delayed test (
     if(D.late==null) console.warn(`DECKS[${i}].late: the delayed test uses ${k} of the deck's ${n} items; list them, e.g. late:[${D.QUIZ.slice(0,k).map((_,j)=>j+1).join(",")}] (now the first ${k} are used)`);
     else if(!lateOk(D,k)) console.error(`DECKS[${i}].late: use exactly ${k} different item numbers from 1 to ${n} (LATE_CAP ${typeof LATE_CAP==="number"?LATE_CAP:12} ÷ ${ND} decks); now the first ${k} items are used`); });
 }
+/* results that wait and are not on their way: after a reload, when the connection is back, when the student comes back to the page */
+function resumeSending(){ if(SHEET_URL) Object.values(ST).forEach(rec=>{ if(rec&&rec.out&&!rec.sent&&!SENDING.has(rec)){ WAITING.add(rec); deliver(rec,SEND_SPREAD*Math.random()); } }); }
+resumeSending(); window.addEventListener("online",resumeSending); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) resumeSending(); });
 checkDecks(); checkLate(); DK.forEach((D,i)=>checkQuiz(D.QUIZ,MULTI?`DECKS[${i}].QUIZ`:"QUIZ")); if(TESTS.mid) checkMid(); checkPredict(); checkMission();
 renderModes(); renderCodeBox(); testNote();
 
