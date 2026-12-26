@@ -1200,10 +1200,6 @@ const EEG_TXT={
    "rejected": {
     "tr": "Ayıklandı",
     "en": "Rejected"
-   },
-   "outside": {
-    "tr": "Eğri ölçeğin dışında",
-    "en": "The curve is outside the scale"
    }
   },
   "now": [
@@ -1811,7 +1807,7 @@ function eegOne(c,r,reps=eegReps()){ const e=reps[r], late=c.zaman===1?e.shift:0
 function eegAverage(c,reps){ const y=Array(EEG_N+1).fill(0); let k=0; for(let r=0;r<c.tekrar;r++){ const o=eegOne(c,r,reps); if(o.out) continue; k++; o.y.forEach((v,i)=>{ y[i]+=v; }); } return y.map(v=>v/k); }
 let eegAvg={key:""};
 function eegAvgOf(c){ const key=[c.tekrar,c.kirp,c.ayikla,c.zaman===1].join(); if(eegAvg.key!==key) eegAvg={key,y:eegAverage(c),last:eegOne(c,c.tekrar-1)}; return eegAvg; }
-const eegScale=c=>c.kirp&&!c.ayikla?50:15, eegOutside=c=>eegAvgOf(c).y.some(v=>Math.abs(v)>eegScale(c));   // scale of the average (± µV); does the curve pass it?
+const EEG_SCALE_AVG=60;   // scale of the average (± µV), the same in every setting: nothing is cut, and the waves are seen to shrink
 const eegScaleLast=o=>o.bad?200:60;   // scale of the last repetition (± µV): with a blink, without
 const eegShown=()=>eegOpen("ortalama")||eegMis();
 const EEG_M3=EEG_TXT.ortalama;
@@ -1831,18 +1827,16 @@ M.ortalama={...eegMod("ortalama"),
     return [true,see&&!low,see&&low,eegOpen("ortalama")&&low&&c.zaman!==1,eegKept(c)<50,c.kirp&&!c.ayikla,rej&&v.r>0,rej&&!v.r,c.zaman===1].map((on,i)=>on?eegLine(N[i],v):"").filter(Boolean); },
   visual(s,c){ const g=eegNoise(c), p=EEG_PEAK[c.zaman===1?1:0].amp, µ=" µV"; return B.bars({tr:"Ortalamada (model)",en:"In the average (model)"},[...(eegShown()?[[{tr:"Kalan gürültü",en:"Remaining noise"},g,25,"--h2",eegNoiseTxt(g)+µ]]:[]),[{tr:"P100 yanıtı",en:"P100 response"},p,25,"--h3",eegNum(p)+µ]]); },
   draw:{h:380,fn(g,W,H,s,c){
-    if(W<80) return; eegGate(); const flat=eegFlat(), D=EEG_M3.draw, x0=44, w=W-x0-8, msg=t(D.outside);
-    const wide=(s,z,b)=>{ g.font=`${b?"700 ":""}${z}px ${css("--f-body")}`; return g.measureText(s).width; }, low=!flat&&wide(eegP(D.panels)[1].replace("{k}","200"),14,true)+wide(msg,13)+16>w?16:0;   // narrow drawing: own line for the text «outside», always kept free, so that nothing jumps
-    if(!eegHeight(g,(flat?316:380)+low)) return;
-    const a=eegAvgOf(c), [p1,p2]=eegP(D.panels).map(x=>x.replace("{k}",eegKept(c))), X=ms=>x0+w*ms/250, hh=(H-46-low)/2-24;
-    const panel=(y0,title,y,sc,color,cut)=>{ const top=y0+18+(cut?low:0), mid=top+hh/2, Y=v=>mid-(cut?v/sc:cl(v/sc,-1,1))*hh/2;   // positive up; cut: a curve outside the scale ends at the frame
+    if(W<80) return; eegGate(); const flat=eegFlat(), D=EEG_M3.draw, x0=44, w=W-x0-8;
+    if(!eegHeight(g,flat?316:380)) return;
+    const a=eegAvgOf(c), [p1,p2]=eegP(D.panels).map(x=>x.replace("{k}",eegKept(c))), X=ms=>x0+w*ms/250, hh=(H-46)/2-24;
+    const panel=(y0,title,y,sc,color)=>{ const top=y0+18, mid=top+hh/2, Y=v=>mid-v/sc*hh/2;   // positive up; check_eeg_lab.js tests that both curves stay inside their scales
       eegText(g,title,x0,y0+12,{s:14,b:true}); [-1,0,1].forEach(q=>{ const yy=Y(q*sc); eegSeg(g,x0,yy,x0+w,yy,q?"--grid":"--line"); eegText(g,(q>0?"+":"")+eegMin(q*sc),x0-5,yy,{s:11,a:"right",v:"middle",c:"--muted"}); });
       for(let m=0;m<=250;m+=50) eegSeg(g,X(m),top,X(m),top+hh,"--grid");
-      g.save(); if(cut){ g.beginPath(); g.rect(x0-2,top,w+4,hh); g.clip(); } eegCurve(g,EEG_N,i=>X(2*i),i=>Y(y[i]),color,color==="--h3"?3:1.8); g.restore(); };
+      eegCurve(g,EEG_N,i=>X(2*i),i=>Y(y[i]),color,color==="--h3"?3:1.8); };
     panel(0,p1,a.last.y,eegScaleLast(a.last),"--h1");
     if(a.last.out){ eegSeg(g,x0,18,x0+w,18+hh,"--signal",2.5); eegSeg(g,x0,18+hh,x0+w,18,"--signal",2.5); eegText(g,t(D.rejected),x0+w-2,12,{s:14,b:true,a:"right",c:"--signal"}); }
-    const y2=hh+26, f2=y2+18+low, sc=eegScale(c), pk=EEG_PEAK[c.zaman===1?1:0]; panel(y2,p2,a.y,sc,"--h3",true);
-    if(eegOutside(c)){ const room=low?w:w-wide(p2,14,true)-12; eegText(g,msg,low?x0:x0+w-2,low?y2+29:y2+12,{s:eegFit(g,msg,room,{s:13}),a:low?"left":"right"}); }
+    const y2=hh+26, f2=y2+18, pk=EEG_PEAK[c.zaman===1?1:0]; panel(y2,p2,a.y,EEG_SCALE_AVG,"--h3");
     [["N75",pk.n75],["P100",pk.p100],["N145",pk.n145]].forEach(([n,m],i)=>{ eegSeg(g,X(m),f2+14,X(m),f2+hh,"--ink",1,[3,4]); eegText(g,n,X(m)+(i?0:-3),f2+11,{s:12,b:true,a:"center"}); });
     for(let m=0;m<=250;m+=50) eegText(g,String(m),X(m),H-22,{s:11,a:m===250?"right":"center",c:"--muted"}); eegText(g,t(D.axis),x0,H-5,{s:eegFit(g,t(D.axis),w,{s:12}),c:"--muted"});
   }}
