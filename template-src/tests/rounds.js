@@ -54,7 +54,7 @@ const rec=t=>({raw:{ans:[],conf:[]},qs:[],auto:50,self:{},fb:null,mp:null,sent:t
   ok(/Tur 26\/26 · Soru 1\/3/.test(await txt('.khead')),'phone header: "Tur 26/26 · Soru 1/3"');
   ok(await noSide(),'round 26 question: no sideways scroll at 390 px');
   posts.length=0;
-  await p.click('[data-k="1"]'); await p.click('#knext'); await p.click('[data-k="2"]'); await p.click('#knext'); await p.click('[data-tf="1"]'); await p.click('#knext'); await p.waitForTimeout(400);
+  await p.click('[data-k="1"]'); await p.click('#knext'); await p.click('[data-k="2"]'); await p.click('#knext'); await p.click('[data-tf="1"]'); await p.click('#knext'); for(let i=0;i<60&&!posts.length;i++) await p.waitForTimeout(100); await p.waitForTimeout(400);   // 2026-12c: random wait of 0–4 s
   const P=posts[0]||{}, c=Object.fromEntries(P.cols||[]);
   ok(posts.length===1&&P.course==='template-quiz'&&P.test==='mid26'&&c.Round===26&&c['Mini-quiz right']===3,'round 26 sent once to tab template-quiz: Test "mid26", Round 26, 3/3 right');
   // ---- leaderboard #board26, #board13

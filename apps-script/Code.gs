@@ -1,5 +1,5 @@
 /**
- * Course simulations – writes test results to this Google Sheet.            Script version 2026-12a
+ * Course simulations – writes test results to this Google Sheet.            Script version 2026-12c
  * One deployment serves every course: each course writes to its own tab (e.g. "endocrine").
  * Setup: Sheet > Extensions > Apps Script > paste this code > Deploy > New deployment >
  * Type: Web app > Execute as: Me > Who has access: Anyone.
@@ -13,6 +13,10 @@
  *    the header row. A value of null only creates the column (e.g. the lecturer columns) and never
  *    overwrites what is already there, so lecturer scores and notes are kept.
  *    New simulators should use a new course name (tab), so old and new columns are not mixed.
+ * New in 2026-12c (a full hall sends together; there is no script 2026-12b, the letter follows test engine 2026-12c):
+ *  - A result first goes, without the lock, into a short queue (CacheService). The request that gets the lock writes all
+ *    waiting results with one write. {ok:true} is sent only when the result's own row is in the Sheet; otherwise
+ *    {ok:false,error:'busy'}, and the page (engine 2026-12c) sends again. Columns, tabs and rows are as before.
  * New in 2026-12a (reaction-time page nervous_system, version rt-2026-12-12c):
  *  - <web app URL>?rtclass=nervous_system&since=<ms> returns the class totals of the reaction-time rows (Test = rt)
  *    sent after <since>, separately for keyboard and touch: n, medians of the students' 1-, 2- and 4-box medians,
@@ -66,26 +70,109 @@
 const HEADERS = ['Timestamp', 'Alias', 'Test', 'Q1 (20)', 'Q2 (20)', 'Q3 (20)', 'Q4 (20)',
   'Q5 self-score (20)', 'Auto total (80)', 'Total (incl. self-score)',
   'A1 choice', 'A2 order', 'A3 matching', 'A4 T/F (D=true, Y=false)', 'A5 open-ended answer', 'Version', 'Language'];
-const SCRIPT_VER = '2026-12a';   // shown on the web app page and in the item analysis tabs
+const SCRIPT_VER = '2026-12c';   // shown on the web app page and in the item analysis tabs
 const MAX_COLS = 200;
 const TEXT_COLS = /^(K\d+ parts|Item codes|M2 answers|M7 stars|M7 tries)$/;   // stored as text (leading ' ), e.g. part marks "01101"
 
+// ---------- Receiving results (2026-12c): a short queue, one write for all waiting results ----------
+// A request puts its result into one of QUEUE_PLACES numbered cache places and tries to get the lock. Whoever has the lock
+// writes its own result (from its own memory) and all results found in the places, then leaves an answer for each one.
+// The cache only saves time: a result that is lost there is written by its own request, as soon as that gets the lock.
+const QUEUE_WAIT = 20000;    // ms a request waits for its row; then {ok:false, error:'busy'}
+const QUEUE_PLACES = 100;    // numbered places = most results in one write (Google runs at most 30 requests at a time)
+const QUEUE_KEEP = 60;       // s a result or an answer stays in the cache
+
 function doPost(e) {
-  const lock = LockService.getScriptLock();
-  lock.waitLock(10000);
   try {
     const d = JSON.parse(e.postData.contents);
-    if (d.schema === 'rem') return out(addReminder(d));
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const tab = clean(d.course).replace(/[^\w -]/g, '').slice(0, 40) || 'results';
-    const sheet = ss.getSheetByName(tab) || ss.insertSheet(tab);
-    if (d.schema === 2) writeNamed(sheet, d); else writeFixed(sheet, d);
-    return out({ ok: true, schema: d.schema === 2 ? 2 : 1 });
+    return out(d.schema === 'rem' ? receiveReminder(d) : receive(d));
   } catch (err) {
-    return out({ ok: false, error: String(err && err.message || err).slice(0, 200) });
-  } finally {
-    lock.releaseLock();
+    return out({ ok: false, error: errText(err) });
   }
+}
+
+function receive(d) {
+  const cache = CacheService.getScriptCache(), lock = LockService.getScriptLock();
+  const me = { id: Utilities.getUuid(), at: Date.now(), d: d }, stop = me.at + QUEUE_WAIT;
+  let place = queuePut(cache, me);
+  do {
+    if (lock.tryLock(250)) {
+      try { return queueAnswer(cache, me) || writeWaiting(cache, me); } finally { lock.releaseLock(); }
+    }
+    const a = queueAnswer(cache, me);   // written by the request that had the lock
+    if (a) return a;
+    const there = place && quiet(function () { return cache.get(place); });
+    if (there && there.indexOf(me.id) < 0) place = queuePut(cache, me);   // two requests chose the same place at the same moment
+  } while (Date.now() < stop);
+  return { ok: false, error: 'busy' };   // engine 2026-12c sends it again; for older pages the next request may still find it in the queue
+}
+
+// Reminders hold an e-mail address, so they never enter the queue.
+function receiveReminder(d) {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(QUEUE_WAIT)) return { ok: false, error: 'busy' };
+  try { const r = addReminder(d); SpreadsheetApp.flush(); return r; } finally { lock.releaseLock(); }
+}
+
+// Runs a cache step; an error there (cache not available, result too long for it) costs time, never a result.
+function quiet(f) { try { return f(); } catch (err) { return null; } }
+
+function queueKeys() { return Array.from({ length: QUEUE_PLACES }, function (_, i) { return 'q' + i; }); }
+
+// Puts the result into a free place, chosen at random, and returns the place (none free: its own request writes it).
+function queuePut(cache, me) {
+  return quiet(function () {
+    const used = cache.getAll(queueKeys()), free = queueKeys().filter(function (k) { return !used[k]; });
+    const place = free[Math.floor(Math.random() * free.length)];
+    if (place) cache.put(place, JSON.stringify(me), QUEUE_KEEP);
+    return place;
+  });
+}
+
+function queueAnswer(cache, me) {
+  return quiet(function () { return JSON.parse(cache.get('a' + me.id)); });
+}
+
+// Only with the lock. Oldest first, so the newest result of the same code and test stays in the row.
+function writeWaiting(cache, me) {
+  const found = quiet(function () { return cache.getAll(queueKeys()); }) || {}, list = [me];
+  Object.keys(found).forEach(function (k) {
+    const x = quiet(function () { return JSON.parse(found[k]); });
+    if (x && x.id && x.d && x.id !== me.id) list.push(x);
+  });
+  list.sort(function (a, b) { return a.at - b.at; });
+  let answers = [];
+  try { answers = writeResults(list.map(function (x) { return x.d; })); } catch (err) { answers = []; }
+  const say = {};
+  list.forEach(function (x, i) { if (x !== me && answers[i]) say['a' + x.id] = JSON.stringify(answers[i]); });
+  quiet(function () { if (Object.keys(say).length) cache.putAll(say, QUEUE_KEEP); });
+  quiet(function () { cache.removeAll(Object.keys(found)); });
+  // Not written together with the others (a tab without its columns, a row that the Sheet refuses): alone. The others do the same.
+  return answers[list.indexOf(me)] || writeResults([me.d])[0];
+}
+
+// Writes the results into their tabs; returns one answer per result (none for a tab with an error, so one tab does not stop
+// the others). The rows are in the Sheet when it returns (flush).
+function writeResults(list) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet(), tabs = new Map(), answers = [];
+  list.forEach(function (d, i) {
+    const tab = clean(d.course).replace(/[^\w -]/g, '').slice(0, 40) || 'results';
+    if (!tabs.has(tab)) tabs.set(tab, []);
+    tabs.get(tab).push(i);
+  });
+  tabs.forEach(function (idx, tab) { try {
+    const sheet = ss.getSheetByName(tab) || ss.insertSheet(tab);
+    idx.filter(function (i) { return list[i].schema !== 2; }).forEach(function (i) {
+      writeFixed(sheet, list[i]);
+      answers[i] = { ok: true, schema: 1 };
+    });
+    const named = idx.filter(function (i) { return list[i].schema === 2; });
+    if (named.length) writeNamed(sheet, named.map(function (i) { return list[i]; })).forEach(function (error, k) {
+      answers[named[k]] = error ? { ok: false, error: error } : { ok: true, schema: 2 };
+    });
+  } catch (err) { if (list.length === 1) throw err; idx.forEach(function (i) { answers[i] = null; }); } });
+  SpreadsheetApp.flush();
+  return answers;
 }
 
 // Schema 1: unchanged behaviour of the first script (old simulators keep working).
@@ -107,9 +194,9 @@ function writeFixed(sheet, d) {
   else sheet.appendRow(row);
 }
 
-// Schema 2: values go under their column names.
-function writeNamed(sheet, d) {
-  if (!Array.isArray(d.cols) || d.cols.length > MAX_COLS) throw new Error('bad cols');
+// Schema 2: values go under their column names. 2026-12c: many results at once: one read, then one write for all new rows.
+// Returns one text per result: '' = written, otherwise the error.
+function writeNamed(sheet, docs) {
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(['Timestamp', 'Alias', 'Test']);
     sheet.setFrozenRows(1);
@@ -117,40 +204,67 @@ function writeNamed(sheet, d) {
   let headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(String);
   ['Timestamp', 'Alias', 'Test'].forEach(function (h) { if (headers.indexOf(h) < 0) throw new Error('missing column ' + h); });
   // Add missing columns at the end of the header row (in the order they arrive).
-  const pairs = [];
   const added = [];
-  d.cols.forEach(function (p) {
-    if (!Array.isArray(p) || p.length < 1) return;
-    const label = String(p[0] == null ? '' : p[0]).slice(0, 80).trim();
-    if (!label || /^[=+\-@']/.test(label) || label === 'Timestamp' || label === 'Alias' || label === 'Test') return;
-    if (headers.indexOf(label) < 0 && added.indexOf(label) < 0) added.push(label);
-    pairs.push([label, p.length > 1 ? p[1] : null]);
+  const pairsOf = docs.map(function (d) {
+    if (!Array.isArray(d.cols) || d.cols.length > MAX_COLS) return null;
+    const pairs = [];
+    d.cols.forEach(function (p) {
+      if (!Array.isArray(p) || p.length < 1) return;
+      const label = String(p[0] == null ? '' : p[0]).slice(0, 80).trim();
+      if (!label || /^[=+\-@']/.test(label) || label === 'Timestamp' || label === 'Alias' || label === 'Test') return;
+      if (headers.indexOf(label) < 0 && added.indexOf(label) < 0) added.push(label);
+      pairs.push([label, p.length > 1 ? p[1] : null]);
+    });
+    return pairs;
   });
   if (added.length) {
     sheet.getRange(1, headers.length + 1, 1, added.length).setValues([added]);
     headers = headers.concat(added);
   }
   const col = function (h) { return headers.indexOf(h); };   // 0-based
-  const alias = clean(d.alias), test = clean(d.test);
-  const target = findRow(sheet, col('Alias') + 1, col('Test') + 1, alias, test);
-  // Start from the existing row (keeps lecturer cells) or from an empty row.
-  const row = target
-    ? sheet.getRange(target, 1, 1, headers.length).getValues()[0]
-    : headers.map(function () { return ''; });
-  row[col('Timestamp')] = new Date();
-  row[col('Alias')] = alias;
-  row[col('Test')] = test;
-  pairs.forEach(function (p) {
-    if (p[1] === null || p[1] === undefined) return;          // create the column only
-    row[col(p[0])] = (typeof p[1] === 'number') ? (isFinite(p[1]) ? p[1] : '')
-      : TEXT_COLS.test(p[0]) ? "'" + String(p[1]).slice(0, 2000) : clean(p[1]);
+  // Row of each code and test already in the Sheet (the last one, as findRow).
+  const last = sheet.getLastRow(), where = new Map(), key = function (a, t) { return a + '\n' + t; };
+  if (last > 1) {
+    const a = sheet.getRange(2, col('Alias') + 1, last - 1, 1).getValues(), t = sheet.getRange(2, col('Test') + 1, last - 1, 1).getValues();
+    a.forEach(function (x, i) { where.set(key(String(x[0]), String(t[i][0])), { at: i + 2, row: null }); });
+  }
+  const fresh = [], changed = [];
+  docs.forEach(function (d, i) {
+    const pairs = pairsOf[i];
+    if (!pairs) return;
+    const alias = clean(d.alias), test = clean(d.test);
+    let slot = alias ? where.get(key(alias, test)) : null;
+    if (!slot) {                // new row
+      slot = { at: 0, row: headers.map(function () { return ''; }) };
+      if (alias) where.set(key(alias, test), slot);
+      fresh.push(slot);
+    } else if (!slot.row) {     // start from the existing row (keeps lecturer cells)
+      slot.row = sheet.getRange(slot.at, 1, 1, headers.length).getValues()[0];
+      changed.push(slot);
+    }
+    const row = slot.row;
+    row[col('Timestamp')] = new Date();
+    row[col('Alias')] = alias;
+    row[col('Test')] = test;
+    pairs.forEach(function (p) {
+      if (p[1] === null || p[1] === undefined) return;          // create the column only
+      row[col(p[0])] = (typeof p[1] === 'number') ? (isFinite(p[1]) ? p[1] : '')
+        : TEXT_COLS.test(p[0]) ? "'" + String(p[1]).slice(0, 2000) : clean(p[1]);
+    });
   });
   // A row read back from the Sheet has lost the leading ' of its text cells; keep digit-only text as text.
-  headers.forEach(function (h, j) {
-    if (TEXT_COLS.test(h) && typeof row[j] === 'string' && /^\d+$/.test(row[j])) row[j] = "'" + row[j];
+  changed.forEach(function (s) {
+    headers.forEach(function (h, j) {
+      if (TEXT_COLS.test(h) && typeof s.row[j] === 'string' && /^\d+$/.test(s.row[j])) s.row[j] = "'" + s.row[j];
+    });
+    sheet.getRange(s.at, 1, 1, headers.length).setValues([s.row]);
   });
-  if (target) sheet.getRange(target, 1, 1, row.length).setValues([row]);
-  else sheet.appendRow(row);
+  if (fresh.length) {
+    const need = last + fresh.length - sheet.getMaxRows();
+    if (need > 0) sheet.insertRowsAfter(sheet.getMaxRows(), need);
+    sheet.getRange(last + 1, 1, fresh.length, headers.length).setValues(fresh.map(function (s) { return s.row; }));
+  }
+  return pairsOf.map(function (p) { return p ? '' : 'bad cols'; });
 }
 
 // Last row whose alias and test match (1-based column numbers); 0 if none.
@@ -583,6 +697,7 @@ function fmtWhen(d) {
   return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes());
 }
 
+function errText(err) { return String(err && err.message || err).slice(0, 200); }
 function out(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }

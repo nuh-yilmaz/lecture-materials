@@ -31,7 +31,7 @@ const out=[]; const ok=(c,m)=>out.push((c?'PASS ':'FAIL ')+m);
   const left=+(await p.textContent('#ktime')); ok(left===25,'time kept running across the reload: '+left+' s left of 30');
   await p.selectOption('#ksel-0','0'); await p.selectOption('#ksel-1','1'); await p.click('#kgo');
   ok(/Doğru! \(5,0 sn\)/.test(await p.textContent('.kres')),'match item right after 5 s');
-  await p.click('#knext'); await p.waitForTimeout(300);
+  await p.click('#knext'); await p.clock.runFor(6000); await p.waitForTimeout(300);   // 2026-12c: a round is sent after a random wait of 0–4 s
   ok(/PHY-7KQ2/.test(await p.textContent('.kboard'))&&/2\/3 doğru/.test(await p.textContent('.kbig'))&&/tahtada/.test(await p.textContent('#quiz')),'result page: 2/3 right, points on the board, code shown');
   ok(posts.length===1&&posts[0].course==='template-quiz'&&posts[0].test==='mid1','round 1 sent once to tab template-quiz as Test "mid1"');
   const c=Object.fromEntries(posts[0].cols);
@@ -47,7 +47,7 @@ const out=[]; const ok=(c,m)=>out.push((c?'PASS ':'FAIL ')+m);
   ok(/Tur 2\/2/.test(await p.textContent('.kh'))&&new URL(p.url()).hash==='#mid2','round 2 opens from the list (address #mid2)');
   await p.click('#kstart'); await p.click('[data-k="1"]'); await p.click('#knext');   // mcq right (B)
   await p.clock.runFor(1000); await p.click('[data-k="2"]'); await p.click('#knext');  // fill right (16)
-  await p.click('[data-tf="1"]'); await p.click('#knext'); await p.waitForTimeout(300);  // tf right
+  await p.click('[data-tf="1"]'); await p.click('#knext'); await p.clock.runFor(6000); await p.waitForTimeout(300);  // tf right
   ok(/3\/3 doğru/.test(await p.textContent('.kbig')),'round 2 result 3/3');
   ok(posts.length===2&&posts[1].test==='mid2'&&Object.fromEntries(posts[1].cols).Round===2&&Object.fromEntries(posts[1].cols)['Item codes'].split(' ').every(x=>/^ornek2:/.test(x)),'round 2 sent as Test "mid2", Round 2, its own item codes');
   await p.click('#qmode button[data-m="pre"]'); await p.waitForTimeout(200);

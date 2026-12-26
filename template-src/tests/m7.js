@@ -20,7 +20,7 @@ async function organRun(p,choices){ for(const a of choices){ await p.waitForSele
   await p.goto(base+'/midoff.html#ornek3'); await p.waitForTimeout(250); ok(await p.isHidden('#m-mission'),'module without a mission: no box');
   await p.goto(base+'/midoff.html#ornek2'); await p.waitForTimeout(250);
   const box=await txt(p,'#m-mission');
-  ok(await p.isVisible('#m-mission')&&/Görev · Vücudu düzeltin/.test(box)&&/Akımı geri getirin/.test(box)&&/Damar 1 daraldı/.test(box),'Example 2: "Görev · Vücudu düzeltin" box with title and story');
+  ok(await p.isVisible('#m-mission')&&/Görev · Sorunu giderin/.test(box)&&/Akımı geri getirin/.test(box)&&/Damar 1 daraldı/.test(box),'Example 2: "Görev · Sorunu giderin" box with title and story');
   ok(/Akım.*%90–%110/.test(box)&&/5 saniye/.test(box)&&/120 saniye/.test(box)&&/en çok 3 hamle/.test(box),'rule line: goal zone, hold 5 s, limit 120 s, 3★ moves: '+box.slice(0,260));
   ok(/Kalan deneme: 3\/3/.test(box)&&/Göreve başla/.test(box)&&/Başlattığınız deneme sayılır/.test(box),'3 tries; Start button; "a started try counts"');
   ok(await p.$eval('#m-predict',e=>e.nextElementSibling.id)==='m-mission'&&await p.$eval('#m-mission',e=>e.nextElementSibling.id)==='m-controls','mission box under the prediction box, above the controls');
@@ -49,7 +49,7 @@ async function organRun(p,choices){ for(const a of choices){ await p.waitForSele
   const r3=await txt(p,'#m-mission'); ok(/Görevi bıraktınız\. Bu deneme 0★ sayıldı/.test(r3)&&/Kalan deneme: 0\/3/.test(r3)&&/Deneme hakkınız bitti/.test(r3)&&!(await p.$('#m7start')),'Stop: counts as 0★; 3 tries used; no Start button');
   await p.reload(); await p.waitForTimeout(250); ok(/Kalan deneme: 0\/3/.test(await txt(p,'#m-mission'))&&/★★★/.test(await txt(p,'#m-mission')),'after a reload: tries and best stars stay');
   await p.click('#lang button[data-l="en"]'); await p.waitForTimeout(150);
-  ok(/Mission · Fix the body/.test(await txt(p,'#m-mission'))&&/Tries left: 0\/3/.test(await txt(p,'#m-mission'))&&/No tries left/.test(await txt(p,'#m-mission')),'English texts');
+  ok(/Mission · Fix the problem/.test(await txt(p,'#m-mission'))&&/Tries left: 0\/3/.test(await txt(p,'#m-mission'))&&/No tries left/.test(await txt(p,'#m-mission')),'English texts');
   await p.click('#lang button[data-l="tr"]');
   // B. organ mission on Example 1
   await p.goto(base+'/midoff.html#ornek1'); await p.waitForTimeout(250);
