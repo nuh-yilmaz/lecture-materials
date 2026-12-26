@@ -13,7 +13,7 @@ Sheet.prototype.getRange=function(r,c,nr=1,nc=1){ const sh=this; return {
   getValues(){ const v=[]; for(let i=0;i<nr;i++){ const row=sh.rows[r-1+i]||[]; const o=[]; for(let j=0;j<nc;j++) o.push(row[c-1+j]===undefined?'':row[c-1+j]); v.push(o);} return v; },
   setValues(v){ if(v.length!==nr||v[0].length!==nc) throw new Error(`setValues size ${v.length}x${v[0].length} != ${nr}x${nc}`);
     for(let i=0;i<nr;i++){ while(sh.rows.length<r+i) sh.rows.push([]); const row=sh.rows[r-1+i]; for(let j=0;j<nc;j++){ while(row.length<c-1+j) row.push(''); row[c-1+j]=v[i][j]; } } },
-  setValue(x){ this.setValues([[x]]); } }; };
+  setValue(x){ this.setValues([[x]]); }, copyFormatToRange(){} }; };
 const book={}; const SS={getSheetByName:n=>book[n]||null, insertSheet:n=>(book[n]=new Sheet(n))};
 const ctx={ SpreadsheetApp:{flush(){},getActiveSpreadsheet:()=>SS}, LockService:{getScriptLock:()=>({waitLock(){},tryLock:()=>true,releaseLock(){}})},
   CacheService:{getScriptCache:()=>({get:()=>null,put(){},remove(){},getAll:()=>({}),putAll(){},removeAll(){}})}, Utilities:{getUuid:()=>String(Math.random())},

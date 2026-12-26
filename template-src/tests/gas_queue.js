@@ -19,7 +19,8 @@ async function part(name,opt,f){ const g=await start({code:CODE,speed:20,...opt}
     ok(r.saved===120&&T.rows.length===121&&once(g,'full-hall'),`120 results in 3 s: ${r.saved} accepted, ${T.rows.length-1} rows, no double code (last after ${Math.round(r.last/1000)} s, at most ${r.most} tries)`);
     ok(table(T)===table(one.book['full-hall']),'every cell is the same as when the rows are written one after another');
     ok(g.stat.writes<60&&g.stat.most>=5,`${g.stat.writes} writes for 120 rows, at most ${g.stat.most} rows in one write`);
-    ok([...g.cache.keys()].filter(k=>k[0]==='q').length===0,'the queue is empty afterwards'); }),
+    ok([...g.cache.keys()].filter(k=>k[0]==='q').length===0,'the queue is empty afterwards');
+    ok(T.rows.slice(1).every((_,i)=>T.fmt[(i+2)+',1']==='date and time'),'every Timestamp cell shows date and time, also in rows written together'); }),
   part('twice',{},async g=>{
     await g.post(row(0,{course:'twice'})); const T=g.book.twice; T.rows[1][6]='note of the lecturer';
     const a=await Promise.all([...Array(12)].map(async(_,k)=>{ await wait(k*40/20*5); return reply(await g.post(row(k%2,{course:'twice',cols:[['Q1 mcq (4)',k],['K1 parts','00110'],['Lecturer',null]]}))); }));
@@ -39,7 +40,7 @@ async function part(name,opt,f){ const g=await start({code:CODE,speed:20,...opt}
   part('stopped',{},async g=>{
     let left=3; g.faults.die=l=>l.some(([,op,a])=>op==='setValues'&&a[1].length>1)&&left-->0; const r=await hall(g,60,2000,i=>row(i,{course:'dies'}));
     ok(left<=0&&r.saved===60&&g.book.dies.rows.length===61&&once(g,'dies'),'Google stops 3 requests in the middle of a batch: 60 of 60 saved, no double code'); g.faults.die=null;
-    g.faults.refuse=l=>l.some(([,op,a])=>op==='setValues'&&a[1].some(x=>x.includes('PHY-0007'))); const a=await Promise.all([...Array(20)].map((_,i)=>g.post(row(i,{course:'poison'})))), A=a.map(reply), T=g.book.poison.rows.map(x=>x[1]);
+    g.faults.refuse=l=>l.some(([,op,a])=>op==='setValues'?a[1].some(x=>x.includes('PHY-0007')):op==='appendRow'&&a[0].includes('PHY-0007')); const a=await Promise.all([...Array(20)].map((_,i)=>g.post(row(i,{course:'poison'})))), A=a.map(reply), T=g.book.poison.rows.map(x=>x[1]);
     ok(A.every((x,i)=>x&&(i===7?x.ok===false:x.ok===true||x.error==='busy'))&&A.every((x,i)=>!x.ok||T.includes(row(i).alias))&&!T.includes('PHY-0007'),`a result that the Sheet refuses does not stop the others (${A.filter(x=>x.ok).length} of 19 saved at the first try)`); }),
   part('broken',{},async g=>{ await g.post(row(0,{course:'broken'})); g.book.broken.rows[0]=['x','y','z']; let bad=0; const T0=g.now(), stop=[...Array(4)].map(async(_,k)=>{ while(g.now()-T0<12000){ const a=reply(await g.post(row(900+k,{course:'broken'}))); if(a&&/missing column/.test(a.error)) bad++; await wait(20); } });
     const r=await hall(g,100,4000,i=>row(i,{course:'healthy'})); await Promise.all(stop); ok(r.saved===100&&g.book.healthy.rows.length===101&&g.stat.writes<60&&bad>0,`a tab without its columns does not slow the others: 100 of 100 saved with ${g.stat.writes} writes; its own results are refused (${bad})`); }),

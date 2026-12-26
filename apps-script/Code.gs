@@ -95,15 +95,19 @@ function doPost(e) {
 function receive(d) {
   const cache = CacheService.getScriptCache(), lock = LockService.getScriptLock();
   const me = { id: Utilities.getUuid(), at: Date.now(), d: d }, stop = me.at + QUEUE_WAIT;
-  let place = queuePut(cache, me);
+  let place = queuePut(cache, me), again = 3;
   do {
     if (lock.tryLock(250)) {
       try { return queueAnswer(cache, me) || writeWaiting(cache, me); } finally { lock.releaseLock(); }
     }
-    const a = queueAnswer(cache, me);   // written by the request that had the lock
-    if (a) return a;
-    const there = place && quiet(function () { return cache.get(place); });
-    if (there && there.indexOf(me.id) < 0) place = queuePut(cache, me);   // two requests chose the same place at the same moment
+    const seen = quiet(function () { return cache.getAll(['a' + me.id, place || 'q']); }) || {};
+    const a = seen['a' + me.id];
+    if (a && a !== 'null') return JSON.parse(a);   // written by the request that had the lock
+    if (a) again = 0;                              // could not be written together with the others: only alone, with the lock
+    if (again && String(seen[place]).indexOf(me.id) < 0) {   // two requests chose the same place at the same moment: into the queue again
+      again--;
+      place = queuePut(cache, me);
+    }
   } while (Date.now() < stop);
   return { ok: false, error: 'busy' };   // engine 2026-12c sends it again; for older pages the next request may still find it in the queue
 }
@@ -145,7 +149,7 @@ function writeWaiting(cache, me) {
   let answers = [];
   try { answers = writeResults(list.map(function (x) { return x.d; })); } catch (err) { answers = []; }
   const say = {};
-  list.forEach(function (x, i) { if (x !== me && answers[i]) say['a' + x.id] = JSON.stringify(answers[i]); });
+  list.forEach(function (x, i) { if (x !== me) say['a' + x.id] = JSON.stringify(answers[i] || null); });
   quiet(function () { if (Object.keys(say).length) cache.putAll(say, QUEUE_KEEP); });
   quiet(function () { cache.removeAll(Object.keys(found)); });
   // Not written together with the others (a tab without its columns, a row that the Sheet refuses): alone. The others do the same.
@@ -261,9 +265,13 @@ function writeNamed(sheet, docs) {
     sheet.getRange(s.at, 1, 1, headers.length).setValues([s.row]);
   });
   if (fresh.length) {
-    const need = last + fresh.length - sheet.getMaxRows();
-    if (need > 0) sheet.insertRowsAfter(sheet.getMaxRows(), need);
-    sheet.getRange(last + 1, 1, fresh.length, headers.length).setValues(fresh.map(function (s) { return s.row; }));
+    const max = sheet.getMaxRows(), more = fresh.slice(1), time = col('Timestamp') + 1;
+    if (last + fresh.length > max) sheet.insertRowsAfter(max, last + fresh.length - max);
+    sheet.appendRow(fresh[0].row);   // appendRow shows date and time in the Timestamp cell, setValues only the date: the others get the format of this cell
+    if (more.length) {
+      sheet.getRange(last + 2, 1, more.length, headers.length).setValues(more.map(function (s) { return s.row; }));
+      sheet.getRange(last + 1, time).copyFormatToRange(sheet, time, time, last + 2, last + fresh.length);
+    }
   }
   return pairsOf.map(function (p) { return p ? '' : 'bad cols'; });
 }

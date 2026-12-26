@@ -16,7 +16,7 @@ function worker(){
   const own=v=>v.map(r=>r.map(x=>x instanceof Date?new D(+x):x));
   const sheet=n=>({ getName:()=>n, getLastRow:()=>read(n,'getLastRow'), getLastColumn:()=>read(n,'getLastColumn'), getMaxRows:()=>read(n,'getMaxRows'),
     appendRow(r){ ops.push([n,'appendRow',[Array.from(r)]]); }, setFrozenRows(k){ ops.push([n,'setFrozenRows',[k]]); }, insertRowsAfter(a,k){ ops.push([n,'insertRowsAfter',[a,k]]); },
-    getRange:(...a)=>({ getValues:()=>own(read(n,'getValues',a)), setValues(v){ ops.push([n,'setValues',[a,Array.from(v,r=>Array.from(r))]]); } }) });
+    getRange:(...a)=>({ getValues:()=>own(read(n,'getValues',a)), setValues(v){ ops.push([n,'setValues',[a,Array.from(v,r=>Array.from(r))]]); }, copyFormatToRange(to,...p){ ops.push([n,'format',[a,p]]); } }) });
   const ctx={ console, Date:D, LockService:{getScriptLock:()=>({ tryLock:ms=>call('lock',ms), waitLock(ms){ if(!call('lock',ms)) throw new Error('Lock timeout: another process was holding the lock for too long.'); }, releaseLock(){ call('unlock'); } })},
     SpreadsheetApp:{ flush:push, getActiveSpreadsheet:()=>({ getSheetByName:n=>read(n,'has')?sheet(n):null, insertSheet(n){ ops.push([n,'insertSheet',[]]); push(); return sheet(n); } }) },
     CacheService:{getScriptCache:()=>({ get:k=>call('cache','get',k), put:(k,v,s)=>call('cache','put',k,v,s), remove:k=>call('cache','remove',k), getAll:k=>call('cache','getAll',Array.from(k)), putAll:(o,s)=>call('cache','putAll',{...o},s), removeAll:k=>call('cache','removeAll',Array.from(k)) })},
@@ -47,7 +47,7 @@ async function start({code,speed=10,slots=30,lat={}}){
     async write(who,list){ await after(L.write+L.row*list.reduce((m,[,op,a])=>m+(op==='setValues'?a[1].length:1),0));
       if(faults.die&&faults.die(list)){ const e=new Error('stopped by Google'); e.dead=true; throw e; }
       if(faults.refuse&&faults.refuse(list)) throw new Error('Service Spreadsheets failed');
-      for(const [n,op,a] of list){ if(op==='insertSheet'){ if(!book[n]) book[n]=new Sheet(n); continue; } if(op==='setValues') book[n].getRange(...a[0]).setValues(a[1]); else book[n][op](...a); }
+      for(const [n,op,a] of list){ if(op==='insertSheet'){ if(!book[n]) book[n]=new Sheet(n); continue; } if(op==='setValues') book[n].getRange(...a[0]).setValues(a[1]); else if(op==='format') book[n].getRange(...a[0]).copyFormatToRange(null,...a[1]); else book[n][op](...a); }
       const rows=list.reduce((m,[,op,a])=>m+(op==='setValues'&&a[0][0]>1?a[1].length:op==='appendRow'?1:0),0); if(rows){ stat.writes++; stat.most=Math.max(stat.most,rows); } } };
   const pool=[], idle=[], ready=[];
   for(let i=0;i<slots;i++){ const {port1,port2}=new MessageChannel(), sig=new Int32Array(new SharedArrayBuffer(4)); const w={id:i,th:new Worker(__filename,{workerData:{port:port2,sig,code,speed,t0},transferList:[port2]})};
