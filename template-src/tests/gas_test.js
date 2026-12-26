@@ -7,14 +7,16 @@ function Sheet(name){ this.name=name; this.rows=[]; this.frozen=0; }
 Sheet.prototype.getLastRow=function(){ return this.rows.length; };
 Sheet.prototype.getLastColumn=function(){ return this.rows.reduce((m,r)=>Math.max(m,r.length),0); };
 Sheet.prototype.appendRow=function(r){ this.rows.push(r.slice()); };
+Sheet.prototype.getMaxRows=function(){ return 1000; };
 Sheet.prototype.setFrozenRows=function(n){ this.frozen=n; };
 Sheet.prototype.getRange=function(r,c,nr=1,nc=1){ const sh=this; return {
   getValues(){ const v=[]; for(let i=0;i<nr;i++){ const row=sh.rows[r-1+i]||[]; const o=[]; for(let j=0;j<nc;j++) o.push(row[c-1+j]===undefined?'':row[c-1+j]); v.push(o);} return v; },
   setValues(v){ if(v.length!==nr||v[0].length!==nc) throw new Error(`setValues size ${v.length}x${v[0].length} != ${nr}x${nc}`);
     for(let i=0;i<nr;i++){ while(sh.rows.length<r+i) sh.rows.push([]); const row=sh.rows[r-1+i]; for(let j=0;j<nc;j++){ while(row.length<c-1+j) row.push(''); row[c-1+j]=v[i][j]; } } },
-  setValue(x){ this.setValues([[x]]); } }; };
+  setValue(x){ this.setValues([[x]]); }, copyFormatToRange(){} }; };
 const book={}; const SS={getSheetByName:n=>book[n]||null, insertSheet:n=>(book[n]=new Sheet(n))};
-const ctx={ SpreadsheetApp:{getActiveSpreadsheet:()=>SS}, LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})},
+const ctx={ SpreadsheetApp:{flush(){},getActiveSpreadsheet:()=>SS}, LockService:{getScriptLock:()=>({waitLock(){},tryLock:()=>true,releaseLock(){}})},
+  CacheService:{getScriptCache:()=>({get:()=>null,put(){},remove(){},getAll:()=>({}),putAll(){},removeAll(){}})}, Utilities:{getUuid:()=>String(Math.random())},
   ContentService:{MimeType:{JSON:'json'},createTextOutput:t=>({t,setMimeType(){return this;}})}, console, Date, JSON, Array, String, Number, isFinite, Error, Math, parseInt };
 vm.createContext(ctx); vm.runInContext(fs.readFileSync(codePath,'utf8'),ctx);
 const post=d=>JSON.parse(ctx.doPost({postData:{contents:JSON.stringify(d)}}).t);
@@ -69,7 +71,7 @@ ok(get({board:'template-quiz',since:'0',n:'1'}).top.length===1,'board: n limits 
 ok(get({board:'template-quiz',since:String(Date.now()+60000)}).n===0,'board: rows before "since" are left out (new round)');
 ok(get({board:'template'}).ok===false,'board: only tabs ending in -quiz');
 ok(get({board:'nothere-quiz'}).n===0,'board: missing tab gives an empty board');
-ok(/2026-12a/.test(ctx.doGet({parameter:{}}).t)&&/2026-12a/.test(ctx.doGet().t),'plain URL still shows the connection text (2026-11k)');
+ok(/2026-12c/.test(ctx.doGet({parameter:{}}).t)&&/2026-12c/.test(ctx.doGet().t),'plain URL still shows the connection text (2026-11k)');
 post(kq('PHY-BBBB',1,0.8,1,1)); const B2=get({board:'template-quiz',since:'0'});
 ok(B2.n===4&&B2.items[1].right===2&&B2.top[0].alias==='PHY-BBBB','board: a resend updates the same row; P is recalculated (Q2 now 2/4)');
 console.log(out.join('\n'));

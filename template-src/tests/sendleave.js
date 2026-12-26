@@ -1,23 +1,25 @@
 // Leaving the test page while a result is being sent (sendResult in engine2.js, fixes of 2026-12-24),
 // and the send button and the feedback form while the request is on its way.
+// Engine 2026-12c sends again by itself for 10 minutes: here the clock of the page runs on until it gives up; a failed sending counts once.
 // Usage: node sendleave.js <page url> [<page url> …]   (pages with a SHEET_URL; every request to it is caught here, no real row is sent)
 const {chromium}=require('playwright'); const out=[]; const ok=(c,m)=>out.push((c?'PASS ':'FAIL ')+m);
 const wait=ms=>new Promise(z=>setTimeout(z,ms));
 async function page(b,url){
-  const errs=[], posts=[], cols=[], st={fail:false,hold:null};
+  const errs=[], posts=[], cols=[], st={fail:false,hold:null,again:false};
   const ctx=await b.newContext({viewport:{width:1100,height:800}});
   await ctx.route(u=>!/^(127\.0\.0\.1|localhost)$/.test(u.hostname),async r=>{
     if(r.request().method()!=='POST') return r.abort();
+    if(st.fail&&st.again) return r.abort(); st.again=st.fail;   // the later tries of a failed sending
     const d=JSON.parse(r.request().postData()); posts.push(d.test); cols.push(Object.fromEntries(d.cols)); if(st.hold) await st.hold;
-    return st.fail?r.abort():r.fulfill({status:200,body:'ok'}); });
-  const p=await ctx.newPage(); p.setDefaultTimeout(8000); p.on('pageerror',e=>errs.push(e.message)); await p.goto(url+'#pre'); await p.waitForSelector('#qsubmit');
+    return st.fail?r.abort():r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:'{"ok":true}'}); });
+  const p=await ctx.newPage(); p.setDefaultTimeout(8000); p.on('pageerror',e=>errs.push(e.message)); await p.clock.install(); await p.goto(url+'#pre'); await p.waitForSelector('#qsubmit');
   const go=async h=>{ await p.evaluate(x=>{ location.hash=x; },h); await wait(150); };
   const answer=async mode=>{ await go(mode); if(await p.locator('#prog').count()) await p.selectOption('#prog',{index:1});
     await p.evaluate(()=>{ document.querySelector('#quiz input[id^="r-"],#quiz input[id^="tf-"]').checked=true; });
     await p.click('#qsubmit'); await p.click('#qforce'); await p.waitForFunction(()=>!document.querySelector('#sendbox').hidden); };
   // press "send" and stop with the request on its way; the returned function lets the reply through
-  const send=async fail=>{ let free; st.fail=!!fail; st.hold=new Promise(z=>free=z); const n=posts.length; await p.click('#qsend');
-    for(let i=0;i<50&&posts.length===n;i++) await wait(20); return async()=>{ free(); await wait(250); }; };
+  const send=async fail=>{ let free; st.fail=!!fail; st.again=false; st.hold=new Promise(z=>free=z); const n=posts.length; await p.click('#qsend');
+    for(let i=0;i<50&&posts.length===n;i++) await wait(20); return async()=>{ free(); await wait(250); if(fail) for(let i=0;i<30;i++){ await p.clock.fastForward(46e3); await wait(15); } }; };
   const sent=mode=>p.evaluate(m=>{ for(const k of Object.keys(localStorage)){ let v; try{ v=JSON.parse(localStorage[k]); }catch(e){ continue; } const r=v&&(v[m]||v[m+'1']); if(r&&r.raw) return !!r.sent; } return null; },mode), msg=()=>p.evaluate(()=>(document.querySelector('#sendmsg')||{}).textContent);
   return {p,ctx,errs,posts,cols,hold:h=>{ st.hold=h; },go,answer,send,sent,msg};
 }
@@ -46,7 +48,7 @@ async function check(b,url){
     if(await p.locator('#prog').count()) await p.selectOption('#prog',{index:1});
     await x.go('mid1'); let free; const hold=new Promise(z=>free=z); await p.click('#kstart');
     for(let i=0;i<3;i++){ await p.waitForSelector('[data-k],[data-tf],#kgo'); if(i===2) x.hold(hold); await p.locator('[data-k],[data-tf],#kgo').first().click(); await p.click('#knext'); }
-    await p.waitForSelector('#sendmsg'); for(let i=0;i<50&&!x.posts.length;i++) await wait(20);
+    await p.waitForSelector('#sendmsg'); await p.clock.fastForward(5e3); for(let i=0;i<50&&!x.posts.length;i++) await wait(20);
     await x.go('now'); free(); await wait(250);
     ok(x.errs.length===0&&x.posts.join()==='mid1',nm+'mini-quiz, reply after leaving for the Now page: no script error '+JSON.stringify(x.errs));
     await x.go('mid1'); ok(await x.sent('mid1')&&await p.isHidden('#qsend')&&/PHY-/.test(await x.msg()),nm+'back on the round: shown as sent, no button');
@@ -77,7 +79,7 @@ async function check(b,url){
     if(await p.locator('#prog').count()) await p.selectOption('#prog',{index:1});
     await x.go('mid1'); let free; const hold=new Promise(z=>free=z); await p.click('#kstart');
     for(let i=0;i<3;i++){ await p.waitForSelector('[data-k],[data-tf],#kgo'); if(i===2) x.hold(hold); await p.locator('[data-k],[data-tf],#kgo').first().click(); await p.click('#knext'); }
-    await p.waitForSelector('#sendmsg'); for(let i=0;i<50&&!x.posts.length;i++) await wait(20);
+    await p.waitForSelector('#sendmsg'); await p.clock.fastForward(5e3); for(let i=0;i<50&&!x.posts.length;i++) await wait(20);
     await p.click('#lang button[data-l="en"]'); const a=await p.isDisabled('#qsend'); await p.evaluate(()=>document.querySelector('#qsend').click()); await wait(100);
     ok(a&&x.posts.length===1,nm+'mini-quiz, TR | EN switch while sending: button off, no second request');
     free(); await wait(250); ok(await x.sent('mid1')&&await p.isHidden('#qsend')&&x.errs.length===0,nm+'mini-quiz: shown as sent after the reply, no script errors '+JSON.stringify(x.errs));
