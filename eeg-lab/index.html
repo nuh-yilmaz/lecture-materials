@@ -2972,9 +2972,9 @@ function renderLateBox(el){
     if(!/^[A-Za-z0-9][^\s@<>",;=]*@[^\s@<>",;=]+\.[A-Za-z]{2,}$/.test(v)||v.length>120){ m.textContent=qt("mailBad"); return; }
     if(!el.querySelector("#remok").checked){ m.textContent=qt("mailNeed"); return; }
     b.disabled=true; m.textContent=qt("sending");
-    try{ await fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({schema:"rem",course:COURSE,email:v,days:LATE_DAYS,lang:LANG})});   // no code, no scores
-      store.set(KREM,{d:ymdC(new Date(lateAt()))}); el.querySelector(".mailrem").outerHTML=`<p class="mailok">${qt("mailOK",{d:dd})}</p>`;
-    }catch(err){ b.disabled=false; m.textContent=qt("sendFail"); } };
+    let ok=false;   // 2026-12c: "saved" only after {ok:true}; 5 tries in about half a minute
+    for(let n=0;n<5&&!ok;n++){ if(n) await new Promise(z=>setTimeout(z,SEND_FIRST*2**(n-1)*(.5+Math.random()))); ok=await postRow({schema:"rem",course:COURSE,email:v,days:LATE_DAYS,lang:LANG}); }   // no code, no scores
+    if(ok){ store.set(KREM,{d:ymdC(new Date(lateAt()))}); el.querySelector(".mailrem").outerHTML=`<p class="mailok">${qt("mailOK",{d:dd})}</p>`; } else { b.disabled=false; m.textContent=qt("sendFail"); } };
 }
 function showCompare(){
   const el=$("#qcmp"); if(!el) return; let h="";

@@ -17,6 +17,7 @@
  *  - A result first goes, without the lock, into a short queue (CacheService). The request that gets the lock writes all
  *    waiting results with one write. {ok:true} is sent only when the result's own row is in the Sheet; otherwise
  *    {ok:false,error:'busy'}, and the page (engine 2026-12c) sends again. Columns, tabs and rows are as before.
+ *  - REM_LINKS has a line for every simulator that shows the e-mail reminder (before: only introduction; the others were refused).
  * New in 2026-12a (reaction-time page nervous_system, version rt-2026-12-12c):
  *  - <web app URL>?rtclass=nervous_system&since=<ms> returns the class totals of the reaction-time rows (Test = rt)
  *    sent after <since>, separately for keyboard and touch: n, medians of the students' 1-, 2- and 4-box medians,
@@ -445,7 +446,20 @@ function onOpen() {
 // ---------- Delayed-test e-mail reminders (2026-11k) ----------
 // Add one line per simulator that offers e-mail reminders: course (Sheet tab name) → page link and title.
 const REM_LINKS = {
-  introduction: { url: 'https://nuh-yilmaz.github.io/lecture-materials/introduction/', tr: 'Fizyolojiye Giriş', en: 'Introduction to Physiology' }
+  introduction: { url: 'https://nuh-yilmaz.github.io/lecture-materials/introduction/', tr: 'Fizyolojiye Giriş', en: 'Introduction to Physiology' },
+  'circulation-lab': { url: 'https://nuh-yilmaz.github.io/lecture-materials/circulation-lab/', tr: 'Kalp Sesleri, Nabız, Kan Basıncı ve EKG', en: 'Heart Sounds, Pulse, Blood Pressure and ECG' },
+  'eeg-lab': { url: 'https://nuh-yilmaz.github.io/lecture-materials/eeg-lab/', tr: 'EEG ve Uyarılma Potansiyelleri', en: 'EEG and Evoked Potentials' },
+  'eye-optics-lab': { url: 'https://nuh-yilmaz.github.io/lecture-materials/eye-optics-lab/', tr: 'Göz Optiği, Görme Alanı ve Oftalmoskopi', en: 'Eye Optics, Visual Field and Ophthalmoscopy' },
+  heart: { url: 'https://nuh-yilmaz.github.io/lecture-materials/heart/', tr: 'Kalp', en: 'The Heart' },
+  hematocrit: { url: 'https://nuh-yilmaz.github.io/lecture-materials/hematocrit/', tr: 'Hematokrit, Pıhtılaşma ve Kanama Zamanı', en: 'Hematocrit, Coagulation and Bleeding Time' },
+  'hemolysis-buffer': { url: 'https://nuh-yilmaz.github.io/lecture-materials/hemolysis/', tr: 'Hemoliz ve Tamponlama', en: 'Hemolysis and Buffering' },
+  leukocytes: { url: 'https://nuh-yilmaz.github.io/lecture-materials/leukocytes/', tr: 'Lökosit Tanıma', en: 'Leukocyte Identification' },
+  membrane2: { url: 'https://nuh-yilmaz.github.io/lecture-materials/membrane/', tr: 'Membran Fizyolojisi, Sinir ve Kas', en: 'Membrane Physiology, Nerve, and Muscle' },
+  'motor-integrative': { url: 'https://nuh-yilmaz.github.io/lecture-materials/motor-integrative/', tr: 'Motor ve Bütünleştirici Nörofizyoloji', en: 'Motor and Integrative Neurophysiology' },
+  'reflex-lab': { url: 'https://nuh-yilmaz.github.io/lecture-materials/reflex-lab/', tr: 'Refleksler, Reaksiyon Zamanı, Reobaz ve Kronaksi', en: 'Reflexes, Reaction Time, Rheobase and Chronaxie' },
+  'senses-lab': { url: 'https://nuh-yilmaz.github.io/lecture-materials/senses-lab/', tr: 'Görme, İşitme ve Dokunma Testleri', en: 'Vision, Hearing and Touch Tests' },
+  'special-senses': { url: 'https://nuh-yilmaz.github.io/lecture-materials/special-senses/', tr: 'Özel Duyular', en: 'Special Senses' },
+  'synapses-senses2': { url: 'https://nuh-yilmaz.github.io/lecture-materials/synapses-senses/', tr: 'Sinaps ve Duyu', en: 'Synapse and Sensory' }
 };
 const REM_TAB = 'reminders', REM_HEAD = ['Course', 'Send on', 'E-mail', 'Language'], REM_MAX_DAY = 600, REM_KEEP_DAYS = 7;
 const ymd = d => d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);

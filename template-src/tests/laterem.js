@@ -3,9 +3,9 @@
 const {chromium}=require('playwright'); const base=process.argv[2];
 const out=[]; const ok=(c,m)=>out.push((c?'PASS ':'FAIL ')+m);
 const A={mcq:1,tf:'dydyd',o2:[2,4,0,3,1],match:[2,4,0,1,3],fill:[0,1,2,0,0],o5:[1,4,3,0,6,5,2]};
-const errs=[], posts=[];
+const errs=[], posts=[]; let refuse=false;
 async function page(b,file,w){ const c=await b.newContext({viewport:{width:w||390,height:844}});
-  await c.route(/example\.invalid/,r=>{ posts.push(JSON.parse(r.request().postData()||'{}')); r.fulfill({status:200,body:'{"ok":true}'}); }); await c.route(/fonts\./,r=>r.abort());
+  await c.route(/example\.invalid/,r=>{ posts.push(JSON.parse(r.request().postData()||'{}')); r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({ok:!refuse})}); }); await c.route(/fonts\./,r=>r.abort());
   const p=await c.newPage(); p.on('pageerror',e=>errs.push(e.message)); p.on('dialog',d=>d.accept()); await p.goto(base+'/'+file+'#post'); await p.waitForTimeout(300); await p.selectOption('#prog','tip-tr'); return p; }
 async function post(p){ const m='post';
   await p.check(`#r-${m}-0-${A.mcq}`); for(let j=0;j<5;j++) await p.check(`#tf-${m}-1-${j}-${A.tf[j]}`);
@@ -36,8 +36,10 @@ const ymd=ms=>{ const d=new Date(ms); return d.getFullYear()+('0'+(d.getMonth()+
   ok(/Geçerli bir e-posta/.test(await p.textContent('#remmsg'))&&posts.length===n0,'e-mail starting with = refused');
   await p.fill('#remmail','ayse@ogr.istanbul.edu.tr'); await p.click('#remsend');
   ok(/onay kutusunu/.test(await p.textContent('#remmsg'))&&posts.length===n0,'no consent tick: message, nothing sent');
-  await p.check('#remok'); await p.click('#remsend'); await p.waitForTimeout(300);
-  const rp=posts.slice(n0);
+  await p.check('#remok'); refuse=true; await p.evaluate(()=>{ window.__st=window.setTimeout; window.setTimeout=(f,ms,...a)=>window.__st(f,ms>1000&&ms<44e3?ms/50:ms,...a); }); await p.click('#remsend'); await p.waitForFunction(()=>/Gönderilemedi/.test(document.querySelector('#remmsg').textContent),null,{timeout:6000});
+  ok(posts.length===n0+5&&await p.isEnabled('#remsend')&&!(await p.evaluate(()=>localStorage.getItem('tpl-remreq'))),'2026-12c: refused by the script: 5 tries, then "could not send", button open, not marked as saved');
+  refuse=false; const n1=posts.length; await p.click('#remsend'); await p.waitForTimeout(300);
+  const rp=posts.slice(n1);
   ok(rp.length===1&&JSON.stringify(Object.keys(rp[0]))===JSON.stringify(['schema','course','email','days','lang']),'one message with only schema, course, email, days, lang');
   ok(rp[0].schema==='rem'&&rp[0].course==='template'&&rp[0].email==='ayse@ogr.istanbul.edu.tr'&&rp[0].days===14&&rp[0].lang==='tr'&&!JSON.stringify(rp[0]).includes('PHY-'),'message values; no code');
   ok(/Kaydedildi/.test(await p.textContent('#qlate'))&&!(await p.isVisible('#remmail')),'saved line shown, form gone');
