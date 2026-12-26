@@ -1837,7 +1837,8 @@ M.ortalama={...eegMod("ortalama"),
     panel(0,p1,a.last.y,eegScaleLast(a.last),"--h1");
     if(a.last.out){ eegSeg(g,x0,18,x0+w,18+hh,"--signal",2.5); eegSeg(g,x0,18+hh,x0+w,18,"--signal",2.5); eegText(g,t(D.rejected),x0+w-2,12,{s:14,b:true,a:"right",c:"--signal"}); }
     const y2=hh+26, f2=y2+18, pk=EEG_PEAK[c.zaman===1?1:0]; panel(y2,p2,a.y,EEG_SCALE_AVG,"--h3");
-    [["N75",pk.n75],["P100",pk.p100],["N145",pk.n145]].forEach(([n,m],i)=>{ eegSeg(g,X(m),f2+14,X(m),f2+hh,"--ink",1,[3,4]); eegText(g,n,X(m)+(i?0:-3),f2+11,{s:12,b:true,a:"center"}); });
+    g.font=`700 12px ${css("--f-body")}`; const half=n=>g.measureText(n).width/2, x75=Math.min(X(pk.n75)-3,X(pk.p100)-half("P100")-6-half("N75"));   // narrow drawing: N75 moves left, at least 6 px before P100
+    [["N75",pk.n75],["P100",pk.p100],["N145",pk.n145]].forEach(([n,m],i)=>{ eegSeg(g,X(m),f2+14,X(m),f2+hh,"--ink",1,[3,4]); eegText(g,n,i?X(m):x75,f2+11,{s:12,b:true,a:"center"}); });
     for(let m=0;m<=250;m+=50) eegText(g,String(m),X(m),H-22,{s:11,a:m===250?"right":"center",c:"--muted"}); eegText(g,t(D.axis),x0,H-5,{s:eegFit(g,t(D.axis),w,{s:12}),c:"--muted"});
   }}
 };
