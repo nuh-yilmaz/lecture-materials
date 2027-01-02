@@ -1,5 +1,5 @@
 /**
- * Course simulations – writes test results to this Google Sheet.            Script version 2026-12c
+ * Course simulations – writes test results to this Google Sheet.            Script version 2027-01a
  * One deployment serves every course: each course writes to its own tab (e.g. "endocrine").
  * Setup: Sheet > Extensions > Apps Script > paste this code > Deploy > New deployment >
  * Type: Web app > Execute as: Me > Who has access: Anyone.
@@ -13,6 +13,8 @@
  *    the header row. A value of null only creates the column (e.g. the lecturer columns) and never
  *    overwrites what is already there, so lecturer scores and notes are kept.
  *    New simulators should use a new course name (tab), so old and new columns are not mixed.
+ * New in 2027-01a:
+ *  - REM_LINKS: lines for body-fluids-kidneys (it was missing, its reminders were refused) and endocrine-reproduction.
  * New in 2026-12c (a full hall sends together; there is no script 2026-12b, the letter follows test engine 2026-12c):
  *  - A result first goes, without the lock, into a short queue (CacheService). The request that gets the lock writes all
  *    waiting results with one write. {ok:true} is sent only when the result's own row is in the Sheet; otherwise
@@ -71,7 +73,7 @@
 const HEADERS = ['Timestamp', 'Alias', 'Test', 'Q1 (20)', 'Q2 (20)', 'Q3 (20)', 'Q4 (20)',
   'Q5 self-score (20)', 'Auto total (80)', 'Total (incl. self-score)',
   'A1 choice', 'A2 order', 'A3 matching', 'A4 T/F (D=true, Y=false)', 'A5 open-ended answer', 'Version', 'Language'];
-const SCRIPT_VER = '2026-12c';   // shown on the web app page and in the item analysis tabs
+const SCRIPT_VER = '2027-01a';   // shown on the web app page and in the item analysis tabs
 const MAX_COLS = 200;
 const TEXT_COLS = /^(K\d+ parts|Item codes|M2 answers|M7 stars|M7 tries)$/;   // stored as text (leading ' ), e.g. part marks "01101"
 
@@ -454,9 +456,11 @@ function onOpen() {
 // ---------- Delayed-test e-mail reminders (2026-11k) ----------
 // Add one line per simulator that offers e-mail reminders: course (Sheet tab name) → page link and title.
 const REM_LINKS = {
+  'body-fluids-kidneys': { url: 'https://nuh-yilmaz.github.io/lecture-materials/body-fluids-kidneys/', tr: 'Vücut Sıvıları ve Böbrekler', en: 'The Body Fluids and Kidneys' },
   introduction: { url: 'https://nuh-yilmaz.github.io/lecture-materials/introduction/', tr: 'Fizyolojiye Giriş', en: 'Introduction to Physiology' },
   'circulation-lab': { url: 'https://nuh-yilmaz.github.io/lecture-materials/circulation-lab/', tr: 'Kalp Sesleri, Nabız, Kan Basıncı ve EKG', en: 'Heart Sounds, Pulse, Blood Pressure and ECG' },
   'eeg-lab': { url: 'https://nuh-yilmaz.github.io/lecture-materials/eeg-lab/', tr: 'EEG ve Uyarılma Potansiyelleri', en: 'EEG and Evoked Potentials' },
+  'endocrine-reproduction': { url: 'https://nuh-yilmaz.github.io/lecture-materials/endocrine-reproduction/', tr: 'Endokrinoloji ve Üreme', en: 'Endocrinology and Reproduction' },
   'eye-optics-lab': { url: 'https://nuh-yilmaz.github.io/lecture-materials/eye-optics-lab/', tr: 'Göz Optiği, Görme Alanı ve Oftalmoskopi', en: 'Eye Optics, Visual Field and Ophthalmoscopy' },
   heart: { url: 'https://nuh-yilmaz.github.io/lecture-materials/heart/', tr: 'Kalp', en: 'The Heart' },
   hematocrit: { url: 'https://nuh-yilmaz.github.io/lecture-materials/hematocrit/', tr: 'Hematokrit, Pıhtılaşma ve Kanama Zamanı', en: 'Hematocrit, Coagulation and Bleeding Time' },
