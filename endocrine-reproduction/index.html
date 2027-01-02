@@ -1057,7 +1057,7 @@ M.axis={
     o.push(tg("Yol","The path")+L("Hormon median eminense salgılanır, portal damarlara girer ve sapın içinden ön hipofize iner.","The hormone is secreted into the median eminence, enters the portal vessels, and runs down inside the stalk to the anterior pituitary."));
     return o; },
   draw:{h:330,fn(g,W,H,s,c){ const PO=mode(c,"view",0)===1; onlyIn({sig:!PO,lev:!PO,cut:!PO,osm:PO,vol:PO,suck:PO});
-    const cw=Math.min(W,560), ox=(W-cw)/2, bx=ox+6, bw=cw*.47, xr=bx+bw, Y=[6,92,178,284], hh=[36,40,50,38], z=10, aw=xr+44, lw=ox+cw-aw-4;
+    const cw=Math.min(W,560), ox=(W-cw)/2, bx=ox+6, bw=cw*.47, xr=bx+bw, Y=[4,90,178,282], hh=[44,46,50,42], z=10, aw=xr+44, lw=ox+cw-aw-4;
     const wd=q=>1+3.6*cl(q,0,1), X1=xr+34, X2=xr+16, ax=bx+16;
     const node=(i,a,b,col)=>{ box(g,bx,Y[i],bw,hh[i],col,col,.12); const q0=wrapL(g,a,bw-8,12,700), q=wrapL(g,b,bw-8,z), ht=q0.length*13+q.length*(z+2); let yy=Y[i]+(hh[i]-ht)/2+10;
       q0.forEach(ln=>{ txt(g,ln,bx+bw/2,yy,"--ink","center",12,700); yy+=13; }); q.forEach(ln=>{ txt(g,ln,bx+bw/2,yy,"--muted","center",z); yy+=z+2; }); };
@@ -1227,7 +1227,7 @@ M.growth={
       :tg("Epifizler kaynaşmış","The epiphyses have fused")+L(`Uzama durmuştur; kalınlaşma ${pct(s.thk/100)} ile sürüyor. Çene ve kafatası yaşam boyu yanıt verir.`,`Lengthening has stopped; thickening continues at ${pct(s.thk/100)}. The jaw and the skull respond throughout life.`));
     return o; },
   draw:{h:330,fn(g,W,H,s,c){ const md=somOf(c); onlyIn({ghrhH:md===HAND});
-    const cw=Math.min(W,560), ox=(W-cw)/2, bx=ox+6, bw=cw*.47, xr=bx+bw, Y=[6,82,170,252], hh=[34,44,36,42], z=10, aw=xr+44, lw=ox+cw-aw-4;
+    const cw=Math.min(W,560), ox=(W-cw)/2, bx=ox+6, bw=cw*.47, xr=bx+bw, Y=[4,80,170,254], hh=[42,52,38,42], z=10, aw=xr+44, lw=ox+cw-aw-4;
     const wd=q=>1+3.6*cl(q,0,1), X1=xr+34, X2=xr+16, ax=bx+16;
     const node=(i,a,b,col,v)=>{ box(g,bx,Y[i],bw,hh[i],col,col,.12); const q0=wrapL(g,a,bw-8,12,700), q=wrapL(g,b,bw-8,z), ht=q0.length*13+(q.length+(v?1:0))*(z+2); let yy=Y[i]+(hh[i]-ht)/2+10;
       q0.forEach(ln=>{ txt(g,ln,bx+bw/2,yy,"--ink","center",12,700); yy+=13; });
@@ -1978,7 +1978,7 @@ M.cortisol={
     return o; },
   draw:{h:330,fn(g,W,H,s,c){ const vw=mode(c,"view",0), md=mode(c,"tum",HANDC), TV=vw===1, MD=md===HANDC;
     onlyIn({hour:!TV,stress:!TV,pit:!TV&&!MD,ctx:!TV,tum:!TV,hyd:!TV,acthH:!TV&&MD,cort:TV});
-    const cw=Math.min(W,560), ox=(W-cw)/2, bx=ox+6, bw=cw*.47, xr=bx+bw, Y=[6,92,178,284], hh=[36,40,50,38], z=10, aw=xr+44, lw=ox+cw-aw-4;
+    const cw=Math.min(W,560), ox=(W-cw)/2, bx=ox+6, bw=cw*.47, xr=bx+bw, Y=[6,92,178,281], hh=[36,40,50,44], z=10, aw=xr+44, lw=ox+cw-aw-4;
     const ax=bx+16, X1=xr+34, X2=xr+16;
     const node=(i,a,b,col)=>{ box(g,bx,Y[i],bw,hh[i],col,col,.12); const q0=wrapL(g,a,bw-8,12,700), q=wrapL(g,b,bw-8,z), ht=q0.length*13+q.length*(z+2); let yy=Y[i]+(hh[i]-ht)/2+10;
       q0.forEach(ln=>{ txt(g,ln,bx+bw/2,yy,"--ink","center",12,700); yy+=13; }); q.forEach(ln=>{ txt(g,ln,bx+bw/2,yy,"--muted","center",z); yy+=z+2; }); };
@@ -3094,7 +3094,7 @@ M.testis={
       y=wtx(g,L(SDS[sg].tr,SDS[sg].en),x0,y+6,x1-x0,"--muted","left",z);
       if(k<.95) wtx(g,L("Kesik çizgi: testosteron normalken seyir.","Dashed line: the course with normal testosterone."),x0,cl(y+6,H-60,H-14),x1-x0,"--warn","left",z,700);
       return; }
-    const cw=Math.min(W,560), ox=(W-cw)/2, bx=ox+6, bw=cw*.47, xr=bx+bw, Y=[6,92,178,284], hh=[36,40,50,38], aw=xr+44, lw=ox+cw-aw-4;
+    const cw=Math.min(W,560), ox=(W-cw)/2, bx=ox+6, bw=cw*.47, xr=bx+bw, Y=[6,92,178,281], hh=[36,40,50,44], aw=xr+44, lw=ox+cw-aw-4;
     const wd=q=>1+3.6*cl(q,0,1), X1=xr+34, X2=xr+16, ax=bx+16;
     const node=(i,a,b,col)=>{ box(g,bx,Y[i],bw,hh[i],col,col,.12); const q0=wrapL(g,a,bw-8,12,700), q=wrapL(g,b,bw-8,z), ht=q0.length*13+q.length*(z+2); let yy=Y[i]+(hh[i]-ht)/2+10;
       q0.forEach(ln=>{ txt(g,ln,bx+bw/2,yy,"--ink","center",12,700); yy+=13; }); q.forEach(ln=>{ txt(g,ln,bx+bw/2,yy,"--muted","center",z); yy+=z+2; }); };
